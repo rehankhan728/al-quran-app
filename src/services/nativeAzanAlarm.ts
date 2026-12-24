@@ -24,6 +24,7 @@ export interface NativeAlarmItemPayload {
 export interface NativeAlarmStatus {
   canScheduleExactAlarms: boolean;
   notificationsGranted: boolean;
+  ignoringBatteryOptimizations?: boolean;
   isRinging: boolean;
   ringingPrayer: string | null;
 }
@@ -32,6 +33,8 @@ interface AzanAlarmPluginInterface {
   canScheduleExactAlarms(): Promise<{ granted: boolean }>;
   getAlarmStatus(): Promise<NativeAlarmStatus>;
   requestExactAlarmPermission(): Promise<{ granted: boolean }>;
+  requestIgnoreBatteryOptimizations(): Promise<{ granted: boolean }>;
+  openAppBackgroundSettings(): Promise<void>;
   requestNotificationPermission(): Promise<{ granted: boolean }>;
   schedulePrayerAlarms(options: {
     alarms: NativeAlarmItemPayload[];
@@ -100,6 +103,25 @@ export async function requestNativeNotificationPermission(): Promise<boolean> {
     return Boolean(res.granted);
   } catch {
     return false;
+  }
+}
+
+export async function requestNativeBatteryUnrestricted(): Promise<boolean> {
+  if (!isNativeAndroidApp()) return true;
+  try {
+    const res = await AzanAlarm.requestIgnoreBatteryOptimizations();
+    return Boolean(res.granted);
+  } catch {
+    return false;
+  }
+}
+
+export async function openNativeAppBackgroundSettings(): Promise<void> {
+  if (!isNativeAndroidApp()) return;
+  try {
+    await AzanAlarm.openAppBackgroundSettings();
+  } catch {
+    // ignore
   }
 }
 

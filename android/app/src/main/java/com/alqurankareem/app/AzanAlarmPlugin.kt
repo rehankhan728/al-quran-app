@@ -40,6 +40,7 @@ class AzanAlarmPlugin : Plugin() {
         val ret = JSObject()
         ret.put("canScheduleExactAlarms", AzanAlarmScheduler.canScheduleExactAlarms(context))
         ret.put("notificationsGranted", areNotificationsGranted())
+        ret.put("ignoringBatteryOptimizations", AzanAlarmScheduler.isIgnoringBatteryOptimizations(context))
         ret.put("isRinging", AzanForegroundService.isRinging)
         ret.put("ringingPrayer", AzanForegroundService.currentPrayerKey)
         call.resolve(ret)
@@ -49,24 +50,82 @@ class AzanAlarmPlugin : Plugin() {
     fun requestExactAlarmPermission(call: PluginCall) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             if (!AzanAlarmScheduler.canScheduleExactAlarms(context)) {
-                try {
-                    val intent = Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
+                val opened = tryStartIntent(
+                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
                         data = Uri.parse("package:${context.packageName}")
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                    context.startActivity(intent)
-                } catch (_: Exception) {
-                    val fallback = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
-                        data = Uri.parse("package:${context.packageName}")
+                ) || tryStartIntent(
+                    Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM).apply {
                         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                     }
-                    context.startActivity(fallback)
+                )
+                if (!opened) {
+                    openAppDetailsFallback()
                 }
             }
         }
         val ret = JSObject()
         ret.put("granted", AzanAlarmScheduler.canScheduleExactAlarms(context))
         call.resolve(ret)
+    }
+
+    @PluginMethod
+    fun requestIgnoreBatteryOptimizations(call: PluginCall) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+            !AzanAlarmScheduler.isIgnoringBatteryOptimizations(context)
+        ) {
+            val opened = tryStartIntent(
+                Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                    data = Uri.parse("package:${context.packageName}")
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            ) || tryStartIntent(
+                Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                }
+            )
+            if (!opened) {
+                openAppDetailsFallback()
+            }
+        }
+        val ret = JSObject()
+        ret.put("granted", AzanAlarmScheduler.isIgnoringBatteryOptimizations(context))
+        call.resolve(ret)
+    }
+
+    @PluginMethod
+    fun openAppBackgroundSettings(call: PluginCall) {
+        // Support Infinix/Tecno/Itel (Transsion XOS) Auto-Start / Phone Master when available
+        val transsionAutoStart = Intent().apply {
+            setClassName(
+                "com.transsion.phonemaster",
+                "com.transsion.phonemaster.module.autorun.AutoStartActivity"
+            )
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        if (!tryStartIntent(transsionAutoStart)) {
+            openAppDetailsFallback()
+        }
+        call.resolve()
+    }
+
+    private fun tryStartIntent(intent: Intent): Boolean {
+        return try {
+            context.startActivity(intent)
+            true
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun openAppDetailsFallback() {
+        tryStartIntent(
+            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                data = Uri.parse("package:${context.packageName}")
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+        )
     }
 
     @PluginMethod

@@ -104,7 +104,11 @@ interface SettingsModalProps {
   onToggleAlarm: (prayer: PrayerKey) => void;
   notifPermission: 'default' | 'granted' | 'denied' | 'unsupported';
   exactAlarmAllowed?: boolean;
+  batteryUnrestricted?: boolean;
+  isAndroidNative?: boolean;
   onRequestNotifPermission: () => Promise<void>;
+  onRequestBatteryUnrestricted?: () => Promise<void>;
+  onOpenBackgroundSettings?: () => Promise<void>;
   onTestAzanNow: () => void;
   onScheduleTestAlarm2Min: () => void;
   testAlarmRemainingSec: number | null;
@@ -193,7 +197,11 @@ export function SettingsModal({
   onToggleAlarm,
   notifPermission,
   exactAlarmAllowed = true,
+  batteryUnrestricted = true,
+  isAndroidNative = false,
   onRequestNotifPermission,
+  onRequestBatteryUnrestricted,
+  onOpenBackgroundSettings,
   onTestAzanNow,
   onScheduleTestAlarm2Min,
   testAlarmRemainingSec,
@@ -506,7 +514,7 @@ export function SettingsModal({
                 />
               </div>
 
-              {(notifPermission !== 'granted' || !exactAlarmAllowed) && (
+              {(notifPermission !== 'granted' || !exactAlarmAllowed || !batteryUnrestricted) && (
                 <div className="rounded-xl border border-rose-500/60 bg-rose-950/65 p-3">
                   <div className="flex items-start gap-2.5">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-300" aria-hidden="true" />
@@ -517,22 +525,53 @@ export function SettingsModal({
                       <p className="mt-0.5 text-[11px] text-rose-100/80">
                         {!exactAlarmAllowed
                           ? 'Alarms & reminders permission allow karein taake Namaz ka alarm band app me bhi exact waqt par baje.'
-                          : notifPermission === 'denied'
-                            ? 'Notification settings se allow karein taake Azan aur reminder waqt par mil sakein.'
-                            : 'Azan aur namaz reminder ke liye notification permission allow karein.'}
+                          : !batteryUnrestricted
+                            ? 'Battery Unrestricted allow karein taake phone app ko background mein band na kare.'
+                            : notifPermission === 'denied'
+                              ? 'Notification settings se allow karein taake Azan aur reminder waqt par mil sakein.'
+                              : 'Azan aur namaz reminder ke liye notification permission allow karein.'}
                       </p>
-                      {(notifPermission !== 'denied' && notifPermission !== 'unsupported') || !exactAlarmAllowed ? (
-                        <button
-                          type="button"
-                          onClick={() => void onRequestNotifPermission()}
-                          className="mt-2 rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-rose-500 cursor-pointer"
-                        >
-                          Permission On Karein
-                        </button>
-                      ) : null}
+                      <div className="mt-2 flex flex-wrap gap-2">
+                        {((notifPermission !== 'granted' && notifPermission !== 'denied' && notifPermission !== 'unsupported') || !exactAlarmAllowed) && (
+                          <button
+                            type="button"
+                            onClick={() => void onRequestNotifPermission()}
+                            className="rounded-lg bg-rose-600 px-3 py-1.5 text-[11px] font-bold text-white hover:bg-rose-500 cursor-pointer"
+                          >
+                            {notifPermission !== 'granted'
+                              ? 'Notifications Allow'
+                              : 'Alarms & Reminders On'}
+                          </button>
+                        )}
+                        {isAndroidNative && !batteryUnrestricted && onRequestBatteryUnrestricted && (
+                          <button
+                            type="button"
+                            onClick={() => void onRequestBatteryUnrestricted()}
+                            className="rounded-lg border border-amber-400/50 bg-amber-500/20 px-3 py-1.5 text-[11px] font-bold text-amber-200 hover:bg-amber-500/30 cursor-pointer"
+                          >
+                            Battery Unrestricted
+                          </button>
+                        )}
+                      </div>
                     </div>
                   </div>
                 </div>
+              )}
+
+              {isAndroidNative && onOpenBackgroundSettings && (
+                <button
+                  type="button"
+                  onClick={() => void onOpenBackgroundSettings()}
+                  className="flex w-full items-center justify-between rounded-xl border border-[#e5c158]/20 bg-[#07241a] px-3.5 py-2.5 text-left hover:border-[#e5c158]/45 cursor-pointer"
+                >
+                  <div>
+                    <div className="text-xs font-bold text-white">Background / Auto-Start Settings</div>
+                    <div className="text-[11px] text-emerald-200/75">
+                      Infinix XOS mein app background mein zinda rakhne ke liye ON karein
+                    </div>
+                  </div>
+                  <ChevronRight className="h-4 w-4 text-[#e5c158]/70" />
+                </button>
               )}
 
               <button

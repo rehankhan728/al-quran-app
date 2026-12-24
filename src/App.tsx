@@ -27,6 +27,8 @@ import { stopAnyActiveAudio } from './services/globalBack';
 import {
   getNativeAlarmStatus,
   isNativeAndroidApp,
+  openNativeAppBackgroundSettings,
+  requestNativeBatteryUnrestricted,
   requestNativeExactAlarmPermission,
   requestNativeNotificationPermission,
   scheduleNativeTestAlarm,
@@ -94,6 +96,7 @@ export default function App() {
     return Notification.permission;
   });
   const [exactAlarmAllowed, setExactAlarmAllowed] = useState<boolean>(true);
+  const [batteryUnrestricted, setBatteryUnrestricted] = useState<boolean>(true);
 
   const [testAlarmTargetMs, setTestAlarmTargetMs] = useState<number | null>(null);
   const testAlarmRemainingSec =
@@ -335,6 +338,7 @@ export default function App() {
       void getNativeAlarmStatus().then((st) => {
         if (!st) return;
         setExactAlarmAllowed(st.canScheduleExactAlarms);
+        setBatteryUnrestricted(st.ignoringBatteryOptimizations ?? true);
         setNotifPermission(st.notificationsGranted ? 'granted' : 'default');
       });
       return;
@@ -348,10 +352,19 @@ export default function App() {
 
   const handleRequestNotifPermission = useCallback(async () => {
     if (isNativeAndroidApp()) {
-      const notifOk = await requestNativeNotificationPermission();
-      setNotifPermission(notifOk ? 'granted' : 'denied');
-      const exactOk = await requestNativeExactAlarmPermission();
-      setExactAlarmAllowed(exactOk);
+      const st = await getNativeAlarmStatus();
+      if (st && !st.notificationsGranted) {
+        const notifOk = await requestNativeNotificationPermission();
+        setNotifPermission(notifOk ? 'granted' : 'default');
+        return;
+      }
+      if (!st || !st.canScheduleExactAlarms) {
+        const exactOk = await requestNativeExactAlarmPermission();
+        setExactAlarmAllowed(exactOk);
+        return;
+      }
+      const batteryOk = await requestNativeBatteryUnrestricted();
+      setBatteryUnrestricted(batteryOk);
       return;
     }
     if (typeof window === 'undefined' || !('Notification' in window)) {
@@ -365,6 +378,15 @@ export default function App() {
       syncNotifPermission();
     }
   }, [syncNotifPermission]);
+
+  const handleRequestBatteryUnrestricted = useCallback(async () => {
+    const ok = await requestNativeBatteryUnrestricted();
+    setBatteryUnrestricted(ok);
+  }, []);
+
+  const handleOpenBackgroundSettings = useCallback(async () => {
+    await openNativeAppBackgroundSettings();
+  }, []);
 
   // Check native AlarmManager exact-alarm & notification permissions on initial mount
   useEffect(() => {
@@ -1023,7 +1045,11 @@ export default function App() {
         onToggleAlarm={handleToggleAlarm}
         notifPermission={notifPermission}
         exactAlarmAllowed={exactAlarmAllowed}
+        batteryUnrestricted={batteryUnrestricted}
+        isAndroidNative={isNativeAndroidApp()}
         onRequestNotifPermission={handleRequestNotifPermission}
+        onRequestBatteryUnrestricted={handleRequestBatteryUnrestricted}
+        onOpenBackgroundSettings={handleOpenBackgroundSettings}
         onTestAzanNow={handleTestAzanNow}
         onScheduleTestAlarm2Min={handleScheduleTestAlarm2Min}
         testAlarmRemainingSec={testAlarmRemainingSec}

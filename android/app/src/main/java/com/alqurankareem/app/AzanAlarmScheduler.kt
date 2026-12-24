@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.os.Build
+import android.os.PowerManager
 import android.util.Log
 import org.json.JSONArray
 import org.json.JSONObject
@@ -74,6 +75,14 @@ object AzanAlarmScheduler {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
             return am.canScheduleExactAlarms()
+        }
+        return true
+    }
+
+    fun isIgnoringBatteryOptimizations(context: Context): Boolean {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+            return pm.isIgnoringBatteryOptimizations(context.packageName)
         }
         return true
     }
@@ -148,15 +157,32 @@ object AzanAlarmScheduler {
             requestCode = requestCode
         )
 
+        val showIntent = Intent(context, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val showPendingIntent = PendingIntent.getActivity(
+            context,
+            requestCode + 10000,
+            showIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
                 if (canScheduleExactAlarms(context)) {
-                    alarmManager.setExactAndAllowWhileIdle(
-                        AlarmManager.RTC_WAKEUP,
-                        triggerAtMs,
-                        pendingIntent
-                    )
-                    Log.i(TAG, "Scheduled EXACT alarm ($name) at $triggerAtMs")
+                    try {
+                        // setAlarmClock is exempt from Doze & OEM standby killers on Infinix XOS / MIUI / OneUI
+                        val clockInfo = AlarmManager.AlarmClockInfo(triggerAtMs, showPendingIntent)
+                        alarmManager.setAlarmClock(clockInfo, pendingIntent)
+                        Log.i(TAG, "Scheduled ALARM_CLOCK exact alarm ($name) at $triggerAtMs")
+                    } catch (ace: Exception) {
+                        alarmManager.setExactAndAllowWhileIdle(
+                            AlarmManager.RTC_WAKEUP,
+                            triggerAtMs,
+                            pendingIntent
+                        )
+                        Log.i(TAG, "Scheduled setExactAndAllowWhileIdle ($name) at $triggerAtMs")
+                    }
                 } else {
                     alarmManager.setAndAllowWhileIdle(
                         AlarmManager.RTC_WAKEUP,

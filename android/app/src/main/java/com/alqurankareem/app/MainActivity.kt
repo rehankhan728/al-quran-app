@@ -14,33 +14,59 @@ import com.getcapacitor.BridgeActivity
 class MainActivity : BridgeActivity() {
 
     private var promptedExactAlarmThisLaunch = false
+    private var promptedBatteryThisLaunch = false
+    private var waitingForNotifResult = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Register our native Kotlin AlarmManager plugin before BridgeActivity initializes
         registerPlugin(AzanAlarmPlugin::class.java)
         super.onCreate(savedInstanceState)
 
-        requestNotificationPermissionIfNeeded()
-        checkAndPromptExactAlarmPermission()
+        requestPermissionsSequentially()
     }
 
-    private fun requestNotificationPermissionIfNeeded() {
+    override fun onResume() {
+        super.onResume()
+        if (waitingForNotifResult) return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            AzanAlarmScheduler.canScheduleExactAlarms(this)
+        ) {
+            promptBatteryOptimizationIfNeeded()
+        }
+    }
+
+    private fun requestPermissionsSequentially() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val granted = ContextCompat.checkSelfPermission(
                 this,
                 Manifest.permission.POST_NOTIFICATIONS
             ) == PackageManager.PERMISSION_GRANTED
             if (!granted) {
+                waitingForNotifResult = true
                 ActivityCompat.requestPermissions(
                     this,
                     arrayOf(Manifest.permission.POST_NOTIFICATIONS),
                     7101
                 )
+                return
             }
+        }
+        promptExactAlarmIfNeeded()
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 7101) {
+            waitingForNotifResult = false
+            promptExactAlarmIfNeeded()
         }
     }
 
-    private fun checkAndPromptExactAlarmPermission() {
+    private fun promptExactAlarmIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && !promptedExactAlarmThisLaunch) {
             if (!AzanAlarmScheduler.canScheduleExactAlarms(this)) {
                 promptedExactAlarmThisLaunch = true
@@ -49,8 +75,31 @@ class MainActivity : BridgeActivity() {
                         data = Uri.parse("package:$packageName")
                     }
                     startActivity(intent)
+                    return
                 } catch (_: Exception) {
-                    // Fallback if manufacturer hides the exact alarm screen
+                    try {
+                        startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
+                        return
+                    } catch (_: Exception) {
+                        // Continue to battery prompt if OEM hides exact alarm screen
+                    }
+                }
+            }
+        }
+        promptBatteryOptimizationIfNeeded()
+    }
+
+    private fun promptBatteryOptimizationIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !promptedBatteryThisLaunch) {
+            if (!AzanAlarmScheduler.isIgnoringBatteryOptimizations(this)) {
+                promptedBatteryThisLaunch = true
+                try {
+                    val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS).apply {
+                        data = Uri.parse("package:$packageName")
+                    }
+                    startActivity(intent)
+                } catch (_: Exception) {
+                    // Fallback if OEM disables direct dialog
                 }
             }
         }
