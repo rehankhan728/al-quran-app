@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Al-Quran Kareem</string>
+    <string name="title_activity_main">Al-Quran Kareem</string>
+    <string name="package_name">com.alqurankareem.app</string>
+    <string name="custom_url_scheme">com.alqurankareem.app</string>
+</resources>

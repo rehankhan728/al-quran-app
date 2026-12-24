@@ -1,0 +1,6 @@
+{
+  "name": "Al-Quran Kareem",
+  "description": "Offline-first Islamic companion featuring all 114 Surahs with word-by-word pronunciation and Urdu translation, daily Duas including Dua-e-Faraj, Digital Tasbeeh, and Prayer Times with Sunni and Ahl-e-Tashayyu Azan alarms.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

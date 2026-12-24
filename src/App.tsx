@@ -1,0 +1,1087 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Bell, Settings, X } from 'lucide-react';
+import { AzanAlarmOverlay } from './components/AzanAlarmOverlay';
+import { BottomNav } from './components/BottomNav';
+import { DuasView } from './components/DuasView';
+import { HomeView } from './components/HomeView';
+import { PrayerView } from './components/PrayerView';
+import { OfflineBanner, PWAInstallButton } from './components/PWAInstallButton';
+import { QiblaView } from './components/QiblaView';
+import { QuranView } from './components/QuranView';
+import { RamzanView } from './components/RamzanView';
+import { SettingsModal } from './components/SettingsModal';
+import { TasbeehView } from './components/TasbeehView';
+import { PRAYER_RAKATS } from './data/azanTexts';
+import { CITIES_LIST } from './data/cities';
+import {
+  deleteAllSavedQuranDuaAudio,
+  getSavedQuranDuaStats,
+} from './services/audioEngine';
+import {
+  azanPlayer,
+  deleteSavedAzanCache,
+  getAllAzanCacheStatus,
+  type AzanVariant,
+} from './services/azanAudio';
+import { stopAnyActiveAudio } from './services/globalBack';
+import {
+  getNativeAlarmStatus,
+  isNativeAndroidApp,
+  requestNativeExactAlarmPermission,
+  requestNativeNotificationPermission,
+  scheduleNativeTestAlarm,
+  stopNativeAzan,
+  syncNativePrayerAlarms,
+} from './services/nativeAzanAlarm';
+import type {
+  AzanTradition,
+  CityLocation,
+  LastRead,
+  PrayerAlarmSettings,
+  PrayerKey,
+  QariId,
+  RamzanAlarmSettings,
+  ReminderMinutes,
+  TabId,
+  TarjumaMode,
+  ThemeMode,
+} from './types';
+import { computePrayerTimes, formatPrayerTime, PRAYER_ORDER } from './utils/prayerTimes';
+import { parseTimeInputToDate } from './utils/ramzan';
+
+const KEY_LOCATION = 'aqk_location_v1';
+const KEY_TRADITION = 'aqk_azan_tradition_v1';
+const KEY_NAMAZ_METHOD = 'aqk_namaz_method_v1';
+const KEY_ALARMS = 'aqk_alarms_v1';
+const KEY_RAMZAN_ALARMS = 'aqk_ramzan_alarms_v1';
+const KEY_ALARM_MASTER = 'aqk_azan_alarm_enabled_v1';
+const KEY_LAST_READ = 'aqk_last_read_v1';
+const KEY_THEME = 'aqk_theme_v1';
+const KEY_TEXT_SCALE = 'aqk_text_scale_v1';
+const KEY_QARI = 'aqk_qari_v1';
+const KEY_TARJUMA = 'aqk_tarjuma_v1';
+const KEY_TASBEEH_VIBRATION = 'aqk_tasbeeh_vibration_v1';
+const KEY_REMINDER_MINUTES = 'aqk_reminder_minutes_v1';
+const KEY_FAV_SURAHS = 'aqk_fav_surahs_v1';
+const KEY_FAV_DUAS = 'aqk_fav_duas_v1';
+
+const DEFAULT_CITY =
+  CITIES_LIST.find((c) => c.id === 'lahore') ?? CITIES_LIST[0];
+
+function loadJSON<T>(key: string, fallback: T): T {
+  try {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw) as T;
+  } catch {
+    // ignore storage errors
+  }
+  return fallback;
+}
+
+export default function App() {
+  const [activeTab, setActiveTab] = useState<TabId>('home');
+  const [now, setNow] = useState(() => new Date());
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [qiblaOpen, setQiblaOpen] = useState(false);
+  const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
+
+  const [notifPermission, setNotifPermission] = useState<
+    'default' | 'granted' | 'denied' | 'unsupported'
+  >(() => {
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      return 'unsupported';
+    }
+    return Notification.permission;
+  });
+  const [exactAlarmAllowed, setExactAlarmAllowed] = useState<boolean>(true);
+
+  const [testAlarmTargetMs, setTestAlarmTargetMs] = useState<number | null>(null);
+  const testAlarmRemainingSec =
+    testAlarmTargetMs !== null
+      ? Math.max(0, Math.ceil((testAlarmTargetMs - now.getTime()) / 1000))
+      : null;
+
+  const tabHistoryRef = useRef<TabId[]>([]);
+  const quranBackRef = useRef<(() => boolean) | null>(null);
+  const duasBackRef = useRef<(() => boolean) | null>(null);
+  const settingsBackRef = useRef<(() => boolean) | null>(null);
+  const allowExitRef = useRef(false);
+
+  const [theme, setTheme] = useState<ThemeMode>(() =>
+    loadJSON<ThemeMode>(KEY_THEME, 'light')
+  );
+  const [textScale, setTextScale] = useState<number>(() =>
+    loadJSON<number>(KEY_TEXT_SCALE, 1)
+  );
+
+  const [location, setLocation] = useState<CityLocation>(() =>
+    loadJSON<CityLocation>(KEY_LOCATION, DEFAULT_CITY)
+  );
+  const [tradition, setTradition] = useState<AzanTradition>(() =>
+    loadJSON<AzanTradition>(KEY_TRADITION, 'sunni')
+  );
+  const [namazMethod, setNamazMethod] = useState<AzanTradition>(() =>
+    loadJSON<AzanTradition>(KEY_NAMAZ_METHOD, loadJSON<AzanTradition>(KEY_TRADITION, 'sunni'))
+  );
+  const [azanAlarmEnabled, setAzanAlarmEnabled] = useState<boolean>(() =>
+    loadJSON<boolean>(KEY_ALARM_MASTER, true)
+  );
+  const [alarms, setAlarms] = useState<PrayerAlarmSettings>(() =>
+    loadJSON<PrayerAlarmSettings>(KEY_ALARMS, {
+      fajr: false,
+      dhuhr: false,
+      asr: false,
+      maghrib: false,
+      isha: false,
+    })
+  );
+  const [ramzanAlarms, setRamzanAlarms] = useState<RamzanAlarmSettings>(() =>
+    loadJSON<RamzanAlarmSettings>(KEY_RAMZAN_ALARMS, {
+      sehriEnabled: false,
+      sehriCustomTime: '',
+      iftariEnabled: false,
+      iftariCustomTime: '',
+    })
+  );
+  const [qariId, setQariId] = useState<QariId>(() =>
+    loadJSON<QariId>(KEY_QARI, 'alafasy')
+  );
+  const [tarjumaMode, setTarjumaMode] = useState<TarjumaMode>(() =>
+    loadJSON<TarjumaMode>(KEY_TARJUMA, 'urdu')
+  );
+  const [tasbeehVibration, setTasbeehVibration] = useState<boolean>(() =>
+    loadJSON<boolean>(KEY_TASBEEH_VIBRATION, true)
+  );
+  const [reminderMinutes, setReminderMinutes] = useState<ReminderMinutes>(() =>
+    loadJSON<ReminderMinutes>(KEY_REMINDER_MINUTES, 10)
+  );
+  const [favoriteSurahs, setFavoriteSurahs] = useState<number[]>(() =>
+    loadJSON<number[]>(KEY_FAV_SURAHS, [])
+  );
+  const [favoriteDuas, setFavoriteDuas] = useState<string[]>(() =>
+    loadJSON<string[]>(KEY_FAV_DUAS, [])
+  );
+
+  const [lastRead, setLastRead] = useState<LastRead | null>(() =>
+    loadJSON<LastRead | null>(KEY_LAST_READ, null)
+  );
+
+  const [openSurahRequest, setOpenSurahRequest] = useState<{
+    surahNumber: number;
+    ayahNumber?: number;
+    nonce: number;
+  } | null>(null);
+
+  // Real Muazzin Azan preview & cache state
+  const [previewTradition, setPreviewTradition] = useState<AzanTradition | null>(null);
+  const [previewSunniMode, setPreviewSunniMode] = useState<'regular' | 'fajr'>('regular');
+  const [previewPaused, setPreviewPaused] = useState(false);
+  const [previewLineIndex, setPreviewLineIndex] = useState(0);
+  const [azanLoading, setAzanLoading] = useState(false);
+  const [azanStatus, setAzanStatus] = useState<string | null>(null);
+  const [azanCacheStatus, setAzanCacheStatus] = useState<Record<AzanVariant, boolean>>({
+    'sunni-regular': false,
+    'sunni-fajr': false,
+    shia: false,
+  });
+
+  // Active Alarm ringing overlay state
+  const [ringingPrayer, setRingingPrayer] = useState<PrayerKey | null>(null);
+  const [ringingCustomTitle, setRingingCustomTitle] = useState<string | null>(null);
+  const [ringingCustomUrdu, setRingingCustomUrdu] = useState<string | null>(null);
+  const [ringingLineIndex, setRingingLineIndex] = useState(0);
+  const [alarmLoading, setAlarmLoading] = useState(false);
+  const [alarmStatus, setAlarmStatus] = useState<string | null>(null);
+  const lastTriggeredRef = useRef<string>('');
+  const lastRamzanTriggeredRef = useRef<string>('');
+
+  // Pre-alarm reminder banner state
+  const [preReminder, setPreReminder] = useState<{
+    prayer: PrayerKey;
+    timeLabel: string;
+    minutesLeft: number;
+  } | null>(null);
+  const lastReminderRef = useRef<string>('');
+
+  // Saved offline Quran & Dua audio stats for SettingsModal
+  const [savedAudioStats, setSavedAudioStats] = useState({
+    surahCount: 0,
+    ayahCount: 0,
+    duaCount: 0,
+  });
+
+  const refreshSavedStats = useCallback(async () => {
+    const [azanMap, quranDua] = await Promise.all([
+      getAllAzanCacheStatus(),
+      getSavedQuranDuaStats(),
+    ]);
+    setAzanCacheStatus(azanMap);
+    setSavedAudioStats(quranDua);
+  }, []);
+
+  useEffect(() => {
+    void refreshSavedStats();
+  }, [refreshSavedStats]);
+
+  useEffect(() => {
+    if (settingsOpen) {
+      void refreshSavedStats();
+    }
+  }, [settingsOpen, refreshSavedStats]);
+
+  const handleAzanCachedChange = useCallback((variant: AzanVariant, cached: boolean) => {
+    setAzanCacheStatus((prev) => ({ ...prev, [variant]: cached }));
+  }, []);
+
+  const handleDeleteAllSavedAudio = useCallback(async () => {
+    azanPlayer.stop();
+    setPreviewTradition(null);
+    setPreviewPaused(false);
+    setAzanLoading(false);
+    setAzanStatus(null);
+    await Promise.all([deleteSavedAzanCache(), deleteAllSavedQuranDuaAudio()]);
+    await refreshSavedStats();
+  }, [refreshSavedStats]);
+
+  const savedAzanCount = useMemo(
+    () => Object.values(azanCacheStatus).filter(Boolean).length,
+    [azanCacheStatus]
+  );
+
+  // Sync theme class on <html> and CSS text scale variable
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === 'dark') {
+      root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+    }
+    try { localStorage.setItem(KEY_THEME, JSON.stringify(theme)); } catch { /* ignore */ }
+  }, [theme]);
+
+  useEffect(() => {
+    document.documentElement.style.setProperty('--aqk-scale', String(textScale));
+    try { localStorage.setItem(KEY_TEXT_SCALE, JSON.stringify(textScale)); } catch { /* ignore */ }
+  }, [textScale]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_LOCATION, JSON.stringify(location)); } catch { /* ignore */ }
+  }, [location]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_TRADITION, JSON.stringify(tradition)); } catch { /* ignore */ }
+  }, [tradition]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_NAMAZ_METHOD, JSON.stringify(namazMethod)); } catch { /* ignore */ }
+  }, [namazMethod]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_ALARM_MASTER, JSON.stringify(azanAlarmEnabled)); } catch { /* ignore */ }
+  }, [azanAlarmEnabled]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_ALARMS, JSON.stringify(alarms)); } catch { /* ignore */ }
+  }, [alarms]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_RAMZAN_ALARMS, JSON.stringify(ramzanAlarms)); } catch { /* ignore */ }
+  }, [ramzanAlarms]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_QARI, JSON.stringify(qariId)); } catch { /* ignore */ }
+  }, [qariId]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_TARJUMA, JSON.stringify(tarjumaMode)); } catch { /* ignore */ }
+  }, [tarjumaMode]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_TASBEEH_VIBRATION, JSON.stringify(tasbeehVibration)); } catch { /* ignore */ }
+  }, [tasbeehVibration]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_REMINDER_MINUTES, JSON.stringify(reminderMinutes)); } catch { /* ignore */ }
+  }, [reminderMinutes]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_FAV_SURAHS, JSON.stringify(favoriteSurahs)); } catch { /* ignore */ }
+  }, [favoriteSurahs]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_FAV_DUAS, JSON.stringify(favoriteDuas)); } catch { /* ignore */ }
+  }, [favoriteDuas]);
+
+  useEffect(() => {
+    try {
+      if (lastRead) {
+        localStorage.setItem(KEY_LAST_READ, JSON.stringify(lastRead));
+      }
+    } catch { /* ignore */ }
+  }, [lastRead]);
+
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const schedule = useMemo(
+    () => computePrayerTimes(location, namazMethod, now),
+    [location, namazMethod, now]
+  );
+
+  const syncNotifPermission = useCallback(() => {
+    if (isNativeAndroidApp()) {
+      void getNativeAlarmStatus().then((st) => {
+        if (!st) return;
+        setExactAlarmAllowed(st.canScheduleExactAlarms);
+        setNotifPermission(st.notificationsGranted ? 'granted' : 'default');
+      });
+      return;
+    }
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      setNotifPermission('unsupported');
+      return;
+    }
+    setNotifPermission(Notification.permission);
+  }, []);
+
+  const handleRequestNotifPermission = useCallback(async () => {
+    if (isNativeAndroidApp()) {
+      const notifOk = await requestNativeNotificationPermission();
+      setNotifPermission(notifOk ? 'granted' : 'denied');
+      const exactOk = await requestNativeExactAlarmPermission();
+      setExactAlarmAllowed(exactOk);
+      return;
+    }
+    if (typeof window === 'undefined' || !('Notification' in window)) {
+      setNotifPermission('unsupported');
+      return;
+    }
+    try {
+      const res = await Notification.requestPermission();
+      setNotifPermission(res);
+    } catch {
+      syncNotifPermission();
+    }
+  }, [syncNotifPermission]);
+
+  // Check native AlarmManager exact-alarm & notification permissions on initial mount
+  useEffect(() => {
+    if (isNativeAndroidApp()) {
+      syncNotifPermission();
+    }
+  }, [syncNotifPermission]);
+
+  // Keep prayer times & notification permission fresh on tab focus / visibility return
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') {
+        setNow(new Date());
+        syncNotifPermission();
+      }
+    };
+    window.addEventListener('focus', onVisible);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('focus', onVisible);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [syncNotifPermission]);
+
+  // Auto-recalculate next day's prayer schedule at local midnight (12:00 AM)
+  useEffect(() => {
+    let timerId: number | null = null;
+    const scheduleMidnightRefresh = () => {
+      const current = new Date();
+      const nextMidnight = new Date(
+        current.getFullYear(),
+        current.getMonth(),
+        current.getDate() + 1,
+        0,
+        0,
+        1
+      );
+      const delayMs = Math.max(1000, nextMidnight.getTime() - current.getTime());
+      timerId = window.setTimeout(() => {
+        lastTriggeredRef.current = '';
+        lastRamzanTriggeredRef.current = '';
+        lastReminderRef.current = '';
+        setNow(new Date());
+        scheduleMidnightRefresh();
+      }, delayMs);
+    };
+    scheduleMidnightRefresh();
+    return () => {
+      if (timerId !== null) window.clearTimeout(timerId);
+    };
+  }, []);
+
+  const triggerAzanRinging = useCallback(
+    (key: PrayerKey, customTitle?: string, customUrdu?: string) => {
+      setPreReminder(null);
+      setPreviewTradition(null);
+      setPreviewPaused(false);
+      setAzanLoading(false);
+      setAzanStatus(null);
+      setRingingPrayer(key);
+      setRingingCustomTitle(customTitle ?? null);
+      setRingingCustomUrdu(customUrdu ?? null);
+      setRingingLineIndex(0);
+      setAlarmLoading(true);
+      setAlarmStatus('Azan load ho rahi hai...');
+
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          new Notification(customTitle ?? `${PRAYER_RAKATS[key].name} ka waqt ho gaya`, {
+            body: tradition === 'shia' ? 'Ahl-e-Tashayyu Azan' : 'Sunni Azan',
+            requireInteraction: true,
+            tag: customTitle ? `ramzan-${key}` : `azan-${key}`,
+          });
+        } catch {
+          // ignore notification constructor errors in restricted webviews
+        }
+      }
+
+      void azanPlayer.play(tradition, key, {
+        loop: true,
+        onLineChange: (idx) => setRingingLineIndex(idx),
+        onLoadingChange: (loading) => setAlarmLoading(loading),
+        onStatus: (msg) => setAlarmStatus(msg),
+        onCachedChange: (variant, cached) => {
+          setAzanCacheStatus((prev) => ({ ...prev, [variant]: cached }));
+        },
+        onError: (msg) => {
+          setAlarmLoading(false);
+          setAlarmStatus(msg);
+        },
+      });
+    },
+    [tradition]
+  );
+
+  const handleTestAzanNow = useCallback(() => {
+    setSettingsOpen(false);
+    triggerAzanRinging(schedule.nextPrayer);
+  }, [schedule.nextPrayer, triggerAzanRinging]);
+
+  // Keep native Android AlarmManager.setExactAndAllowWhileIdle() synced whenever prayer times/settings change
+  const scheduleDayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  useEffect(() => {
+    if (!isNativeAndroidApp()) return;
+    void syncNativePrayerAlarms({
+      schedule,
+      alarms,
+      masterEnabled: azanAlarmEnabled,
+      tradition,
+      ramzanAlarms,
+    }).then((res) => {
+      if (res) {
+        setExactAlarmAllowed(res.canScheduleExactAlarms);
+      }
+    });
+    // Re-sync on city/method/day/toggle/tradition/ramzan changes (not every 1s tick)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location, namazMethod, scheduleDayKey, alarms, azanAlarmEnabled, tradition, ramzanAlarms]);
+
+  const handleScheduleTestAlarm2Min = useCallback(() => {
+    setTestAlarmTargetMs(Date.now() + 120_000);
+    if (isNativeAndroidApp()) {
+      void scheduleNativeTestAlarm({
+        delaySeconds: 120,
+        prayerKey: schedule.nextPrayer,
+        tradition,
+      });
+      return;
+    }
+    if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+      void handleRequestNotifPermission();
+    }
+  }, [handleRequestNotifPermission, schedule.nextPrayer, tradition]);
+
+  const handleCancelTestAlarm = useCallback(() => {
+    setTestAlarmTargetMs(null);
+  }, []);
+
+  // Fire 2-minute test alarm when countdown completes
+  useEffect(() => {
+    if (testAlarmTargetMs === null) return;
+    if (now.getTime() >= testAlarmTargetMs) {
+      setTestAlarmTargetMs(null);
+      setSettingsOpen(false);
+      triggerAzanRinging(schedule.nextPrayer);
+    }
+  }, [now, schedule.nextPrayer, testAlarmTargetMs, triggerAzanRinging]);
+
+  // Trigger configurable pre-alarm reminder (0 = off, 5, 10, or 15 min) & real Muazzin Azan alarm at prayer time
+  useEffect(() => {
+    if (!azanAlarmEnabled) return;
+
+    const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    const hhmm = `${dayKey}-${now.getHours()}-${now.getMinutes()}`;
+    const targetMs = reminderMinutes * 60_000;
+
+    for (const key of PRAYER_ORDER) {
+      if (!alarms[key]) continue;
+      const t = schedule[key];
+      const diffMs = t.getTime() - now.getTime();
+
+      if (
+        reminderMinutes > 0 &&
+        diffMs > 60_000 &&
+        diffMs <= targetMs &&
+        lastReminderRef.current !== `rem-${key}-${reminderMinutes}-${dayKey}`
+      ) {
+        lastReminderRef.current = `rem-${key}-${reminderMinutes}-${dayKey}`;
+        const actualMinutesLeft = Math.max(1, Math.ceil(diffMs / 60_000));
+        const label = formatPrayerTime(t);
+        setPreReminder({ prayer: key, timeLabel: label, minutesLeft: actualMinutesLeft });
+        if ('Notification' in window && Notification.permission === 'granted') {
+          try {
+            new Notification(`${PRAYER_RAKATS[key].name} mein ${actualMinutesLeft} minute baqi`, {
+              body: `${PRAYER_RAKATS[key].name} ka waqt ${label} par hai.`,
+              tag: `rem-${key}-${dayKey}`,
+            });
+          } catch {
+            // ignore
+          }
+        }
+      }
+
+      if (
+        t.getHours() === now.getHours() &&
+        t.getMinutes() === now.getMinutes() &&
+        lastTriggeredRef.current !== `${key}-${hhmm}`
+      ) {
+        lastTriggeredRef.current = `${key}-${hhmm}`;
+        triggerAzanRinging(key);
+        break;
+      }
+    }
+  }, [alarms, azanAlarmEnabled, now, reminderMinutes, schedule, triggerAzanRinging]);
+
+  // Trigger Ramzan Sehri & Iftari alarms (web/PWA fallback alongside native AlarmManager)
+  useEffect(() => {
+    if (!ramzanAlarms.sehriEnabled && !ramzanAlarms.iftariEnabled) return;
+    const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+    const hhmm = `${dayKey}-${now.getHours()}-${now.getMinutes()}`;
+
+    if (ramzanAlarms.sehriEnabled) {
+      const target =
+        (ramzanAlarms.sehriCustomTime
+          ? parseTimeInputToDate(now, ramzanAlarms.sehriCustomTime)
+          : null) ?? schedule.fajr;
+      if (
+        target.getHours() === now.getHours() &&
+        target.getMinutes() === now.getMinutes() &&
+        lastRamzanTriggeredRef.current !== `sehri-${hhmm}`
+      ) {
+        lastRamzanTriggeredRef.current = `sehri-${hhmm}`;
+        triggerAzanRinging('fajr', 'Sehri ka waqt ho gaya', 'سحری کا وقت ہو گیا');
+        return;
+      }
+    }
+
+    if (ramzanAlarms.iftariEnabled) {
+      const target =
+        (ramzanAlarms.iftariCustomTime
+          ? parseTimeInputToDate(now, ramzanAlarms.iftariCustomTime)
+          : null) ?? schedule.maghrib;
+      if (
+        target.getHours() === now.getHours() &&
+        target.getMinutes() === now.getMinutes() &&
+        lastRamzanTriggeredRef.current !== `iftari-${hhmm}`
+      ) {
+        lastRamzanTriggeredRef.current = `iftari-${hhmm}`;
+        triggerAzanRinging('maghrib', 'Iftari ka waqt ho gaya', 'افطاری کا وقت ہو گیا');
+      }
+    }
+  }, [now, ramzanAlarms, schedule, triggerAzanRinging]);
+
+  const handleToggleAlarm = useCallback((prayer: PrayerKey) => {
+    setAlarms((prev) => {
+      const next = !prev[prayer];
+      if (next) {
+        setAzanAlarmEnabled(true);
+        if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
+          void handleRequestNotifPermission();
+        }
+      }
+      return { ...prev, [prayer]: next };
+    });
+  }, [handleRequestNotifPermission]);
+
+  const handleToggleFavoriteSurah = useCallback((surahNumber: number) => {
+    setFavoriteSurahs((prev) =>
+      prev.includes(surahNumber) ? prev.filter((n) => n !== surahNumber) : [...prev, surahNumber]
+    );
+  }, []);
+
+  const handleToggleFavoriteDua = useCallback((duaId: string) => {
+    setFavoriteDuas((prev) =>
+      prev.includes(duaId) ? prev.filter((id) => id !== duaId) : [...prev, duaId]
+    );
+  }, []);
+
+  const handlePreviewPlay = useCallback(
+    (t: AzanTradition, mode?: 'regular' | 'fajr') => {
+      const effectiveMode = mode ?? previewSunniMode;
+      const prayerForAudio: PrayerKey | undefined =
+        t === 'sunni' && effectiveMode === 'fajr' ? 'fajr' : undefined;
+
+      if (previewTradition === t && previewPaused && (t === 'shia' || mode === undefined)) {
+        setPreviewPaused(false);
+        azanPlayer.resume();
+        return;
+      }
+
+      setPreviewTradition(t);
+      setPreviewPaused(false);
+      setPreviewLineIndex(0);
+      setAzanLoading(true);
+      setAzanStatus('Azan load ho rahi hai...');
+
+      void azanPlayer.play(t, prayerForAudio, {
+        onLineChange: (idx) => setPreviewLineIndex(idx),
+        onLoadingChange: (loading) => setAzanLoading(loading),
+        onStatus: (msg) => setAzanStatus(msg),
+        onCachedChange: (variant, cached) => {
+          setAzanCacheStatus((prev) => ({ ...prev, [variant]: cached }));
+        },
+        onComplete: () => {
+          setPreviewTradition(null);
+          setPreviewPaused(false);
+          setPreviewLineIndex(0);
+          setAzanLoading(false);
+          setAzanStatus(null);
+        },
+        onError: (msg) => {
+          setPreviewTradition(null);
+          setPreviewPaused(false);
+          setAzanLoading(false);
+          setAzanStatus(msg);
+        },
+      });
+    },
+    [previewPaused, previewSunniMode, previewTradition]
+  );
+
+  const handlePreviewPause = useCallback(() => {
+    setPreviewPaused(true);
+    azanPlayer.pause();
+  }, []);
+
+  const handlePreviewStop = useCallback(() => {
+    azanPlayer.stop();
+    setPreviewTradition(null);
+    setPreviewPaused(false);
+    setPreviewLineIndex(0);
+    setAzanLoading(false);
+    setAzanStatus(null);
+  }, []);
+
+  const handleStopAlarm = useCallback(() => {
+    azanPlayer.stop();
+    void stopNativeAzan();
+    setRingingPrayer(null);
+    setRingingCustomTitle(null);
+    setRingingCustomUrdu(null);
+    setRingingLineIndex(0);
+    setAlarmLoading(false);
+    setAlarmStatus(null);
+  }, []);
+
+  const pushTabHistory = useCallback((fromTab: TabId, toTab: TabId) => {
+    if (fromTab === toTab) return;
+    const next = [...tabHistoryRef.current, fromTab];
+    tabHistoryRef.current = next.length > 20 ? next.slice(next.length - 20) : next;
+  }, []);
+
+  const handleContinueReading = useCallback(
+    (surahNumber: number, ayahNumber?: number) => {
+      setSettingsOpen(false);
+      setQiblaOpen(false);
+      pushTabHistory(activeTab, 'quran');
+      setOpenSurahRequest({ surahNumber, ayahNumber, nonce: Date.now() });
+      setActiveTab('quran');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [activeTab, pushTabHistory]
+  );
+
+  const handleNavigate = useCallback(
+    (tab: TabId) => {
+      if (tab !== 'prayer' && !ringingPrayer && previewTradition) {
+        azanPlayer.stop();
+        setPreviewTradition(null);
+        setPreviewPaused(false);
+        setAzanLoading(false);
+        setAzanStatus(null);
+      }
+      setSettingsOpen(false);
+      setQiblaOpen(false);
+      pushTabHistory(activeTab, tab);
+      setActiveTab(tab);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [activeTab, previewTradition, pushTabHistory, ringingPrayer]
+  );
+
+  // Unified mobile/hardware back button handler:
+  // Audio -> Settings sub-panel/close -> Qibla -> Surah reader -> Dua filter -> Previous tab -> Home exit popup
+  const handleGlobalBack = useCallback(() => {
+    if (exitConfirmOpen) {
+      setExitConfirmOpen(false);
+      return;
+    }
+    if (ringingPrayer) {
+      handleStopAlarm();
+      return;
+    }
+    if (previewTradition) {
+      handlePreviewStop();
+      return;
+    }
+    if (stopAnyActiveAudio()) {
+      return;
+    }
+    if (settingsOpen) {
+      if (settingsBackRef.current?.()) {
+        return;
+      }
+      setSettingsOpen(false);
+      return;
+    }
+    if (qiblaOpen) {
+      setQiblaOpen(false);
+      return;
+    }
+    if (activeTab === 'quran' && quranBackRef.current?.()) {
+      return;
+    }
+    if (activeTab === 'duas' && duasBackRef.current?.()) {
+      return;
+    }
+    if (tabHistoryRef.current.length > 0) {
+      const prevTab = tabHistoryRef.current.pop()!;
+      setActiveTab(prevTab);
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    if (activeTab !== 'home') {
+      setActiveTab('home');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+      return;
+    }
+    setExitConfirmOpen(true);
+  }, [
+    activeTab,
+    exitConfirmOpen,
+    handlePreviewStop,
+    handleStopAlarm,
+    previewTradition,
+    qiblaOpen,
+    ringingPrayer,
+    settingsOpen,
+  ]);
+
+  const handleGlobalBackRef = useRef(handleGlobalBack);
+  useEffect(() => {
+    handleGlobalBackRef.current = handleGlobalBack;
+  }, [handleGlobalBack]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    window.history.pushState({ aqkGuard: true }, '');
+    const onPopState = () => {
+      if (allowExitRef.current) return;
+      handleGlobalBackRef.current();
+      window.history.pushState({ aqkGuard: true }, '');
+    };
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  const handleConfirmExitApp = useCallback(() => {
+    allowExitRef.current = true;
+    setExitConfirmOpen(false);
+    window.history.go(-2);
+  }, []);
+
+  return (
+    <div
+      className={`min-h-screen transition-colors ${
+        activeTab === 'home'
+          ? 'islamic-cream-pattern text-[#073323] dark:text-[#eaf3ee]'
+          : 'bg-[#f6f9f7] text-[#0f2419] dark:bg-[#07130e] dark:text-[#eaf3ee]'
+      }`}
+    >
+      {/* Compact Sticky Top Bar */}
+      <header
+        className={`sticky top-0 z-30 backdrop-blur-md transition-colors ${
+          activeTab === 'home'
+            ? 'border-b border-[#d4af37]/65 bg-gradient-to-r from-[#042016] via-[#083324] to-[#042016] shadow-[0_4px_16px_rgba(4,32,22,0.22)]'
+            : 'border-b border-emerald-900/10 bg-white/95 dark:border-emerald-400/15 dark:bg-[#0a1b14]/95'
+        }`}
+      >
+        <OfflineBanner />
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
+          <button
+            type="button"
+            onClick={() => handleNavigate('home')}
+            className="flex items-center gap-2.5 text-left whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <img
+              src="/favicon.png"
+              alt=""
+              className={`h-7 w-7 rounded-lg object-cover ${
+                activeTab === 'home' ? 'ring-1 ring-[#d4af37]/70' : ''
+              }`}
+              referrerPolicy="no-referrer"
+            />
+            <span
+              className={`text-lg font-bold tracking-tight ${
+                activeTab === 'home'
+                  ? 'text-[#f4d474]'
+                  : 'text-emerald-950 dark:text-[#eaf3ee]'
+              }`}
+            >
+              Al-Quran Kareem
+            </span>
+          </button>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <PWAInstallButton />
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              aria-label="Open Setting"
+              className={`flex h-10 w-10 items-center justify-center rounded-lg cursor-pointer transition-colors ${
+                activeTab === 'home'
+                  ? 'border border-[#d4af37]/65 bg-[#0c3f2d] text-[#f4d474] hover:bg-[#12523c]'
+                  : 'border border-emerald-900/12 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-400/20 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60'
+              }`}
+            >
+              <Settings className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </header>
+
+      {/* Pre-Alarm Reminder Toast (5, 10, or 15 min) */}
+      {preReminder && (
+        <div
+          role="status"
+          className="fixed left-1/2 top-16 z-40 flex w-[calc(100%-2rem)] max-w-md -translate-x-1/2 items-center justify-between gap-3 rounded-2xl border border-emerald-700/25 bg-emerald-900 px-4 py-3 text-white shadow-lg"
+        >
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Bell className="h-4 w-4 shrink-0 text-emerald-200" aria-hidden="true" />
+            <p className="text-xs font-semibold leading-snug">
+              {PRAYER_RAKATS[preReminder.prayer].name} mein {preReminder.minutesLeft} minute baqi hain ({preReminder.timeLabel})
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setPreReminder(null)}
+            aria-label="Dismiss reminder"
+            className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-emerald-200 hover:bg-white/10 cursor-pointer"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
+      {/* Main Content Container */}
+      <main className="mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 sm:pt-6">
+        {activeTab === 'home' && (
+          <HomeView
+            now={now}
+            location={location}
+            schedule={schedule}
+            lastRead={lastRead}
+            onNavigate={handleNavigate}
+            onContinueReading={handleContinueReading}
+          />
+        )}
+
+        {activeTab === 'quran' && (
+          <QuranView
+            lastRead={lastRead}
+            onUpdateLastRead={setLastRead}
+            initialOpenSurah={openSurahRequest}
+            qariId={qariId}
+            tarjumaMode={tarjumaMode}
+            textScale={textScale}
+            onChangeTextScale={setTextScale}
+            favoriteSurahs={favoriteSurahs}
+            onToggleFavoriteSurah={handleToggleFavoriteSurah}
+            backHandlerRef={quranBackRef}
+          />
+        )}
+
+        {activeTab === 'duas' && (
+          <DuasView
+            favoriteDuas={favoriteDuas}
+            onToggleFavoriteDua={handleToggleFavoriteDua}
+            backHandlerRef={duasBackRef}
+          />
+        )}
+
+        {activeTab === 'tasbeeh' && (
+          <TasbeehView vibrationEnabled={tasbeehVibration} />
+        )}
+
+        {activeTab === 'prayer' && (
+          <PrayerView
+            location={location}
+            onChangeLocation={setLocation}
+            schedule={schedule}
+            tradition={tradition}
+            onChangeTradition={(t) => {
+              setTradition(t);
+              setNamazMethod(t);
+            }}
+            azanAlarmEnabled={azanAlarmEnabled}
+            onOpenSettings={() => setSettingsOpen(true)}
+            onOpenQibla={() => setQiblaOpen(true)}
+            alarms={alarms}
+            onToggleAlarm={handleToggleAlarm}
+            previewTradition={previewTradition}
+            previewSunniMode={previewSunniMode}
+            onChangePreviewSunniMode={setPreviewSunniMode}
+            previewPaused={previewPaused}
+            previewLineIndex={previewLineIndex}
+            azanLoading={azanLoading}
+            azanStatus={azanStatus}
+            azanCacheStatus={azanCacheStatus}
+            onAzanCachedChange={handleAzanCachedChange}
+            onPreviewPlay={handlePreviewPlay}
+            onPreviewPause={handlePreviewPause}
+            onPreviewStop={handlePreviewStop}
+          />
+        )}
+
+        {activeTab === 'ramzan' && (
+          <RamzanView
+            now={now}
+            location={location}
+            namazMethod={namazMethod}
+            schedule={schedule}
+            ramzanAlarms={ramzanAlarms}
+            onChangeRamzanAlarms={setRamzanAlarms}
+            notifPermission={notifPermission}
+            exactAlarmAllowed={exactAlarmAllowed}
+            onRequestPermission={handleRequestNotifPermission}
+            onOpenSettings={() => setSettingsOpen(true)}
+          />
+        )}
+      </main>
+
+      {/* Qibla Direction Full-Screen Overlay (keeps BottomNav visible) */}
+      {qiblaOpen && <QiblaView onBack={() => setQiblaOpen(false)} />}
+
+      {/* Fixed 6-Button Bottom Navigation */}
+      <BottomNav activeTab={activeTab} onChange={handleNavigate} />
+
+      {/* Full Dark Green & Gold Setting Page */}
+      <SettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        location={location}
+        onChangeLocation={setLocation}
+        namazMethod={namazMethod}
+        onChangeNamazMethod={setNamazMethod}
+        azanAlarmEnabled={azanAlarmEnabled}
+        onToggleAzanAlarm={setAzanAlarmEnabled}
+        tradition={tradition}
+        onChangeTradition={setTradition}
+        azanCacheStatus={azanCacheStatus}
+        onAzanCachedChange={handleAzanCachedChange}
+        qariId={qariId}
+        onChangeQari={setQariId}
+        tarjumaMode={tarjumaMode}
+        onChangeTarjumaMode={setTarjumaMode}
+        theme={theme}
+        onToggleTheme={setTheme}
+        textScale={textScale}
+        onChangeTextScale={setTextScale}
+        tasbeehVibration={tasbeehVibration}
+        onToggleTasbeehVibration={setTasbeehVibration}
+        reminderMinutes={reminderMinutes}
+        onChangeReminderMinutes={setReminderMinutes}
+        favoriteSurahs={favoriteSurahs}
+        onToggleFavoriteSurah={handleToggleFavoriteSurah}
+        favoriteDuas={favoriteDuas}
+        onToggleFavoriteDua={handleToggleFavoriteDua}
+        onOpenSurahFromSettings={(num) => handleContinueReading(num)}
+        onOpenDuasFromSettings={() => handleNavigate('duas')}
+        savedAzanCount={savedAzanCount}
+        savedSurahCount={savedAudioStats.surahCount}
+        savedDuaCount={savedAudioStats.duaCount}
+        onDeleteAllSavedAudio={handleDeleteAllSavedAudio}
+        alarms={alarms}
+        onToggleAlarm={handleToggleAlarm}
+        notifPermission={notifPermission}
+        exactAlarmAllowed={exactAlarmAllowed}
+        onRequestNotifPermission={handleRequestNotifPermission}
+        onTestAzanNow={handleTestAzanNow}
+        onScheduleTestAlarm2Min={handleScheduleTestAlarm2Min}
+        testAlarmRemainingSec={testAlarmRemainingSec}
+        onCancelTestAlarm={handleCancelTestAlarm}
+        backHandlerRef={settingsBackRef}
+      />
+
+      {/* Full-Screen Alarm Ringing Overlay with BIG STOP Button */}
+      {ringingPrayer && (
+        <AzanAlarmOverlay
+          prayer={ringingPrayer}
+          tradition={tradition}
+          activeLineIndex={ringingLineIndex}
+          loading={alarmLoading}
+          statusMessage={alarmStatus}
+          customTitle={ringingCustomTitle}
+          customSubtitleUrdu={ringingCustomUrdu}
+          onStop={handleStopAlarm}
+        />
+      )}
+
+      {/* Home Exit Confirmation Popup */}
+      {exitConfirmOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="exit-confirm-title"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 px-5 backdrop-blur-xs"
+        >
+          <div className="w-full max-w-xs rounded-2xl border border-[#d4af37]/35 bg-[#0a2f22] p-6 text-center text-[#f7f4eb] shadow-2xl">
+            <h2
+              id="exit-confirm-title"
+              className="text-xl font-bold tracking-tight text-[#f0cf6e]"
+            >
+              App band karein?
+            </h2>
+            <p className="mt-2 text-xs text-emerald-100/75">
+              Kya aap Al-Quran Kareem se bahar nikalna chahte hain?
+            </p>
+            <div className="mt-5 grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => setExitConfirmOpen(false)}
+                className="rounded-xl border border-[#d4af37]/30 bg-white/10 px-4 py-2.5 text-sm font-semibold text-[#f7f4eb] hover:bg-white/15 cursor-pointer"
+              >
+                Nahi
+              </button>
+              <button
+                type="button"
+                onClick={handleConfirmExitApp}
+                className="rounded-xl bg-[#d4af37] px-4 py-2.5 text-sm font-bold text-[#062118] hover:bg-[#e2c256] cursor-pointer"
+              >
+                Haan
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

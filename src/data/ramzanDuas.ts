@@ -1,0 +1,267 @@
+import type { DuaItem } from '../types';
+import { arabicWordToRomanUrdu } from '../utils/arabicRomanUrdu';
+
+const makeWords = (arabic: string) =>
+  arabic
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((ar) => ({ ar, roman: arabicWordToRomanUrdu(ar) }));
+
+const RAMZAN_AUDIO = 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Ramzan.mp3';
+const SEHAR_AUDIO = 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Sehar.mp3';
+
+const DAILY_30: { day: number; ar: string; ro: string; ur: string }[] = [
+  {
+    day: 1,
+    ar: 'اللَّهُمَّ اجْعَلْ صِيَامِي فِيهِ صِيَامَ الصَّائِمِينَ وَقِيَامِي فِيهِ قِيَامَ الْقَائِمِينَ وَنَبِّهْنِي فِيهِ عَنْ نَوْمَةِ الْغَافِلِينَ وَهَبْ لِي جُرْمِي فِيهِ يَا إِلَهَ الْعَالَمِينَ وَاعْفُ عَنِّي يَا عَافِيًا عَنِ الْمُجْرِمِينَ',
+    ro: 'Allahummaj‘al siyaamee feehi siyaamas saa-imeen, wa qiyaamee feehi qiyaamal qaa-imeen, wa nabbihnee feehi ‘an nawmatil ghaafileen, wa hab lee jurmee feehi yaa ilaahal ‘aalameen, wa‘fu ‘annee yaa ‘aafiyan ‘anil mujrimeen.',
+    ur: 'اے اللہ! اس دن میں میرا روزہ حقیقی روزہ داروں جیسا اور میرا قیام سچے عبادت گزاروں جیسا قرار دے، مجھے غافلوں کی نیند سے جگا دے اور اے جہانوں کے معبود میرے گناہ معاف فرما۔',
+  },
+  {
+    day: 2,
+    ar: 'اللَّهُمَّ قَرِّبْنِي فِيهِ إِلَى مَرْضَاتِكَ وَجَنِّبْنِي فِيهِ مِنْ سَخَطِكَ وَنَقِمَاتِكَ وَوَفِّقْنِي فِيهِ لِقِرَاءَةِ آيَاتِكَ بِرَحْمَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ',
+    ro: 'Allahumma qarribnee feehi ilaa mardaatik, wa jannibnee feehi min sakhatika wa naqimaatik, wa waffiqnee feehi li-qiraa-ati aayaatik, bi-rahmatika yaa arhamar raahimeen.',
+    ur: 'اے اللہ! آج مجھے اپنی خوشنودی کے قریب کر، اپنے غضب اور عذاب سے دور رکھ، اور اپنی رحمت سے مجھے اپنی آیات کی تلاوت کی توفیق عطا فرما۔',
+  },
+  {
+    day: 3,
+    ar: 'اللَّهُمَّ ارْزُقْنِي فِيهِ الذِّهْنَ وَالتَّنْبِيهَ وَبَاعِدْنِي فِيهِ مِنَ السَّفَاهَةِ وَالتَّمَوُّهِ وَاجْعَلْ لِي نَصِيبًا مِنْ كُلِّ خَيْرٍ تُنْزِلُ فِيهِ بِجُودِكَ يَا أَجْوَدَ الْأَجْوَدِينَ',
+    ro: 'Allahummarzuqnee feehiz zihna wat-tanbeeh, wa baa‘idnee feehi minas safaahati wat-tamweeh, waj‘al lee naseeban min kulli khairin tunzilu feeh, bi-joodika yaa ajwadal ajwadeen.',
+    ur: 'اے اللہ! آج مجھے سمجھ بوجھ اور بیداری عطا فرما، نادانی اور فریب سے دور رکھ، اور جو خیر بھی آج نازل ہو اس میں میرا حصہ مقرر فرما۔',
+  },
+  {
+    day: 4,
+    ar: 'اللَّهُمَّ قَوِّنِي فِيهِ عَلَى إِقَامَةِ أَمْرِكَ وَأَذِقْنِي فِيهِ حَلَاوَةَ ذِكْرِكَ وَأَوْزِعْنِي فِيهِ لِأَدَاءِ شُكْرِكَ بِكَرَمِكَ وَاحْفَظْنِي فِيهِ بِحِفْظِكَ وَسِتْرِكَ يَا أَبْصَرَ النَّاظِرِينَ',
+    ro: 'Allahumma qawwinee feehi ‘alaa iqaamati amrik, wa aziqnee feehi halaawata zikrik, wa awzi‘nee feehi li-adaa-i shukrika bi-karamik, wahfaznee feehi bi-hifzika wa sitrika yaa absaran naazireen.',
+    ur: 'اے اللہ! آج مجھے اپنے حکم پر قائم رہنے کی قوت دے، اپنے ذکر کی مٹھاس چکھا، شکر ادا کرنے کی توفیق دے اور اپنی حفاظت و پردہ پوشی میں رکھ۔',
+  },
+  {
+    day: 5,
+    ar: 'اللَّهُمَّ اجْعَلْنِي فِيهِ مِنَ الْمُسْتَغْفِرِينَ وَاجْعَلْنِي فِيهِ مِنْ عِبَادِكَ الصَّالِحِينَ الْقَانِتِينَ وَاجْعَلْنِي فِيهِ مِنْ أَوْلِيَائِكَ الْمُقَرَّبِينَ بِرَأْفَتِكَ يَا أَرْحَمَ الرَّاحِمِينَ',
+    ro: 'Allahummaj‘alnee feehi minal mustaghfireen, waj‘alnee feehi min ‘ibaadikas saaliheenal qaaniteen, waj‘alnee feehi min awliyaa-ikal muqarrabeen, bi-ra’fatika yaa arhamar raahimeen.',
+    ur: 'اے اللہ! آج مجھے استغفار کرنے والوں، نیک و فرمانبردار بندوں اور اپنے مقرب دوستوں میں شامل فرما، اپنی مہربانی کے صدقے۔',
+  },
+  {
+    day: 6,
+    ar: 'اللَّهُمَّ لَا تَخْذُلْنِي فِيهِ لِتَعَرُّضِ مَعْصِيَتِكَ وَلَا تَضْرِبْنِي بِسِيَاطِ نَقِمَتِكَ وَزَحْزِحْنِي فِيهِ مِنْ مُوجِبَاتِ سَخَطِكَ بِمَنِّكَ وَأَيَادِيكَ يَا مُنْتَهَى رَغْبَةِ الرَّاغِبِينَ',
+    ro: 'Allahumma laa takhzulnee feehi li-ta‘arrudi ma‘siyatik, wa laa tadribnee bi-siyaati naqimatik, wa zahzihnee feehi min moojibaati sakhatik, bi-mannika wa ayaadeeka yaa muntahaa raghbatir raaghibeen.',
+    ur: 'اے اللہ! آج نافرمانی کے سبب مجھے بے یار و مددگار نہ چھوڑ، اپنے عذاب کے کوڑوں سے نہ مار اور اپنی ناراضگی کے اسباب سے بچائے رکھ۔',
+  },
+  {
+    day: 7,
+    ar: 'اللَّهُمَّ أَعِنِّي فِيهِ عَلَى صِيَامِهِ وَقِيَامِهِ وَجَنِّبْنِي فِيهِ مِنْ هَفَوَاتِهِ وَآثَامِهِ وَارْزُقْنِي فِيهِ ذِكْرَكَ بِدَوَامِهِ بِتَوْفِيقِكَ يَا هَادِيَ الْمُضِلِّينَ',
+    ro: 'Allahumma a‘innee feehi ‘alaa siyaamihee wa qiyaamih, wa jannibnee feehi min hafawaatihee wa aathaamih, warzuqnee feehi zikraka bi-dawaamih, bi-tawfeeqika yaa haadiyal mudilleen.',
+    ur: 'اے اللہ! آج کے روزے اور عبادت میں میری مدد فرما، لغزشوں اور گناہوں سے بچا، اور مسلسل اپنا ذکر نصیب فرما۔',
+  },
+  {
+    day: 8,
+    ar: 'اللَّهُمَّ ارْزُقْنِي فِيهِ رَحْمَةَ الْأَيْتَامِ وَإِطْعَامَ الطَّعَامِ وَإِفْشَاءَ السَّلَامِ وَصُحْبَةَ الْكِرَامِ بِطَوْلِكَ يَا مَلْجَأَ الْآمِلِينَ',
+    ro: 'Allahummarzuqnee feehi rahmatal aytaam, wa it‘aamat ta‘aam, wa ifshaa-as salaam, wa suhbatal kiraam, bi-tawlika yaa malja-al aamileen.',
+    ur: 'اے اللہ! آج مجھے یتیموں پر رحم کرنے، کھانا کھلانے، سلام کو عام کرنے اور نیک لوگوں کی صحبت نصیب فرما۔',
+  },
+  {
+    day: 9,
+    ar: 'اللَّهُمَّ اجْعَلْ لِي فِيهِ نَصِيبًا مِنْ رَحْمَتِكَ الْوَاسِعَةِ وَاهْدِنِي فِيهِ لِبَرَاهِينِكَ السَّاطِعَةِ وَخُذْ بِنَاصِيَتِي إِلَى مَرْضَاتِكَ الْجَامِعَةِ بِمَحَبَّتِكَ يَا أَمَلَ الْمُشْتَاقِينَ',
+    ro: 'Allahummaj‘al lee feehi naseeban min rahmatikal waasi‘ah, wahdinee feehi li-baraahinikas saati‘ah, wa khuz bi-naasiyatee ilaa mardaatikal jaami‘ah, bi-mahabbatika yaa amalal mushtaaqeen.',
+    ur: 'اے اللہ! آج مجھے اپنی وسیع رحمت سے حصہ عطا فرما، روشن دلائل کی ہدایت دے اور مجھے اپنی مکمل رضا کی طرف لے چل۔',
+  },
+  {
+    day: 10,
+    ar: 'اللَّهُمَّ اجْعَلْنِي فِيهِ مِنَ الْمُتَوَكِّلِينَ عَلَيْكَ وَاجْعَلْنِي فِيهِ مِنَ الْفَائِزِينَ لَدَيْكَ وَاجْعَلْنِي فِيهِ مِنَ الْمُقَرَّبِينَ إِلَيْكَ بِإِحْسَانِكَ يَا غَايَةَ الطَّالِبِينَ',
+    ro: 'Allahummaj‘alnee feehi minal mutawakkileena ‘alaik, waj‘alnee feehi minal faa-izeena ladaik, waj‘alnee feehi minal muqarrabeena ilaik, bi-ihsaanika yaa ghaayatat taalibeen.',
+    ur: 'اے اللہ! آج مجھے تجھ پر توکل کرنے والوں، تیرے ہاں کامیاب ہونے والوں اور تیرے مقرب بندوں میں شامل فرما۔',
+  },
+  {
+    day: 11,
+    ar: 'اللَّهُمَّ حَبِّبْ إِلَيَّ فِيهِ الْإِحْسَانَ وَكَرِّهْ إِلَيَّ فِيهِ الْفُسُوقَ وَالْعِصْيَانَ وَحَرِّمْ عَلَيَّ فِيهِ السَّخَطَ وَالنِّيرَانَ بِعَوْنِكَ يَا غِيَاثَ الْمُسْتَغِيثِينَ',
+    ro: 'Allahumma habbib ilayya feehil ihsaan, wa karrih ilayya feehil fusooqa wal ‘isyaan, wa harrim ‘alayya feehis sakhata wan-neeraan, bi-‘awnika yaa ghiyaathal mustagheetheen.',
+    ur: 'اے اللہ! آج نیکی کو میرے دل میں محبوب بنا دے، گناہ اور نافرمانی سے نفرت دلا، اور اپنا غضب و دوزخ مجھ پر حرام کر دے۔',
+  },
+  {
+    day: 12,
+    ar: 'اللَّهُمَّ زَيِّنِّي فِيهِ بِالسِّتْرِ وَالْعَفَافِ وَاسْتُرْنِي فِيهِ بِلِبَاسِ الْقُنُوعِ وَالْكَفَافِ وَاحْمِلْنِي فِيهِ عَلَى الْعَدْلِ وَالْإِنْصَافِ وَآمِنِّي فِيهِ مِنْ كُلِّ مَا أَخَافُ بِعِصْمَتِكَ يَا عِصْمَةَ الْخَائِفِينَ',
+    ro: 'Allahumma zayyinnee feehi bis-sitri wal ‘afaaf, wasturnee feehi bi-libaasil qunoo‘i wal kafaaf, wahmilnee feehi ‘alal ‘adli wal insaaf, wa aaminnee feehi min kulli maa akhaaf, bi-‘ismatika yaa ‘ismatal khaa-ifeen.',
+    ur: 'اے اللہ! آج مجھے پردہ اور پاکدامنی سے آراستہ فرما، قناعت کا لباس پہنا، عدل و انصاف کی راہ پر چلا اور ہر خوف سے امان عطا فرما۔',
+  },
+  {
+    day: 13,
+    ar: 'اللَّهُمَّ طَهِّرْنِي فِيهِ مِنَ الدَّنَسِ وَالْأَقْذَارِ وَصَبِّرْنِي فِيهِ عَلَى كَائِنَاتِ الْأَقْدَارِ وَوَفِّقْنِي فِيهِ لِلتُّقَى وَصُحْبَةِ الْأَبْرَارِ بِعَوْنِكَ يَا قُرَّةَ عَيْنِ الْمَسَاكِينِ',
+    ro: 'Allahumma tahhirnee feehi minad danasi wal aqzaar, wa sabbirnee feehi ‘alaa kaa-inaatil aqdaar, wa waffiqnee feehi lit-tuqaa wa suhbatil abraar, bi-‘awnika yaa qurrata ‘ainil masaakeen.',
+    ur: 'اے اللہ! آج مجھے ہر میل اور گناہ سے پاک کر، تقدیر کے فیصلوں پر صبر عطا کر، اور تقویٰ و نیک لوگوں کی صحبت نصیب فرما۔',
+  },
+  {
+    day: 14,
+    ar: 'اللَّهُمَّ لَا تُؤَاخِذْنِي فِيهِ بِالْعَثَرَاتِ وَأَقِلْنِي فِيهِ مِنَ الْخَطَايَا وَالْهَفَوَاتِ وَلَا تَجْعَلْنِي فِيهِ غَرَضًا لِلْبَلَايَا وَالْآفَاتِ بِعِزَّتِكَ يَا عِزَّ الْمُسْلِمِينَ',
+    ro: 'Allahumma laa tu-aakhiznee feehi bil-‘atharaat, wa aqilnee feehi minal khataayaa wal hafawaat, wa laa taj‘alnee feehi gharadan lil-balaayaa wal aafaat, bi-‘izzatika yaa ‘izzal muslimeen.',
+    ur: 'اے اللہ! آج میری لغزشوں پر پکڑ نہ فرما، خطائیں معاف کر، اور مجھے بلاؤں و آفات کا نشانہ نہ بنا۔',
+  },
+  {
+    day: 15,
+    ar: 'اللَّهُمَّ ارْزُقْنِي فِيهِ طَاعَةَ الْخَاشِعِينَ وَاشْرَحْ فِيهِ صَدْرِي بِإِنَابَةِ الْمُخْبِتِينَ بِأَمَانِكَ يَا أَمَانَ الْخَائِفِينَ',
+    ro: 'Allahummarzuqnee feehi taa‘atal khaashi‘een, washrah feehi sadree bi-inaabatil mukhbiteen, bi-amaanika yaa amaanal khaa-ifeen.',
+    ur: 'اے اللہ! آج مجھے عاجزی کرنے والوں کی اطاعت عطا فرما اور میرا سینہ توبہ کرنے والوں کی کیفیت سے کھول دے۔',
+  },
+  {
+    day: 16,
+    ar: 'اللَّهُمَّ وَفِّقْنِي فِيهِ لِمُوَافَقَةِ الْأَبْرَارِ وَجَنِّبْنِي فِيهِ مُرَافَقَةَ الْأَشْرَارِ وَآوِنِي فِيهِ بِرَحْمَتِكَ إِلَى دَارِ الْقَرَارِ بِإِلَهِيَّتِكَ يَا إِلَهَ الْعَالَمِينَ',
+    ro: 'Allahumma waffiqnee feehi li-muwaafaqatil abraar, wa jannibnee feehi muraafaqatal ashraar, wa aawinee feehi bi-rahmatika ilaa daaril qaraar, bi-ilaahiyyatika yaa ilaahal ‘aalameen.',
+    ur: 'اے اللہ! آج مجھے نیکوکاروں کے ساتھ چلنے کی توفیق دے، بروں کی صحبت سے بچا، اور اپنی رحمت سے دائمی جنت میں جگہ عطا فرما۔',
+  },
+  {
+    day: 17,
+    ar: 'اللَّهُمَّ اهْدِنِي فِيهِ لِصَالِحِ الْأَعْمَالِ وَاقْضِ لِي فِيهِ الْحَوَائِجَ وَالْآمَالَ يَا مَنْ لَا يَحْتَاجُ إِلَى التَّفْسِيرِ وَالسُّؤَالِ يَا عَالِمًا بِمَا فِي صُدُورِ الْعَالَمِينَ صَلِّ عَلَى مُحَمَّدٍ وَآلِهِ الطَّاهِرِينَ',
+    ro: 'Allahummahdinee feehi li-saalihil a‘maal, waqdi lee feehil hawaa-ija wal aamaal, yaa man laa yahtaaju ilat tafseeri was-su-aal, yaa ‘aaliman bimaa fee sudooril ‘aalameen, salli ‘alaa Muhammadin wa aalihit taahireen.',
+    ur: 'اے اللہ! آج مجھے نیک اعمال کی ہدایت دے اور میری حاجات و امیدیں پوری فرما، اے دلوں کے راز جاننے والے۔',
+  },
+  {
+    day: 18,
+    ar: 'اللَّهُمَّ نَبِّهْنِي فِيهِ لِبَرَكَاتِ أَسْحَارِهِ وَنَوِّرْ فِيهِ قَلْبِي بِضِيَاءِ أَنْوَارِهِ وَخُذْ بِكُلِّ أَعْضَائِي إِلَى اتِّبَاعِ آثَارِهِ بِنُورِكَ يَا مُنَوِّرَ قُلُوبِ الْعَارِفِينَ',
+    ro: 'Allahumma nabbihnee feehi li-barakaati as-haarih, wa nawwir feehi qalbee bi-diyaa-i anwaarih, wa khuz bi-kulli a‘daa-ee ilattibaa‘i aathaarih, bi-noorika yaa munawwira quloobil ‘aarifeen.',
+    ur: 'اے اللہ! آج مجھے سحری کی برکتوں کے لیے بیدار فرما، میرے دل کو اس کے انوار سے روشن کر اور میرے تمام اعضا کو نیکی پر لگا دے۔',
+  },
+  {
+    day: 19,
+    ar: 'اللَّهُمَّ وَفِّرْ فِيهِ حَظِّي مِنْ بَرَكَاتِهِ وَسَهِّلْ سَبِيلِي إِلَى خَيْرَاتِهِ وَلَا تَحْرِمْنِي قَبُولَ حَسَنَاتِهِ يَا هَادِيًا إِلَى الْحَقِّ الْمُبِينِ',
+    ro: 'Allahumma waffir feehi hazzee min barakaatih, wa sahhil sabeelee ilaa khairaatih, wa laa tahrimnee qaboola hasanaatih, yaa haadiyan ilal haqqil mubeen.',
+    ur: 'اے اللہ! آج مجھے اس کی برکتوں سے وافر حصہ عطا فرما، اس کی بھلائیوں کا راستہ آسان کر اور میری نیکیوں کی قبولیت سے محروم نہ فرما۔',
+  },
+  {
+    day: 20,
+    ar: 'اللَّهُمَّ افْتَحْ لِي فِيهِ أَبْوَابَ الْجِنَانِ وَأَغْلِقْ عَنِّي فِيهِ أَبْوَابَ النِّيرَانِ وَوَفِّقْنِي فِيهِ لِتِلَاوَةِ الْقُرْآنِ يَا مُنْزِلَ السَّكِينَةِ فِي قُلُوبِ الْمُؤْمِنِينَ',
+    ro: 'Allahummaftah lee feehi abwaabal jinaan, wa aghliq ‘annee feehi abwaaban neeraan, wa waffiqnee feehi li-tilaawatil Qur’aan, yaa munzilas sakeenati fee quloobil mu’mineen.',
+    ur: 'اے اللہ! آج میرے لیے جنت کے دروازے کھول دے، دوزخ کے دروازے بند کر دے اور مجھے تلاوتِ قرآن کی توفیق عطا فرما۔',
+  },
+  {
+    day: 21,
+    ar: 'اللَّهُمَّ اجْعَلْ لِي فِيهِ إِلَى مَرْضَاتِكَ دَلِيلًا وَلَا تَجْعَلْ لِلشَّيْطَانِ فِيهِ عَلَيَّ سَبِيلًا وَاجْعَلِ الْجَنَّةَ لِي مَنْزِلًا وَمَقِيلًا يَا قَاضِيَ حَوَائِجِ الطَّالِبِينَ',
+    ro: 'Allahummaj‘al lee feehi ilaa mardaatika daleelaa, wa laa taj‘al lish-shaitaani feehi ‘alayya sabeelaa, waj‘alil jannata lee manzilan wa maqeelaa, yaa qaadiya hawaa-ijit taalibeen.',
+    ur: 'اے اللہ! آج مجھے اپنی رضا تک پہنچنے کا رہنما عطا فرما، شیطان کو مجھ پر قابو نہ دے اور جنت کو میرا ٹھکانہ بنا دے۔',
+  },
+  {
+    day: 22,
+    ar: 'اللَّهُمَّ افْتَحْ لِي فِيهِ أَبْوَابَ فَضْلِكَ وَأَنْزِلْ عَلَيَّ فِيهِ بَرَكَاتِكَ وَوَفِّقْنِي فِيهِ لِمُوجِبَاتِ مَرْضَاتِكَ وَأَسْكِنِّي فِيهِ بُحْبُوحَاتِ جَنَّاتِكَ يَا مُجِيبَ دَعْوَةِ الْمُضْطَرِّينَ',
+    ro: 'Allahummaftah lee feehi abwaaba fadlik, wa anzil ‘alayya feehi barakaatik, wa waffiqnee feehi li-moojibaati mardaatik, wa askinnee feehi buhboohaati jannaatik, yaa mujeeba da‘watil mudtarreen.',
+    ur: 'اے اللہ! آج مجھ پر اپنے فضل کے دروازے کھول دے، برکتیں نازل فرما، اپنی رضا کے اسباب عطا کر اور مجھے جنت میں سکونت دے۔',
+  },
+  {
+    day: 23,
+    ar: 'اللَّهُمَّ اغْسِلْنِي فِيهِ مِنَ الذُّنُوبِ وَطَهِّرْنِي فِيهِ مِنَ الْعُيُوبِ وَامْتَحِنْ قَلْبِي فِيهِ بِتَقْوَى الْقُلُوبِ يَا مُقِيلَ عَثَرَاتِ الْمُذْنِبِينَ',
+    ro: 'Allahummaghsilnee feehi minaz zunoob, wa tahhirnee feehi minal ‘uyoob, wamtahin qalbee feehi bi-taqwal quloob, yaa muqeela ‘atharaatil muznibeen.',
+    ur: 'اے اللہ! آج مجھے گناہوں سے دھو دے، عیوب سے پاک کر دے اور میرے دل کو دلوں کے تقویٰ سے آراستہ فرما۔',
+  },
+  {
+    day: 24,
+    ar: 'اللَّهُمَّ إِنِّي أَسْأَلُكَ فِيهِ مَا يُرْضِيكَ وَأَعُوذُ بِكَ مِمَّا يُؤْذِيكَ وَأَسْأَلُكَ التَّوْفِيقَ فِيهِ لِأَنْ أُطِيعَكَ وَلَا أَعْصِيَكَ يَا جَوَّادَ السَّائِلِينَ',
+    ro: 'Allahumma innee as-aluka feehi maa yurdeek, wa a‘oozu bika mimmaa yu’zeek, wa as-alukat tawfeeqa feehi li-an utee‘aka wa laa a‘siyak, yaa jawwaadas saa-ileen.',
+    ur: 'اے اللہ! آج میں تجھ سے وہ مانگتا ہوں جو تجھے پسند ہو، ہر ناپسندیدہ عمل سے پناہ چاہتا ہوں، اور تیری اطاعت کی توفیق مانگتا ہوں۔',
+  },
+  {
+    day: 25,
+    ar: 'اللَّهُمَّ اجْعَلْنِي فِيهِ مُحِبًّا لِأَوْلِيَائِكَ وَمُعَادِيًا لِأَعْدَائِكَ مُسْتَنًّا بِسُنَّةِ خَاتَمِ أَنْبِيَائِكَ يَا عَاصِمَ قُلُوبِ النَّبِيِّينَ',
+    ro: 'Allahummaj‘alnee feehi muhibban li-awliyaa-ik, wa mu‘aadiyan li-a‘daa-ik, mustannan bi-sunnati khaatami anbiyaa-ik, yaa ‘aasima quloobin nabiyyeen.',
+    ur: 'اے اللہ! آج مجھے اپنے دوستوں سے محبت اور دشمنوں سے بیزاری عطا فرما اور اپنے آخری نبی (ص) کی سنت پر عمل کی توفیق دے۔',
+  },
+  {
+    day: 26,
+    ar: 'اللَّهُمَّ اجْعَلْ سَعْيِي فِيهِ مَشْكُورًا وَذَنْبِي فِيهِ مَغْفُورًا وَعَمَلِي فِيهِ مَقْبُولًا وَعَيْبِي فِيهِ مَسْتُورًا يَا أَسْمَعَ السَّامِعِينَ',
+    ro: 'Allahummaj‘al sa‘yee feehi mashkooraa, wa zambee feehi maghfooraa, wa ‘amalee feehi maqboolaa, wa ‘aibee feehi mastooraa, yaa asma‘as saami‘een.',
+    ur: 'اے اللہ! آج میری کوشش قبول فرما، گناہ معاف کر، عمل مقبول بنا اور میرے عیوب پر پردہ ڈال دے۔',
+  },
+  {
+    day: 27,
+    ar: 'اللَّهُمَّ ارْزُقْنِي فِيهِ فَضْلَ لَيْلَةِ الْقَدْرِ وَصَيِّرْ أُمُورِي فِيهِ مِنَ الْعُسْرِ إِلَى الْيُسْرِ وَاقْبَلْ مَعَاذِيرِي وَحُطَّ عَنِّيَ الذَّنْبَ وَالْوِزْرَ يَا رَؤُوفًا بِعِبَادِهِ الصَّالِحِينَ',
+    ro: 'Allahummarzuqnee feehi fadla lailatil qadr, wa sayyir umooree feehi minal ‘usri ilal yusr, waqbal ma‘aazeeree wa hutta ‘anniyaz zamba wal wizr, yaa ra-oofan bi-‘ibaadihis saaliheen.',
+    ur: 'اے اللہ! آج مجھے شبِ قدر کی فضیلت نصیب فرما، میری مشکلات کو آسانی میں بدل دے، میرے عذر قبول کر اور گناہ معاف فرما۔',
+  },
+  {
+    day: 28,
+    ar: 'اللَّهُمَّ وَفِّرْ حَظِّي فِيهِ مِنَ النَّوَافِلِ وَأَكْرِمْنِي فِيهِ بِإِحْضَارِ الْمَسَائِلِ وَقَرِّبْ فِيهِ وَسِيلَتِي إِلَيْكَ مِنْ بَيْنِ الْوَسَائِلِ يَا مَنْ لَا يَشْغَلُهُ إِلْحَاحُ الْمُلِحِّينَ',
+    ro: 'Allahumma waffir hazzee feehi minan nawaafil, wa akrimnee feehi bi-ihdaaril masaa-il, wa qarrib feehi waseelatee ilaika min bainil wasaa-il, yaa man laa yashghaluhoo ilhaahul mulihheen.',
+    ur: 'اے اللہ! آج مجھے نوافل کی کثرت سے حصہ عطا کر، میری حاجات پوری فرما اور اپنے تک پہنچنے کا وسیلہ قریب کر دے۔',
+  },
+  {
+    day: 29,
+    ar: 'اللَّهُمَّ غَشِّنِي فِيهِ بِالرَّحْمَةِ وَارْزُقْنِي فِيهِ التَّوْفِيقَ وَالْعِصْمَةَ وَطَهِّرْ قَلْبِي مِنْ غَيَاهِبِ التُّهَمَةِ يَا رَحِيمًا بِعِبَادِهِ الْمُؤْمِنِينَ',
+    ro: 'Allahumma ghashshinee feehi bir-rahmah, warzuqnee feehit tawfeeqa wal ‘ismah, wa tahhir qalbee min ghayaahibit tuhmah, yaa raheeman bi-‘ibaadihil mu’mineen.',
+    ur: 'اے اللہ! آج مجھے اپنی رحمت میں ڈھانپ لے، توفیق اور گناہوں سے بچاؤ عطا فرما، اور میرے دل کو بدگمانی کے اندھیروں سے پاک کر دے۔',
+  },
+  {
+    day: 30,
+    ar: 'اللَّهُمَّ اجْعَلْ صِيَامِي فِيهِ بِالشُّكْرِ وَالْقَبُولِ عَلَى مَا تَرْضَاهُ وَيَرْضَاهُ الرَّسُولُ مُحْكَمَةً فُرُوعُهُ بِالْأُصُولِ بِحَقِّ سَيِّدِنَا مُحَمَّدٍ وَآلِهِ الطَّاهِرِينَ وَالْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ',
+    ro: 'Allahummaj‘al siyaamee feehi bish-shukri wal qabool, ‘alaa maa tardaahu wa yardaahur Rasool, muhkamatan furoo‘uhoo bil-usool, bi-haqqi sayyidinaa Muhammadin wa aalihit taahireen, wal hamdu lillaahi Rabbil ‘aalameen.',
+    ur: 'اے اللہ! آج میرا روزہ شکر اور قبولیت کے ساتھ ایسا قرار دے جو تجھے اور تیرے رسول (ص) کو پسند ہو، محمد اور ان کی پاک آلؑ کے واسطے، اور سب تعریفیں رب العالمین کے لیے ہیں۔',
+  },
+];
+
+export const RAMZAN_DUAS: DuaItem[] = [
+  {
+    id: 'sehri-niyat',
+    title: 'Sehri ki Dua / Roza Rakhne ki Niyat',
+    titleUrdu: 'سحری کی دعا / روزہ رکھنے کی نیت',
+    section: 'Ramzan',
+    category: 'Sehri & Niyat',
+    reference: 'Ramzan Mubarak',
+    arabic: 'وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ',
+    roman: 'Wa bi-sawmi ghadin nawaitu min shahri Ramadaan.',
+    urdu: 'اور میں نے ماہِ رمضان کے کل کے روزے کی نیت کی۔',
+    words: makeWords('وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ'),
+    audioUrl: SEHAR_AUDIO,
+    reciter: 'Authentic Arabic Recitation',
+  },
+  {
+    id: 'sehri-niyat-urdu',
+    title: 'Roza Rakhne ki Mukammal Niyat',
+    titleUrdu: 'روزہ رکھنے کی نیت (اللہ کی خوشنودی کے لیے)',
+    section: 'Ramzan',
+    category: 'Sehri & Niyat',
+    reference: 'Niyat-e-Sawm',
+    arabic: 'نَوَيْتُ أَنْ أَصُومَ غَدًا لِلَّهِ تَعَالَى مِنْ شَهْرِ رَمَضَانَ قُرْبَةً إِلَى اللَّهِ',
+    roman: 'Nawaitu an asooma ghadan lillaahi ta‘aalaa min shahri Ramadaana qurbatan ilallaah.',
+    urdu: 'میں اللہ تعالیٰ کے قرب کے لیے ماہِ رمضان کا کل کا روزہ رکھنے کی نیت کرتا/کرتی ہوں۔',
+    words: makeWords('نَوَيْتُ أَنْ أَصُومَ غَدًا لِلَّهِ تَعَالَى مِنْ شَهْرِ رَمَضَانَ قُرْبَةً إِلَى اللَّهِ'),
+    audioUrl: SEHAR_AUDIO,
+    reciter: 'Authentic Arabic Recitation',
+  },
+  {
+    id: 'iftar-ki-dua',
+    title: 'Iftar ki Dua (Roza Kholne ki Dua)',
+    titleUrdu: 'افطار کی دعا (روزہ کھولنے کی دعا)',
+    section: 'Ramzan',
+    category: 'Iftar',
+    reference: 'Mafatih / Sunan Abi Dawood',
+    arabic: 'اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ وَعَلَيْكَ تَوَكَّلْتُ',
+    roman: 'Allahumma laka sumtu wa ‘alaa rizqika aftartu wa ‘alaika tawakkaltu.',
+    urdu: 'اے اللہ! میں نے تیرے لیے روزہ رکھا، تیرے ہی رزق سے افطار کیا اور تجھ ہی پر بھروسہ کیا۔',
+    words: makeWords('اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ وَعَلَيْكَ تَوَكَّلْتُ'),
+    audioUrl: RAMZAN_AUDIO,
+    reciter: 'Authentic Arabic Recitation',
+  },
+  {
+    id: 'iftar-ki-dua-2',
+    title: 'Iftar ki Doosri Dua (Ahl-e-Bayt / Masnoon)',
+    titleUrdu: 'افطار کی دعا (بِسْمِ اللہِ وَعَلٰی رِزْقِ اللہِ)',
+    section: 'Ramzan',
+    category: 'Iftar',
+    reference: 'Mafatih al-Jinan / Hisn al-Muslim',
+    arabic: 'بِسْمِ اللَّهِ اللَّهُمَّ لَكَ صُمْنَا وَعَلَى رِزْقِكَ أَفْطَرْنَا فَتَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ',
+    roman: 'Bismillaahi, Allahumma laka sumnaa wa ‘alaa rizqika aftarnaa, fataqabbal minnaa, innaka antas samee‘ul ‘aleem.',
+    urdu: 'اللہ کے نام سے، اے اللہ ہم نے تیرے لیے روزہ رکھا اور تیرے رزق سے افطار کیا، پس ہم سے قبول فرما، بے شک تو سننے والا اور جاننے والا ہے۔',
+    words: makeWords('بِسْمِ اللَّهِ اللَّهُمَّ لَكَ صُمْنَا وَعَلَى رِزْقِكَ أَفْطَرْنَا فَتَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ'),
+    audioUrl: RAMZAN_AUDIO,
+    reciter: 'Authentic Arabic Recitation',
+  },
+  ...DAILY_30.map((d) => ({
+    id: `ramzan-day-${d.day}`,
+    title: `Ramzan Din ${d.day} ki Dua`,
+    titleUrdu: `رمضان المبارک دن ${d.day} کی دعا`,
+    section: 'Ramzan' as const,
+    category: '30 Din ki Duayein',
+    reference: `Day ${d.day} · Mafatih al-Jinan`,
+    arabic: d.ar,
+    roman: d.ro,
+    urdu: d.ur,
+    words: makeWords(d.ar),
+    audioUrl: RAMZAN_AUDIO,
+    reciter: 'Authentic Arabic Recitation',
+  })),
+];
