@@ -4,9 +4,11 @@ import {
   AlertTriangle,
   Bell,
   CalendarDays,
+  Check,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Download,
   Loader2,
   MapPin,
   Moon,
@@ -18,7 +20,12 @@ import {
   Sun,
 } from 'lucide-react';
 import { getOrdinalSuffix, RAMZAN_DAILY_DUAS } from '../data/ramzanDailyDuas';
-import { DUA_AUDIO_CACHE, getCachedAudioObjectUrl } from '../services/audioEngine';
+import {
+  downloadAudioWithProgress,
+  DUA_AUDIO_CACHE,
+  getCachedAudioObjectUrl,
+  isAudioCached,
+} from '../services/audioEngine';
 import { registerAudioStopHook } from '../services/globalBack';
 import type { AzanTradition, CityLocation, RamzanAlarmSettings } from '../types';
 import { formatEnglishDate, formatHijriDate } from '../utils/hijri';
@@ -151,6 +158,29 @@ export function RamzanView({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [audioError, setAudioError] = useState<{ slot: AudioSlot; message: string } | null>(null);
+  const [cachedUrls, setCachedUrls] = useState<Record<string, boolean>>({});
+  const [downloadingUrls, setDownloadingUrls] = useState<Record<string, number>>({});
+  const [downloadErrors, setDownloadErrors] = useState<Record<string, string>>({});
+  const downloadControllersRef = useRef<Record<string, AbortController>>({});
+
+  useEffect(() => {
+    let active = true;
+    const uniqueUrls = Array.from(new Set([DAILY_DUA_AUDIO, SEHRI_DUA_AUDIO, IFTARI_DUA_AUDIO]));
+    void (async () => {
+      const results = await Promise.all(
+        uniqueUrls.map(async (u) => [u, await isAudioCached(u, DUA_AUDIO_CACHE)] as const)
+      );
+      if (!active) return;
+      const next: Record<string, boolean> = {};
+      for (const [u, ok] of results) {
+        if (ok) next[u] = true;
+      }
+      setCachedUrls(next);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const stopAudio = useCallback(() => {
     playSessionRef.current += 1;
@@ -189,8 +219,88 @@ export function RamzanView({
     return () => {
       unregister();
       stopAudio();
+      for (const ctrl of Object.values(downloadControllersRef.current)) {
+        ctrl.abort();
+      }
+      downloadControllersRef.current = {};
     };
   }, [stopAudio]);
+
+  const handleDownloadAudio = useCallback(async (url: string, silent = false) => {
+    const existing = downloadControllersRef.current[url];
+    if (existing) {
+      if (!silent) {
+        existing.abort();
+        delete downloadControllersRef.current[url];
+        setDownloadingUrls((prev) => {
+          const next = { ...prev };
+          delete next[url];
+          return next;
+        });
+      }
+      return;
+    }
+
+    if (!silent && typeof navigator !== 'undefined' && !navigator.onLine) {
+      setDownloadErrors((prev) => ({
+        ...prev,
+        [url]: 'Pehle internet ON karke Download karein.',
+      }));
+      return;
+    }
+
+    setDownloadErrors((prev) => {
+      if (!prev[url]) return prev;
+      const next = { ...prev };
+      delete next[url];
+      return next;
+    });
+
+    try {
+      await navigator.storage?.persist?.();
+    } catch {
+      // ignore storage persist rejection
+    }
+
+    const controller = new AbortController();
+    downloadControllersRef.current[url] = controller;
+    if (!silent) {
+      setDownloadingUrls((prev) => ({ ...prev, [url]: 0 }));
+    }
+
+    try {
+      await downloadAudioWithProgress({
+        url,
+        cacheName: DUA_AUDIO_CACHE,
+        signal: controller.signal,
+        onProgress: (percent) => {
+          if (!silent) {
+            setDownloadingUrls((prev) => ({ ...prev, [url]: percent }));
+          }
+        },
+      });
+      const verified = await isAudioCached(url, DUA_AUDIO_CACHE);
+      if (verified) {
+        setCachedUrls((prev) => ({ ...prev, [url]: true }));
+      }
+    } catch (err) {
+      if (!silent && (err as Error)?.name !== 'AbortError') {
+        setDownloadErrors((prev) => ({
+          ...prev,
+          [url]: 'Download nahi ho saka. Internet check karke dobara try karein.',
+        }));
+      }
+    } finally {
+      delete downloadControllersRef.current[url];
+      if (!silent) {
+        setDownloadingUrls((prev) => {
+          const next = { ...prev };
+          delete next[url];
+          return next;
+        });
+      }
+    }
+  }, []);
 
   const handlePlayAudio = async (slot: AudioSlot, url: string) => {
     if (playingSlot === slot && isPaused && audioRef.current) {
@@ -277,6 +387,9 @@ export function RamzanView({
       await audio.play();
       if (playSessionRef.current !== sessionId) return;
       setIsLoading(false);
+      if (!cachedUrl && typeof navigator !== 'undefined' && navigator.onLine) {
+        void handleDownloadAudio(url, true);
+      }
     } catch {
       if (playSessionRef.current !== sessionId) return;
       stopAudio();
@@ -336,6 +449,10 @@ export function RamzanView({
   const renderAudioControls = (slot: AudioSlot, url: string) => {
     const active = playingSlot === slot;
     const errHere = audioError?.slot === slot ? audioError.message : null;
+    const isCached = Boolean(cachedUrls[url]);
+    const dlPct = downloadingUrls[url];
+    const isDownloading = dlPct !== undefined;
+    const dlErrHere = downloadErrors[url];
 
     return (
       <div className="mt-3 space-y-2">
@@ -352,6 +469,32 @@ export function RamzanView({
             )}
             {active && isPaused ? 'Resume' : 'Play Audio'}
           </button>
+
+          {isCached ? (
+            <span className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-emerald-400/50 bg-emerald-950/60 px-3.5 text-xs font-bold text-emerald-300">
+              <Check className="h-3.5 w-3.5" aria-hidden="true" />
+              Download ho gayi
+            </span>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void handleDownloadAudio(url)}
+              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-[#d4af37]/45 bg-[#0f3d2c] px-3.5 text-xs font-bold text-[#f0cf6e] hover:bg-[#16523c] cursor-pointer"
+            >
+              {isDownloading ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  <span className="tabular-nums">{dlPct}%</span>
+                </>
+              ) : (
+                <>
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download
+                </>
+              )}
+            </button>
+          )}
+
           {active && (
             <>
               <button
@@ -374,6 +517,24 @@ export function RamzanView({
             </>
           )}
         </div>
+
+        {isDownloading && (
+          <div className="space-y-1">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#041811]">
+              <div
+                className="h-full rounded-full bg-[#d4af37] transition-all duration-150"
+                style={{ width: `${dlPct}%` }}
+              />
+            </div>
+            <p className="text-[10px] font-semibold tabular-nums text-[#f0cf6e]">
+              Download ho rahi hai... {dlPct}%
+            </p>
+          </div>
+        )}
+
+        {dlErrHere && !isDownloading && !isCached && (
+          <p className="text-[11px] font-medium text-rose-300">{dlErrHere}</p>
+        )}
 
         {active && (
           <div className="space-y-1">

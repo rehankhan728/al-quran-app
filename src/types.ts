@@ -2,6 +2,14 @@ export type TabId = 'home' | 'quran' | 'duas' | 'tasbeeh' | 'prayer' | 'ramzan';
 
 export type AzanTradition = 'sunni' | 'shia';
 
+export type MoazanId =
+  | 'sunni-qatami'
+  | 'sunni-alafasy'
+  | 'sunni-makkah'
+  | 'shia-moazenzadeh'
+  | 'shia-mansouri'
+  | 'shia-halawaji';
+
 export type PrayerKey = 'fajr' | 'dhuhr' | 'asr' | 'maghrib' | 'isha';
 
 export type ThemeMode = 'light' | 'dark';

@@ -164,6 +164,7 @@ class AzanAlarmPlugin : Plugin() {
             val tradition = obj.optString("tradition", "sunni")
             val azanUrl = obj.optString("azanUrl", AzanAlarmScheduler.DEFAULT_SUNNI_AZAN)
             val fallbackUrl = obj.optString("fallbackUrl", azanUrl)
+            val assetFile = obj.optString("assetFileName", "")
 
             items.add(
                 ScheduledAzanItem(
@@ -176,7 +177,8 @@ class AzanAlarmPlugin : Plugin() {
                     tradition = tradition,
                     azanUrl = azanUrl,
                     fallbackUrl = fallbackUrl,
-                    requestCode = AzanAlarmScheduler.requestCodeFor(key)
+                    requestCode = AzanAlarmScheduler.requestCodeFor(key),
+                    assetFile = assetFile
                 )
             )
         }
@@ -198,6 +200,7 @@ class AzanAlarmPlugin : Plugin() {
         val azanUrl = call.getString("azanUrl", AzanAlarmScheduler.DEFAULT_SUNNI_AZAN)
             ?: AzanAlarmScheduler.DEFAULT_SUNNI_AZAN
         val fallbackUrl = call.getString("fallbackUrl", azanUrl) ?: azanUrl
+        val assetFile = call.getString("assetFileName", "") ?: ""
 
         AzanAlarmScheduler.scheduleTestAlarm(
             context = context,
@@ -206,7 +209,8 @@ class AzanAlarmPlugin : Plugin() {
             prayerName = prayerName,
             tradition = tradition,
             azanUrl = azanUrl,
-            fallbackUrl = fallbackUrl
+            fallbackUrl = fallbackUrl,
+            assetFile = assetFile
         )
 
         val ret = JSObject()

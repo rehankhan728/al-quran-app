@@ -49,6 +49,7 @@ class AzanForegroundService : Service() {
     private var activeTradition: String = "sunni"
     private var activeAzanUrl: String = AzanAlarmScheduler.DEFAULT_SUNNI_AZAN
     private var activeFallbackUrl: String = AzanAlarmScheduler.DEFAULT_SUNNI_AZAN
+    private var activeAssetFile: String = ""
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -68,7 +69,8 @@ class AzanForegroundService : Service() {
                     tradition = activeTradition,
                     azanUrl = activeAzanUrl,
                     fallbackUrl = activeFallbackUrl,
-                    snoozeMinutes = 5
+                    snoozeMinutes = 5,
+                    assetFile = activeAssetFile
                 )
                 stopAlarmAndService()
                 return START_NOT_STICKY
@@ -81,6 +83,7 @@ class AzanForegroundService : Service() {
                     ?: AzanAlarmScheduler.DEFAULT_SUNNI_AZAN
                 activeFallbackUrl = intent?.getStringExtra(AzanAlarmScheduler.EXTRA_FALLBACK_URL)
                     ?: AzanAlarmScheduler.DEFAULT_SUNNI_AZAN
+                activeAssetFile = intent?.getStringExtra(AzanAlarmScheduler.EXTRA_ASSET_FILE) ?: ""
 
                 isRinging = true
                 currentPrayerKey = activePrayerKey
@@ -206,9 +209,38 @@ class AzanForegroundService : Service() {
     private fun playAzanAudio(attempt: Int) {
         releasePlayer()
 
+        // Attempt 0: play the selected Moazan's bundled MP3 directly offline from APK assets
+        if (attempt == 0 && activeAssetFile.isNotBlank()) {
+            try {
+                val player = MediaPlayer()
+                player.setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
+                        .build()
+                )
+                player.setWakeMode(this, PowerManager.PARTIAL_WAKE_LOCK)
+                val afd = assets.openFd("public/audio/$activeAssetFile")
+                player.setDataSource(afd.fileDescriptor, afd.startOffset, afd.length)
+                afd.close()
+                player.isLooping = false
+                player.setOnPreparedListener { mp -> mp.start() }
+                player.setOnCompletionListener { stopAlarmAndService() }
+                player.setOnErrorListener { _, _, _ ->
+                    playAzanAudio(1)
+                    true
+                }
+                player.prepareAsync()
+                mediaPlayer = player
+                return
+            } catch (e: Exception) {
+                Log.w(TAG, "Bundled asset $activeAssetFile failed, falling back", e)
+            }
+        }
+
         val sourceUrl: String? = when (attempt) {
-            0 -> activeAzanUrl
-            1 -> if (activeFallbackUrl != activeAzanUrl) activeFallbackUrl else null
+            0, 1 -> activeAzanUrl
+            2 -> if (activeFallbackUrl != activeAzanUrl) activeFallbackUrl else null
             else -> null
         }
 
@@ -249,7 +281,7 @@ class AzanForegroundService : Service() {
             }
         } catch (e: Exception) {
             Log.e(TAG, "Audio playback failed on attempt $attempt", e)
-            if (attempt < 2) {
+            if (attempt < 3) {
                 playAzanAudio(attempt + 1)
             }
         }

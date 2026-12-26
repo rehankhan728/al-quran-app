@@ -21,7 +21,8 @@ data class ScheduledAzanItem(
     val tradition: String,
     val azanUrl: String,
     val fallbackUrl: String,
-    val requestCode: Int
+    val requestCode: Int,
+    val assetFile: String = ""
 )
 
 object AzanAlarmScheduler {
@@ -38,6 +39,7 @@ object AzanAlarmScheduler {
     const val EXTRA_HOUR = "extra_hour"
     const val EXTRA_MINUTE = "extra_minute"
     const val EXTRA_REQ_CODE = "extra_request_code"
+    const val EXTRA_ASSET_FILE = "extra_asset_file"
 
     const val REQ_TEST_ALARM = 9001
     const val REQ_SNOOZE_ALARM = 9002
@@ -112,7 +114,8 @@ object AzanAlarmScheduler {
         isDaily: Boolean,
         hour: Int,
         minute: Int,
-        requestCode: Int
+        requestCode: Int,
+        assetFile: String = ""
     ): PendingIntent {
         val intent = Intent(context, AzanAlarmReceiver::class.java).apply {
             action = "com.alqurankareem.app.ACTION_FIRE_AZAN_$requestCode"
@@ -125,6 +128,7 @@ object AzanAlarmScheduler {
             putExtra(EXTRA_HOUR, hour)
             putExtra(EXTRA_MINUTE, minute)
             putExtra(EXTRA_REQ_CODE, requestCode)
+            putExtra(EXTRA_ASSET_FILE, assetFile)
         }
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getBroadcast(context, requestCode, intent, flags)
@@ -141,7 +145,8 @@ object AzanAlarmScheduler {
         isDaily: Boolean,
         hour: Int,
         minute: Int,
-        requestCode: Int
+        requestCode: Int,
+        assetFile: String = ""
     ) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pendingIntent = buildAlarmPendingIntent(
@@ -154,7 +159,8 @@ object AzanAlarmScheduler {
             isDaily = isDaily,
             hour = hour,
             minute = minute,
-            requestCode = requestCode
+            requestCode = requestCode,
+            assetFile = assetFile
         )
 
         val showIntent = Intent(context, MainActivity::class.java).apply {
@@ -261,6 +267,7 @@ object AzanAlarmScheduler {
                 put("azanUrl", item.azanUrl)
                 put("fallbackUrl", item.fallbackUrl)
                 put("requestCode", item.requestCode)
+                put("assetFile", item.assetFile)
             }
             arr.put(obj)
 
@@ -276,7 +283,8 @@ object AzanAlarmScheduler {
                     isDaily = true,
                     hour = item.hour,
                     minute = item.minute,
-                    requestCode = item.requestCode
+                    requestCode = item.requestCode,
+                    assetFile = item.assetFile
                 )
             }
         }
@@ -294,7 +302,8 @@ object AzanAlarmScheduler {
         tradition: String,
         azanUrl: String,
         fallbackUrl: String,
-        requestCode: Int
+        requestCode: Int,
+        assetFile: String = ""
     ) {
         val nextMs = computeNextOccurrenceMs(hour, minute, System.currentTimeMillis() + 60_000L)
         scheduleExact(
@@ -308,7 +317,8 @@ object AzanAlarmScheduler {
             isDaily = true,
             hour = hour,
             minute = minute,
-            requestCode = requestCode
+            requestCode = requestCode,
+            assetFile = assetFile
         )
 
         // Persist updated trigger time so BootReceiver always has the latest schedule
@@ -327,7 +337,8 @@ object AzanAlarmScheduler {
         tradition: String,
         azanUrl: String,
         fallbackUrl: String,
-        snoozeMinutes: Int = 5
+        snoozeMinutes: Int = 5,
+        assetFile: String = ""
     ) {
         val triggerAtMs = System.currentTimeMillis() + snoozeMinutes * 60_000L
         scheduleExact(
@@ -341,7 +352,8 @@ object AzanAlarmScheduler {
             isDaily = false,
             hour = -1,
             minute = -1,
-            requestCode = REQ_SNOOZE_ALARM
+            requestCode = REQ_SNOOZE_ALARM,
+            assetFile = assetFile
         )
     }
 
@@ -352,7 +364,8 @@ object AzanAlarmScheduler {
         prayerName: String,
         tradition: String,
         azanUrl: String,
-        fallbackUrl: String
+        fallbackUrl: String,
+        assetFile: String = ""
     ) {
         val safeDelayMs = (delaySeconds.coerceAtLeast(5)) * 1000L
         val triggerAtMs = System.currentTimeMillis() + safeDelayMs
@@ -368,7 +381,8 @@ object AzanAlarmScheduler {
             isDaily = false,
             hour = -1,
             minute = -1,
-            requestCode = REQ_TEST_ALARM
+            requestCode = REQ_TEST_ALARM,
+            assetFile = assetFile
         )
     }
 
@@ -397,7 +411,8 @@ object AzanAlarmScheduler {
                     isDaily = true,
                     hour = refreshed.hour,
                     minute = refreshed.minute,
-                    requestCode = refreshed.requestCode
+                    requestCode = refreshed.requestCode,
+                    assetFile = refreshed.assetFile
                 )
             }
         }
@@ -418,6 +433,7 @@ object AzanAlarmScheduler {
                 put("azanUrl", item.azanUrl)
                 put("fallbackUrl", item.fallbackUrl)
                 put("requestCode", item.requestCode)
+                put("assetFile", item.assetFile)
             }
             arr.put(obj)
         }
@@ -444,7 +460,8 @@ object AzanAlarmScheduler {
                         tradition = o.optString("tradition", "sunni"),
                         azanUrl = o.optString("azanUrl", DEFAULT_SUNNI_AZAN),
                         fallbackUrl = o.optString("fallbackUrl", DEFAULT_SUNNI_AZAN),
-                        requestCode = o.optInt("requestCode", requestCodeFor(o.optString("key", "fajr")))
+                        requestCode = o.optInt("requestCode", requestCodeFor(o.optString("key", "fajr"))),
+                        assetFile = o.optString("assetFile", "")
                     )
                 )
             }

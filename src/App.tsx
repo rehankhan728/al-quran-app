@@ -13,6 +13,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { TasbeehView } from './components/TasbeehView';
 import { PRAYER_RAKATS } from './data/azanTexts';
 import { CITIES_LIST } from './data/cities';
+import { getDefaultMoazanForTradition, getMoazanById } from './data/moazans';
 import {
   deleteAllSavedQuranDuaAudio,
   getSavedQuranDuaStats,
@@ -39,6 +40,7 @@ import type {
   AzanTradition,
   CityLocation,
   LastRead,
+  MoazanId,
   PrayerAlarmSettings,
   PrayerKey,
   QariId,
@@ -51,8 +53,15 @@ import type {
 import { computePrayerTimes, formatPrayerTime, PRAYER_ORDER } from './utils/prayerTimes';
 import { parseTimeInputToDate } from './utils/ramzan';
 
+declare global {
+  interface Window {
+    __aqkHandleAndroidBack?: () => 'handled' | 'exit';
+  }
+}
+
 const KEY_LOCATION = 'aqk_location_v1';
 const KEY_TRADITION = 'aqk_azan_tradition_v1';
+const KEY_MOAZAN = 'aqk_moazan_id_v1';
 const KEY_NAMAZ_METHOD = 'aqk_namaz_method_v1';
 const KEY_ALARMS = 'aqk_alarms_v1';
 const KEY_RAMZAN_ALARMS = 'aqk_ramzan_alarms_v1';
@@ -123,6 +132,10 @@ export default function App() {
   const [tradition, setTradition] = useState<AzanTradition>(() =>
     loadJSON<AzanTradition>(KEY_TRADITION, 'sunni')
   );
+  const [moazanId, setMoazanId] = useState<MoazanId>(() => {
+    const savedTradition = loadJSON<AzanTradition>(KEY_TRADITION, 'sunni');
+    return loadJSON<MoazanId>(KEY_MOAZAN, getDefaultMoazanForTradition(savedTradition));
+  });
   const [namazMethod, setNamazMethod] = useState<AzanTradition>(() =>
     loadJSON<AzanTradition>(KEY_NAMAZ_METHOD, loadJSON<AzanTradition>(KEY_TRADITION, 'sunni'))
   );
@@ -274,6 +287,10 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(KEY_TRADITION, JSON.stringify(tradition)); } catch { /* ignore */ }
   }, [tradition]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_MOAZAN, JSON.stringify(moazanId)); } catch { /* ignore */ }
+  }, [moazanId]);
 
   useEffect(() => {
     try { localStorage.setItem(KEY_NAMAZ_METHOD, JSON.stringify(namazMethod)); } catch { /* ignore */ }
@@ -465,22 +482,42 @@ export default function App() {
         }
       }
 
-      void azanPlayer.play(tradition, key, {
-        loop: true,
-        onLineChange: (idx) => setRingingLineIndex(idx),
-        onLoadingChange: (loading) => setAlarmLoading(loading),
-        onStatus: (msg) => setAlarmStatus(msg),
-        onCachedChange: (variant, cached) => {
-          setAzanCacheStatus((prev) => ({ ...prev, [variant]: cached }));
+      void azanPlayer.play(
+        tradition,
+        key,
+        {
+          loop: true,
+          onLineChange: (idx) => setRingingLineIndex(idx),
+          onLoadingChange: (loading) => setAlarmLoading(loading),
+          onStatus: (msg) => setAlarmStatus(msg),
+          onCachedChange: (variant, cached) => {
+            setAzanCacheStatus((prev) => ({ ...prev, [variant]: cached }));
+          },
+          onError: (msg) => {
+            setAlarmLoading(false);
+            setAlarmStatus(msg);
+          },
         },
-        onError: (msg) => {
-          setAlarmLoading(false);
-          setAlarmStatus(msg);
-        },
-      });
+        moazanId
+      );
     },
-    [tradition]
+    [moazanId, tradition]
   );
+
+  const handleChangeMoazan = useCallback((id: MoazanId) => {
+    setMoazanId(id);
+    setTradition(getMoazanById(id).tradition);
+  }, []);
+
+  const handleChangeNamazMethod = useCallback((method: AzanTradition) => {
+    setNamazMethod(method);
+    setTradition(method);
+    lastTriggeredRef.current = '';
+    lastRamzanTriggeredRef.current = '';
+    lastReminderRef.current = '';
+    setPreReminder(null);
+    setNow(new Date());
+  }, []);
 
   const handleTestAzanNow = useCallback(() => {
     setSettingsOpen(false);
@@ -497,14 +534,15 @@ export default function App() {
       masterEnabled: azanAlarmEnabled,
       tradition,
       ramzanAlarms,
+      moazanId,
     }).then((res) => {
       if (res) {
         setExactAlarmAllowed(res.canScheduleExactAlarms);
       }
     });
-    // Re-sync on city/method/day/toggle/tradition/ramzan changes (not every 1s tick)
+    // Re-sync on city/method/day/toggle/tradition/moazan/ramzan changes (not every 1s tick)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location, namazMethod, scheduleDayKey, alarms, azanAlarmEnabled, tradition, ramzanAlarms]);
+  }, [location, namazMethod, scheduleDayKey, alarms, azanAlarmEnabled, tradition, moazanId, ramzanAlarms]);
 
   const handleScheduleTestAlarm2Min = useCallback(() => {
     setTestAlarmTargetMs(Date.now() + 120_000);
@@ -513,13 +551,14 @@ export default function App() {
         delaySeconds: 120,
         prayerKey: schedule.nextPrayer,
         tradition,
+        moazanId,
       });
       return;
     }
     if (typeof window !== 'undefined' && 'Notification' in window && Notification.permission === 'default') {
       void handleRequestNotifPermission();
     }
-  }, [handleRequestNotifPermission, schedule.nextPrayer, tradition]);
+  }, [handleRequestNotifPermission, moazanId, schedule.nextPrayer, tradition]);
 
   const handleCancelTestAlarm = useCallback(() => {
     setTestAlarmTargetMs(null);
@@ -750,52 +789,52 @@ export default function App() {
   );
 
   // Unified mobile/hardware back button handler:
-  // Audio -> Settings sub-panel/close -> Qibla -> Surah reader -> Dua filter -> Previous tab -> Home exit popup
-  const handleGlobalBack = useCallback(() => {
+  // Audio -> Settings sub-panel/close -> Qibla -> Surah reader -> Dua word/section -> Previous tab -> Home exit
+  const handleGlobalBack = useCallback((): boolean => {
     if (exitConfirmOpen) {
       setExitConfirmOpen(false);
-      return;
+      return true;
     }
     if (ringingPrayer) {
       handleStopAlarm();
-      return;
+      return true;
     }
     if (previewTradition) {
       handlePreviewStop();
-      return;
+      return true;
     }
     if (stopAnyActiveAudio()) {
-      return;
+      return true;
     }
     if (settingsOpen) {
       if (settingsBackRef.current?.()) {
-        return;
+        return true;
       }
       setSettingsOpen(false);
-      return;
+      return true;
     }
     if (qiblaOpen) {
       setQiblaOpen(false);
-      return;
+      return true;
     }
     if (activeTab === 'quran' && quranBackRef.current?.()) {
-      return;
+      return true;
     }
     if (activeTab === 'duas' && duasBackRef.current?.()) {
-      return;
+      return true;
     }
     if (tabHistoryRef.current.length > 0) {
       const prevTab = tabHistoryRef.current.pop()!;
       setActiveTab(prevTab);
       window.scrollTo({ top: 0, behavior: 'auto' });
-      return;
+      return true;
     }
     if (activeTab !== 'home') {
       setActiveTab('home');
       window.scrollTo({ top: 0, behavior: 'auto' });
-      return;
+      return true;
     }
-    setExitConfirmOpen(true);
+    return false;
   }, [
     activeTab,
     exitConfirmOpen,
@@ -814,14 +853,22 @@ export default function App() {
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    window.__aqkHandleAndroidBack = () =>
+      handleGlobalBackRef.current() ? 'handled' : 'exit';
     window.history.pushState({ aqkGuard: true }, '');
     const onPopState = () => {
       if (allowExitRef.current) return;
-      handleGlobalBackRef.current();
+      const handled = handleGlobalBackRef.current();
+      if (!handled) {
+        setExitConfirmOpen(true);
+      }
       window.history.pushState({ aqkGuard: true }, '');
     };
     window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
+    return () => {
+      delete window.__aqkHandleAndroidBack;
+      window.removeEventListener('popstate', onPopState);
+    };
   }, []);
 
   const handleConfirmExitApp = useCallback(() => {
@@ -1012,11 +1059,13 @@ export default function App() {
         location={location}
         onChangeLocation={setLocation}
         namazMethod={namazMethod}
-        onChangeNamazMethod={setNamazMethod}
+        onChangeNamazMethod={handleChangeNamazMethod}
         azanAlarmEnabled={azanAlarmEnabled}
         onToggleAzanAlarm={setAzanAlarmEnabled}
         tradition={tradition}
         onChangeTradition={setTradition}
+        moazanId={moazanId}
+        onChangeMoazan={handleChangeMoazan}
         azanCacheStatus={azanCacheStatus}
         onAzanCachedChange={handleAzanCachedChange}
         qariId={qariId}

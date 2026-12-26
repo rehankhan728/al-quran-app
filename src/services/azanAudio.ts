@@ -1,5 +1,6 @@
 import { getAzanLines } from '../data/azanTexts';
-import type { AzanTradition, PrayerKey } from '../types';
+import { getMoazanById } from '../data/moazans';
+import type { AzanTradition, MoazanId, PrayerKey } from '../types';
 
 export const AZAN_CACHE_NAME = 'azan-audio-v2';
 export const AZAN_LOADING_TEXT = 'Azan load ho rahi hai...';
@@ -195,6 +196,7 @@ class RealAzanPlayer {
   private audio: HTMLAudioElement | null = null;
   private objectUrl: string | null = null;
   private currentVariant: AzanVariant | null = null;
+  private currentKey: string | null = null;
   private abortController: AbortController | null = null;
   private requestId = 0;
   private callbacks: AzanCallbacks = {};
@@ -325,21 +327,97 @@ class RealAzanPlayer {
     };
   }
 
+  private resolveLocalBundledPath(
+    tradition: AzanTradition,
+    prayer: PrayerKey | undefined,
+    moazanId?: MoazanId
+  ): string {
+    if (moazanId) {
+      return getMoazanById(moazanId).audioPath;
+    }
+    if (tradition === 'shia') return '/audio/azan-shia.mp3';
+    if (prayer === 'fajr') return '/audio/azan-sunni-fajr.mp3';
+    return '/audio/azan-sunni.mp3';
+  }
+
+  private async tryPlayLocalBundled(
+    localPath: string,
+    effectiveTradition: AzanTradition,
+    prayer: PrayerKey | undefined,
+    myRequestId: number,
+    loop: boolean
+  ): Promise<'playing' | 'blocked' | 'missing'> {
+    const audio = new Audio(localPath);
+    audio.preload = 'auto';
+    audio.loop = loop;
+
+    const loadOk = await new Promise<boolean>((resolve) => {
+      let settled = false;
+      const done = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        audio.oncanplay = null;
+        audio.onerror = null;
+        clearTimeout(timer);
+        resolve(ok);
+      };
+      const timer = window.setTimeout(() => done(false), 3000);
+      audio.oncanplay = () => done(true);
+      audio.onerror = () => done(false);
+      audio.load();
+    });
+
+    if (this.requestId !== myRequestId) {
+      audio.pause();
+      return 'blocked';
+    }
+    if (!loadOk) {
+      return 'missing';
+    }
+
+    this.audio = audio;
+    this.attachAudioListeners(audio, effectiveTradition, prayer, myRequestId);
+
+    try {
+      await audio.play();
+      if (this.requestId !== myRequestId) return 'blocked';
+      this.callbacks.onLoadingChange?.(false);
+      this.callbacks.onStatus?.(null);
+      return 'playing';
+    } catch {
+      if (this.requestId !== myRequestId) return 'blocked';
+      this.callbacks.onLoadingChange?.(false);
+      const msg = 'Browser ne audio roka hai — Play button dobara dabayein.';
+      this.callbacks.onStatus?.(msg);
+      this.callbacks.onError?.(msg);
+      return 'blocked';
+    }
+  }
+
+  public async playMoazan(moazanId: MoazanId, callbacks: AzanCallbacks): Promise<void> {
+    const moazan = getMoazanById(moazanId);
+    await this.play(moazan.tradition, undefined, callbacks, moazanId);
+  }
+
   public async play(
     tradition: AzanTradition,
     prayer: PrayerKey | undefined,
-    callbacks: AzanCallbacks
+    callbacks: AzanCallbacks,
+    moazanId?: MoazanId
   ): Promise<void> {
     this.callbacks = callbacks;
-    const { variant, urls } = getAzanAudioMeta(tradition, prayer);
+    const effectiveTradition = moazanId ? getMoazanById(moazanId).tradition : tradition;
+    const { variant, urls } = getAzanAudioMeta(effectiveTradition, prayer);
+    const localPath = this.resolveLocalBundledPath(effectiveTradition, prayer, moazanId);
+    const playbackKey = moazanId ? `moazan:${moazanId}` : `local:${localPath}`;
 
-    // Resume if paused on exact same Azan variant
+    // Resume if paused on exact same Azan/Moazan
     if (
       this.audio &&
       this.audio.paused &&
       this.audio.currentTime > 0 &&
       !this.audio.ended &&
-      this.currentVariant === variant
+      this.currentKey === playbackKey
     ) {
       try {
         await this.audio.play();
@@ -354,11 +432,24 @@ class RealAzanPlayer {
     this.stop();
     const myRequestId = this.requestId;
     this.currentVariant = variant;
+    this.currentKey = playbackKey;
 
     this.callbacks.onLoadingChange?.(true);
     this.callbacks.onStatus?.(AZAN_LOADING_TEXT);
 
-    // 1. Check Cache API first for instant offline playback of previously saved real MP3
+    // 0. Play bundled offline MP3 inside /audio/ FIRST (instant & 100% offline)
+    const localResult = await this.tryPlayLocalBundled(
+      localPath,
+      effectiveTradition,
+      prayer,
+      myRequestId,
+      Boolean(callbacks.loop)
+    );
+    if (localResult === 'playing' || localResult === 'blocked' || this.requestId !== myRequestId) {
+      return;
+    }
+
+    // 1. Check Cache API fallback for previously saved remote MP3
     const cachedBlob = await this.readCachedBlob(variant);
     if (this.requestId !== myRequestId) return;
 
@@ -368,13 +459,14 @@ class RealAzanPlayer {
       // 2. If offline and NOT cached, show honest message — NEVER play AI voice
       if (typeof navigator !== 'undefined' && !navigator.onLine) {
         this.currentVariant = null;
+        this.currentKey = null;
         this.callbacks.onLoadingChange?.(false);
         this.callbacks.onStatus?.(AZAN_OFFLINE_ERROR);
         this.callbacks.onError?.(AZAN_OFFLINE_ERROR);
         return;
       }
 
-      // 3. Online: fetch real Muazzin MP3 (tries exact requested URLs, skips HTML challenges)
+      // 3. Online fallback: fetch real Muazzin MP3
       const controller = new AbortController();
       this.abortController = controller;
       blobToPlay = await this.fetchRealMp3(urls, controller.signal);
@@ -387,6 +479,7 @@ class RealAzanPlayer {
 
     if (!blobToPlay) {
       this.currentVariant = null;
+      this.currentKey = null;
       this.callbacks.onLoadingChange?.(false);
       const msg = !navigator.onLine
         ? AZAN_OFFLINE_ERROR
@@ -404,7 +497,7 @@ class RealAzanPlayer {
     audio.preload = 'auto';
     audio.loop = Boolean(callbacks.loop);
     this.audio = audio;
-    this.attachAudioListeners(audio, tradition, prayer, myRequestId);
+    this.attachAudioListeners(audio, effectiveTradition, prayer, myRequestId);
 
     try {
       await audio.play();
@@ -452,6 +545,7 @@ class RealAzanPlayer {
     }
     this.revokeObjectUrl();
     this.currentVariant = null;
+    this.currentKey = null;
   }
 }
 

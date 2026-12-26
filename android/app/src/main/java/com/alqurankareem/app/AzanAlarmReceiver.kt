@@ -30,8 +30,9 @@ class AzanAlarmReceiver : BroadcastReceiver() {
                 AzanAlarmScheduler.EXTRA_REQ_CODE,
                 AzanAlarmScheduler.requestCodeFor(prayerKey)
             )
+            val assetFile = intent.getStringExtra(AzanAlarmScheduler.EXTRA_ASSET_FILE) ?: ""
 
-            // Start Foreground Service to play loud Azan and show Stop/Snooze popup & notification
+            // Start Foreground Service to play loud offline Azan and show Stop/Snooze popup & notification
             val serviceIntent = Intent(context, AzanForegroundService::class.java).apply {
                 action = AzanForegroundService.ACTION_START
                 putExtra(AzanAlarmScheduler.EXTRA_KEY, prayerKey)
@@ -39,6 +40,7 @@ class AzanAlarmReceiver : BroadcastReceiver() {
                 putExtra(AzanAlarmScheduler.EXTRA_TRADITION, tradition)
                 putExtra(AzanAlarmScheduler.EXTRA_AZAN_URL, azanUrl)
                 putExtra(AzanAlarmScheduler.EXTRA_FALLBACK_URL, fallbackUrl)
+                putExtra(AzanAlarmScheduler.EXTRA_ASSET_FILE, assetFile)
             }
             ContextCompat.startForegroundService(context, serviceIntent)
 
@@ -53,7 +55,8 @@ class AzanAlarmReceiver : BroadcastReceiver() {
                     tradition = tradition,
                     azanUrl = azanUrl,
                     fallbackUrl = fallbackUrl,
-                    requestCode = reqCode
+                    requestCode = reqCode,
+                    assetFile = assetFile
                 )
             }
         } finally {

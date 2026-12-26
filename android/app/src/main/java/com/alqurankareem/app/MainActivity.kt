@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import androidx.activity.OnBackPressedCallback
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import com.getcapacitor.BridgeActivity
@@ -22,7 +23,28 @@ class MainActivity : BridgeActivity() {
         registerPlugin(AzanAlarmPlugin::class.java)
         super.onCreate(savedInstanceState)
 
+        setupBackNavigation()
         requestPermissionsSequentially()
+    }
+
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                val webView = bridge?.webView
+                if (webView == null) {
+                    finish()
+                    return
+                }
+                webView.evaluateJavascript(
+                    "(function(){ return (window.__aqkHandleAndroidBack ? window.__aqkHandleAndroidBack() : 'exit'); })();"
+                ) { result ->
+                    val cleaned = result?.trim()?.removeSurrounding("\"") ?: "exit"
+                    if (cleaned == "exit") {
+                        finish()
+                    }
+                }
+            }
+        })
     }
 
     override fun onResume() {

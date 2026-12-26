@@ -163,6 +163,11 @@ export function DuasView({
   useEffect(() => {
     if (!backHandlerRef) return;
     backHandlerRef.current = () => {
+      if (selectedWord) {
+        stopWordAudio();
+        setSelectedWord(null);
+        return true;
+      }
       if (activeSection !== 'All') {
         setActiveSection('All');
         return true;
@@ -172,7 +177,7 @@ export function DuasView({
     return () => {
       backHandlerRef.current = null;
     };
-  }, [activeSection, backHandlerRef]);
+  }, [activeSection, backHandlerRef, selectedWord]);
 
   // Clean up legacy opaque cache once, then verify genuinely saved MP3 files
   useEffect(() => {

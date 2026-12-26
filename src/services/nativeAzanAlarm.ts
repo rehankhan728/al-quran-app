@@ -1,7 +1,9 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { PRAYER_RAKATS } from '../data/azanTexts';
+import { getDefaultMoazanForTradition, getMoazanById } from '../data/moazans';
 import type {
   AzanTradition,
+  MoazanId,
   PrayerAlarmSettings,
   PrayerKey,
   RamzanAlarmSettings,
@@ -19,6 +21,7 @@ export interface NativeAlarmItemPayload {
   tradition: AzanTradition;
   azanUrl: string;
   fallbackUrl: string;
+  assetFileName?: string;
 }
 
 export interface NativeAlarmStatus {
@@ -46,6 +49,7 @@ interface AzanAlarmPluginInterface {
     tradition: AzanTradition;
     azanUrl: string;
     fallbackUrl: string;
+    assetFileName?: string;
   }): Promise<{ scheduled: boolean; delaySeconds: number; canScheduleExactAlarms: boolean }>;
   cancelAllAlarms(): Promise<void>;
   stopAzan(): Promise<void>;
@@ -131,9 +135,11 @@ export async function syncNativePrayerAlarms(params: {
   masterEnabled: boolean;
   tradition: AzanTradition;
   ramzanAlarms?: RamzanAlarmSettings;
+  moazanId?: MoazanId;
 }): Promise<{ scheduled: number; canScheduleExactAlarms: boolean } | null> {
   if (!isNativeAndroidApp()) return null;
-  const { schedule, alarms, masterEnabled, tradition, ramzanAlarms } = params;
+  const { schedule, alarms, masterEnabled, tradition, ramzanAlarms, moazanId } = params;
+  const selectedMoazan = getMoazanById(moazanId ?? getDefaultMoazanForTradition(tradition));
   const now = new Date();
   const nowMs = now.getTime();
 
@@ -154,6 +160,7 @@ export async function syncNativePrayerAlarms(params: {
       tradition,
       azanUrl,
       fallbackUrl,
+      assetFileName: selectedMoazan.assetFileName,
     };
   });
 
@@ -177,6 +184,7 @@ export async function syncNativePrayerAlarms(params: {
       tradition,
       azanUrl: sehriUrls.azanUrl,
       fallbackUrl: sehriUrls.fallbackUrl,
+      assetFileName: selectedMoazan.assetFileName,
     });
 
     const iftariBase =
@@ -198,6 +206,7 @@ export async function syncNativePrayerAlarms(params: {
       tradition,
       azanUrl: iftariUrls.azanUrl,
       fallbackUrl: iftariUrls.fallbackUrl,
+      assetFileName: selectedMoazan.assetFileName,
     });
   }
 
@@ -212,9 +221,11 @@ export async function scheduleNativeTestAlarm(params: {
   delaySeconds: number;
   prayerKey: PrayerKey;
   tradition: AzanTradition;
+  moazanId?: MoazanId;
 }): Promise<boolean> {
   if (!isNativeAndroidApp()) return false;
-  const { delaySeconds, prayerKey, tradition } = params;
+  const { delaySeconds, prayerKey, tradition, moazanId } = params;
+  const selectedMoazan = getMoazanById(moazanId ?? getDefaultMoazanForTradition(tradition));
   const { azanUrl, fallbackUrl } = getUrlsFor(tradition, prayerKey);
   try {
     await AzanAlarm.scheduleTestAlarm({
@@ -224,6 +235,7 @@ export async function scheduleNativeTestAlarm(params: {
       tradition,
       azanUrl,
       fallbackUrl,
+      assetFileName: selectedMoazan.assetFileName,
     });
     return true;
   } catch {

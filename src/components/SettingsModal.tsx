@@ -28,9 +28,11 @@ import {
 import { PRAYER_RAKATS } from '../data/azanTexts';
 import { CITIES_LIST } from '../data/cities';
 import { DUAS_LIST } from '../data/duas';
+import { getMoazanById, MOAZANS_LIST } from '../data/moazans';
 import { getQariById, QARIS_LIST } from '../data/qaris';
 import { SURAH_URDU_NAMES } from '../data/surahUrduNames';
 import {
+  azanPlayer,
   downloadAzanVariant,
   type AzanVariant,
 } from '../services/azanAudio';
@@ -38,6 +40,7 @@ import { registerAudioStopHook } from '../services/globalBack';
 import type {
   AzanTradition,
   CityLocation,
+  MoazanId,
   PrayerAlarmSettings,
   PrayerKey,
   QariId,
@@ -76,6 +79,8 @@ interface SettingsModalProps {
   onToggleAzanAlarm: (enabled: boolean) => void;
   tradition: AzanTradition;
   onChangeTradition: (t: AzanTradition) => void;
+  moazanId: MoazanId;
+  onChangeMoazan: (id: MoazanId) => void;
   azanCacheStatus: Record<AzanVariant, boolean>;
   onAzanCachedChange: (variant: AzanVariant, cached: boolean) => void;
   qariId: QariId;
@@ -124,6 +129,7 @@ type SubPanel =
   | 'favorites'
   | 'method'
   | 'azan'
+  | 'moazan'
   | 'azanPrayers'
   | 'tarjuma';
 
@@ -169,6 +175,8 @@ export function SettingsModal({
   onToggleAzanAlarm,
   tradition,
   onChangeTradition,
+  moazanId,
+  onChangeMoazan,
   azanCacheStatus,
   onAzanCachedChange,
   qariId,
@@ -223,6 +231,11 @@ export function SettingsModal({
   const [qariPaused, setQariPaused] = useState(false);
   const [qariError, setQariError] = useState<string | null>(null);
 
+  // Moazan offline audio preview state
+  const [playingMoazanId, setPlayingMoazanId] = useState<MoazanId | null>(null);
+  const [moazanError, setMoazanError] = useState<string | null>(null);
+  const playingMoazanRef = useRef<MoazanId | null>(null);
+
   // Delete saved audio confirmation
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -238,9 +251,19 @@ export function SettingsModal({
     setQariPaused(false);
   };
 
+  const stopMoazanPreview = () => {
+    if (playingMoazanRef.current !== null) {
+      azanPlayer.stop();
+      playingMoazanRef.current = null;
+    }
+    setPlayingMoazanId(null);
+    setMoazanError(null);
+  };
+
   useEffect(() => {
     if (!open) {
       stopQariPreview();
+      stopMoazanPreview();
       setPanel('none');
       setConfirmDelete(false);
       setDeletedMsg(null);
@@ -258,6 +281,10 @@ export function SettingsModal({
 
   useEffect(() => {
     const unregister = registerAudioStopHook(() => {
+      if (playingMoazanRef.current !== null) {
+        stopMoazanPreview();
+        return true;
+      }
       if (qariAudioRef.current && !qariAudioRef.current.paused) {
         stopQariPreview();
         return true;
@@ -267,6 +294,7 @@ export function SettingsModal({
     return () => {
       unregister();
       stopQariPreview();
+      stopMoazanPreview();
     };
   }, []);
 
@@ -274,6 +302,10 @@ export function SettingsModal({
     if (!backHandlerRef) return;
     backHandlerRef.current = () => {
       if (!open) return false;
+      if (playingMoazanRef.current !== null) {
+        stopMoazanPreview();
+        return true;
+      }
       if (panel !== 'none') {
         stopQariPreview();
         setPanel('none');
@@ -305,6 +337,7 @@ export function SettingsModal({
   if (!open) return null;
 
   const activeQari = getQariById(qariId);
+  const activeMoazan = getMoazanById(moazanId);
   const bothAzanDownloaded = azanCacheStatus['sunni-regular'] && azanCacheStatus.shia;
   const decrease = () => onChangeTextScale(Math.max(0.85, Number((textScale - 0.1).toFixed(2))));
   const increase = () => onChangeTextScale(Math.min(1.45, Number((textScale + 0.1).toFixed(2))));
@@ -379,6 +412,32 @@ export function SettingsModal({
     }
   };
 
+  const handleToggleMoazanPreview = (id: MoazanId) => {
+    setMoazanError(null);
+    if (playingMoazanRef.current === id) {
+      stopMoazanPreview();
+      return;
+    }
+    stopQariPreview();
+    playingMoazanRef.current = id;
+    setPlayingMoazanId(id);
+    void azanPlayer.playMoazan(id, {
+      onComplete: () => {
+        if (playingMoazanRef.current === id) {
+          playingMoazanRef.current = null;
+          setPlayingMoazanId(null);
+        }
+      },
+      onError: (msg) => {
+        if (playingMoazanRef.current === id) {
+          playingMoazanRef.current = null;
+          setPlayingMoazanId(null);
+          setMoazanError(msg);
+        }
+      },
+    });
+  };
+
   const handleConfirmDelete = async () => {
     setDeleting(true);
     await onDeleteAllSavedAudio();
@@ -423,8 +482,10 @@ export function SettingsModal({
               onClick={() => {
                 if (panel !== 'none') {
                   stopQariPreview();
+                  stopMoazanPreview();
                   setPanel('none');
                 } else {
+                  stopMoazanPreview();
                   onClose();
                 }
               }}
@@ -486,7 +547,7 @@ export function SettingsModal({
                 <div className="min-w-0">
                   <div className="text-[15px] font-bold text-white">Namaz ka Tareeqa</div>
                   <div className="text-xs font-medium text-[#e5c158]">
-                    {namazMethod === 'shia' ? 'Ahl-e-Tashayyu' : 'Sunni'}
+                    {namazMethod === 'shia' ? 'Ahl-e-Tashayyu' : 'Ahl-e-Sunnat'}
                   </div>
                 </div>
               </div>
@@ -636,7 +697,27 @@ export function SettingsModal({
                 <div className="min-w-0">
                   <div className="text-[15px] font-bold text-white">Azan Select</div>
                   <div className="text-xs font-medium text-[#e5c158]">
-                    {tradition === 'shia' ? 'Ahl-e-Tashayyu' : 'Sunni'}
+                    {tradition === 'shia' ? 'Ahl-e-Tashayyu' : 'Ahl-e-Sunnat'}
+                  </div>
+                </div>
+              </div>
+              <ChevronRight className="h-5 w-5 shrink-0 text-[#e5c158]/70" />
+            </button>
+
+            {/* 4B. Moazan Select Karein (6 Offline Bundled Moazans) */}
+            <button
+              type="button"
+              onClick={() => setPanel('moazan')}
+              className={`${rowCls} cursor-pointer`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className={iconBoxCls}>
+                  <Mic className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[15px] font-bold text-white">Moazan Select Karein</div>
+                  <div className="text-xs font-medium text-[#e5c158] truncate">
+                    {activeMoazan.name}
                   </div>
                 </div>
               </div>
@@ -956,7 +1037,7 @@ export function SettingsModal({
           <div className="flex-1 space-y-3">
             {([
               { id: 'shia' as const, title: 'Ahl-e-Tashayyu', desc: 'Ja\'fari / Tehran calculation method ke auqaat' },
-              { id: 'sunni' as const, title: 'Sunni', desc: 'Karachi / Hanafi standard calculation ke auqaat' },
+              { id: 'sunni' as const, title: 'Ahl-e-Sunnat', desc: 'Karachi / Hanafi standard calculation ke auqaat' },
             ]).map((item) => {
               const selected = namazMethod === item.id;
               return (
@@ -988,7 +1069,7 @@ export function SettingsModal({
         {panel === 'azan' && (
           <div className="flex-1 space-y-3">
             {([
-              { id: 'sunni' as const, title: 'Sunni', desc: 'Asli Sunni Muazzin Azan (Fajr me nawm shamil)' },
+              { id: 'sunni' as const, title: 'Ahl-e-Sunnat', desc: 'Asli Sunni Muazzin Azan (Fajr me nawm shamil)' },
               { id: 'shia' as const, title: 'Ahl-e-Tashayyu', desc: 'Rahim Moazenzadeh Ardebili (Aliyyan Waliyyullah)' },
             ]).map((item) => {
               const selected = tradition === item.id;
@@ -1014,6 +1095,94 @@ export function SettingsModal({
                 </button>
               );
             })}
+          </div>
+        )}
+
+        {/* ---------- SUB PANEL: 4B. MOAZAN SELECT KAREIN (6 OFFLINE BUNDLED MOAZANS) ---------- */}
+        {panel === 'moazan' && (
+          <div className="flex-1 space-y-4">
+            <p className="text-xs text-emerald-200/80">
+              Tamam 6 Moazans ki asli Azan app ke andar offline save hai — bina internet ke bajegi. Play daba kar sunein aur apna pasandida Moazan select karein.
+            </p>
+            {moazanError && (
+              <p className="rounded-xl border border-amber-400/30 bg-amber-950/50 px-3 py-2 text-xs text-amber-200">
+                {moazanError}
+              </p>
+            )}
+
+            {([
+              { key: 'shia' as const, heading: 'Ahl-e-Tashayyu Moazan (3)' },
+              { key: 'sunni' as const, heading: 'Ahl-e-Sunnat Moazan (3)' },
+            ]).map((group) => (
+              <div key={group.key} className="space-y-2.5">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-[#e5c158]">
+                  {group.heading}
+                </h2>
+                {MOAZANS_LIST.filter((m) => m.tradition === group.key).map((m) => {
+                  const selected = moazanId === m.id;
+                  const isPlayingThis = playingMoazanId === m.id;
+                  return (
+                    <div
+                      key={m.id}
+                      className={`rounded-2xl border p-4 transition-colors ${
+                        selected
+                          ? 'border-[#e5c158] bg-[#124534]'
+                          : 'border-[#e5c158]/15 bg-[#0b3124]'
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => onChangeMoazan(m.id)}
+                        className="flex w-full items-center justify-between gap-3 text-left cursor-pointer"
+                      >
+                        <div className="min-w-0">
+                          <div className="text-sm font-bold text-white">{m.name}</div>
+                          <div className="mt-0.5 text-xs text-emerald-200/75">{m.subtitle}</div>
+                        </div>
+                        {selected && (
+                          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#e5c158] text-[#062319]">
+                            <Check className="h-4 w-4" />
+                          </span>
+                        )}
+                      </button>
+
+                      <div className="mt-3 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleToggleMoazanPreview(m.id)}
+                          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold cursor-pointer ${
+                            isPlayingThis
+                              ? 'border border-[#e5c158]/50 bg-[#07241a] text-[#e5c158]'
+                              : 'bg-[#e5c158] text-[#062319] hover:bg-[#f0cd6e]'
+                          }`}
+                        >
+                          {isPlayingThis ? (
+                            <>
+                              <Square className="h-3.5 w-3.5 fill-current" />
+                              Stop
+                            </>
+                          ) : (
+                            <>
+                              <Play className="h-3.5 w-3.5 fill-current" />
+                              Play
+                            </>
+                          )}
+                        </button>
+                        {!selected && (
+                          <button
+                            type="button"
+                            onClick={() => onChangeMoazan(m.id)}
+                            className="inline-flex min-h-[36px] items-center gap-1.5 rounded-xl border border-[#e5c158]/30 bg-[#07241a] px-3 text-xs font-semibold text-white hover:bg-[#114231] cursor-pointer"
+                          >
+                            Select Karein
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            ))}
           </div>
         )}
 
