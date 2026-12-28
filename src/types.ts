@@ -23,6 +23,14 @@ export type QariId =
   | 'ajmi'
   | 'dosari';
 
+export type WordTeacherId =
+  | 'husary-muallim'
+  | 'alafasy-teacher'
+  | 'minshawi-teacher'
+  | 'basit-teacher';
+
+export type WordRepeatCount = 1 | 2 | 3;
+
 export type TarjumaMode = 'roman' | 'urdu' | 'english';
 
 export type ReminderMinutes = 0 | 5 | 10 | 15;
@@ -87,6 +95,7 @@ export interface DuaItem {
   words: DuaWord[];
   audioUrl?: string; // Real human reciter MP3 URL
   reciter?: string;
+  quranAyah?: { surah: number; ayah: number }; // Switches to selected Qari in Settings
   stepNumber?: number; // For step-by-step Shab-e-Qadr aamaal
   nightLabel?: string; // 19, 21, 23 Ramzan
 }

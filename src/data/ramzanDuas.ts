@@ -7,8 +7,7 @@ const makeWords = (arabic: string) =>
     .filter(Boolean)
     .map((ar) => ({ ar, roman: arabicWordToRomanUrdu(ar) }));
 
-const RAMZAN_AUDIO = 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Ramzan.mp3';
-const SEHAR_AUDIO = 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Sehar.mp3';
+const RECITER_LABEL = 'Real Human Recitation (Duas.org)';
 
 const DAILY_30: { day: number; ar: string; ro: string; ur: string }[] = [
   {
@@ -205,8 +204,6 @@ export const RAMZAN_DUAS: DuaItem[] = [
     roman: 'Wa bi-sawmi ghadin nawaitu min shahri Ramadaan.',
     urdu: 'اور میں نے ماہِ رمضان کے کل کے روزے کی نیت کی۔',
     words: makeWords('وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ'),
-    audioUrl: SEHAR_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
   },
   {
     id: 'sehri-niyat-urdu',
@@ -219,8 +216,6 @@ export const RAMZAN_DUAS: DuaItem[] = [
     roman: 'Nawaitu an asooma ghadan lillaahi ta‘aalaa min shahri Ramadaana qurbatan ilallaah.',
     urdu: 'میں اللہ تعالیٰ کے قرب کے لیے ماہِ رمضان کا کل کا روزہ رکھنے کی نیت کرتا/کرتی ہوں۔',
     words: makeWords('نَوَيْتُ أَنْ أَصُومَ غَدًا لِلَّهِ تَعَالَى مِنْ شَهْرِ رَمَضَانَ قُرْبَةً إِلَى اللَّهِ'),
-    audioUrl: SEHAR_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
   },
   {
     id: 'iftar-ki-dua',
@@ -233,8 +228,8 @@ export const RAMZAN_DUAS: DuaItem[] = [
     roman: 'Allahumma laka sumtu wa ‘alaa rizqika aftartu wa ‘alaika tawakkaltu.',
     urdu: 'اے اللہ! میں نے تیرے لیے روزہ رکھا، تیرے ہی رزق سے افطار کیا اور تجھ ہی پر بھروسہ کیا۔',
     words: makeWords('اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ وَعَلَيْكَ تَوَكَّلْتُ'),
-    audioUrl: RAMZAN_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
+    audioUrl: '/audio/ramzan/iftar-ki-dua.mp3',
+    reciter: RECITER_LABEL,
   },
   {
     id: 'iftar-ki-dua-2',
@@ -247,8 +242,8 @@ export const RAMZAN_DUAS: DuaItem[] = [
     roman: 'Bismillaahi, Allahumma laka sumnaa wa ‘alaa rizqika aftarnaa, fataqabbal minnaa, innaka antas samee‘ul ‘aleem.',
     urdu: 'اللہ کے نام سے، اے اللہ ہم نے تیرے لیے روزہ رکھا اور تیرے رزق سے افطار کیا، پس ہم سے قبول فرما، بے شک تو سننے والا اور جاننے والا ہے۔',
     words: makeWords('بِسْمِ اللَّهِ اللَّهُمَّ لَكَ صُمْنَا وَعَلَى رِزْقِكَ أَفْطَرْنَا فَتَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ'),
-    audioUrl: RAMZAN_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
+    audioUrl: '/audio/ramzan/iftar-ki-dua-2.mp3',
+    reciter: RECITER_LABEL,
   },
   ...DAILY_30.map((d) => ({
     id: `ramzan-day-${d.day}`,
@@ -261,7 +256,7 @@ export const RAMZAN_DUAS: DuaItem[] = [
     roman: d.ro,
     urdu: d.ur,
     words: makeWords(d.ar),
-    audioUrl: RAMZAN_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
+    audioUrl: `/audio/ramzan/ramzan-day-${d.day}.mp3`,
+    reciter: RECITER_LABEL,
   })),
 ];

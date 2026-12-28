@@ -3,7 +3,8 @@
 // and real human reciter Dua recordings with automatic Cache API offline saving.
 
 import { getEveryAyahAudioUrl } from '../data/qaris';
-import type { QariId, SurahSegments } from '../types';
+import { getWordTeacherById } from '../data/wordTeachers';
+import type { QariId, SurahSegments, WordRepeatCount, WordTeacherId } from '../types';
 import { stripDiacritics } from '../utils/arabicRomanUrdu';
 
 export const QURAN_AUDIO_CACHE = 'quran-audio-v1';
@@ -399,8 +400,18 @@ let segmentAudioSrc = '';
 let segmentStopTimer: number | null = null;
 let activeWordAudio: HTMLAudioElement | null = null;
 let activeWordObjUrl: string | null = null;
+let wordSessionSeq = 0;
+let wordRepeatTimer: number | null = null;
+
+// In-memory cache of exact per-word QDC millisecond segments keyed by `${qdcRecitationId}:${surahNumber}`
+const teacherSegmentsCache = new Map<string, SurahSegments>();
 
 export function stopWordAudio(): void {
+  wordSessionSeq += 1;
+  if (wordRepeatTimer !== null) {
+    window.clearTimeout(wordRepeatTimer);
+    wordRepeatTimer = null;
+  }
   if (segmentStopTimer !== null) {
     window.clearInterval(segmentStopTimer);
     segmentStopTimer = null;
@@ -421,6 +432,7 @@ export function stopWordAudio(): void {
 
 export function isWordAudioPlaying(): boolean {
   return Boolean(
+    wordRepeatTimer !== null ||
     (activeWordAudio && !activeWordAudio.paused) ||
     (segmentAudioEl && !segmentAudioEl.paused)
   );
@@ -791,6 +803,318 @@ export async function playSelectedQariWord(params: {
     onStatus?.('Is Qari ki recording offline save nahi hai — ek dafa internet se Play ya Save Audio karein.');
     onDone?.();
   }
+}
+
+async function fetchTeacherSurahSegments(
+  recitationId: number,
+  surahNumber: number,
+  localAlafasySegments: SurahSegments | null
+): Promise<SurahSegments | null> {
+  const key = `${recitationId}:${surahNumber}`;
+  const cached = teacherSegmentsCache.get(key);
+  if (cached) return cached;
+
+  // Instant local hit for Alafasy (all 114 Surahs bundled in /public/data/segments/)
+  if (recitationId === 7 && localAlafasySegments?.audioUrl) {
+    teacherSegmentsCache.set(key, localAlafasySegments);
+    return localAlafasySegments;
+  }
+
+  try {
+    const res = await fetch(
+      `https://api.quran.com/api/v4/chapter_recitations/${recitationId}/${surahNumber}?segments=true`,
+      { mode: 'cors' }
+    );
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      audio_file?: {
+        audio_url?: string;
+        timestamps?: {
+          verse_key: string;
+          timestamp_from: number;
+          timestamp_to: number;
+          segments?: number[][];
+        }[];
+      };
+    };
+    const audioUrl = json.audio_file?.audio_url;
+    const timestamps = json.audio_file?.timestamps;
+    if (!audioUrl || !Array.isArray(timestamps)) return null;
+
+    const verses: Record<string, [number, number, [number, number, number][]]> = {};
+    for (const row of timestamps) {
+      const ayahStr = row.verse_key?.split(':')[1];
+      if (!ayahStr || !Array.isArray(row.segments)) continue;
+      const cleanSegs: [number, number, number][] = [];
+      for (const s of row.segments) {
+        if (s.length >= 3 && Number.isFinite(s[0]) && Number.isFinite(s[1]) && Number.isFinite(s[2])) {
+          cleanSegs.push([s[0], s[1], s[2]]);
+        }
+      }
+      verses[ayahStr] = [row.timestamp_from, row.timestamp_to, cleanSegs];
+    }
+
+    const built: SurahSegments = { audioUrl, verses };
+    teacherSegmentsCache.set(key, built);
+    return built;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Plays a single tapped Quran word using the selected "Lafz Sikhane Wala Qari" (4 distinct human Ustads)
+ * with exact per-word millisecond timestamps across ALL 114 Surahs, repeated 1, 2, or 3 times.
+ * Completely independent from main Qari Surah listening and Dua/Ramzan voices.
+ */
+export async function playWordWithTeacher(params: {
+  teacherId: WordTeacherId;
+  repeatCount: WordRepeatCount;
+  surahNumber: number;
+  ayahNumber: number;
+  surahSegments: SurahSegments | null;
+  wordOrdinal1: number;
+  totalWordsInAyah: number;
+  fallbackWbwUrl: string;
+  onStatus?: (msg: string | null) => void;
+  onDone?: () => void;
+}): Promise<void> {
+  const {
+    teacherId,
+    repeatCount,
+    surahNumber,
+    ayahNumber,
+    surahSegments,
+    wordOrdinal1,
+    totalWordsInAyah,
+    fallbackWbwUrl,
+    onStatus,
+    onDone,
+  } = params;
+
+  stopWordAudio();
+  const sessionId = wordSessionSeq;
+  onStatus?.(null);
+
+  const teacher = getWordTeacherById(teacherId);
+  const teacherSegments = await fetchTeacherSurahSegments(
+    teacher.qdcRecitationId,
+    surahNumber,
+    surahSegments
+  );
+  if (sessionId !== wordSessionSeq) return;
+
+  const playOneSlice = async (
+    audioSrc: string,
+    startSec: number,
+    endSec: number,
+    playbackRate: number
+  ): Promise<boolean> => {
+    if (sessionId !== wordSessionSeq) return false;
+    try {
+      const audio = segmentAudioEl && segmentAudioSrc === audioSrc
+        ? segmentAudioEl
+        : new Audio();
+      if (audio !== segmentAudioEl) {
+        if (segmentAudioEl) {
+          segmentAudioEl.pause();
+        }
+        audio.preload = 'auto';
+        audio.crossOrigin = 'anonymous';
+        audio.src = audioSrc;
+        segmentAudioEl = audio;
+        segmentAudioSrc = audioSrc;
+      }
+
+      audio.playbackRate = playbackRate;
+
+      await new Promise<void>((resolve, reject) => {
+        const timer = window.setTimeout(() => reject(new Error('timeout')), 6500);
+        const finishReady = () => {
+          window.clearTimeout(timer);
+          if (sessionId !== wordSessionSeq) {
+            resolve();
+            return;
+          }
+          try {
+            audio.currentTime = Math.max(0, startSec);
+          } catch {
+            // ignore seek error before metadata
+          }
+          resolve();
+        };
+        if (audio.readyState >= 1) {
+          finishReady();
+        } else {
+          audio.addEventListener('loadedmetadata', finishReady, { once: true });
+          audio.addEventListener(
+            'error',
+            () => {
+              window.clearTimeout(timer);
+              reject(new Error('load err'));
+            },
+            { once: true }
+          );
+          audio.load();
+        }
+      });
+
+      if (sessionId !== wordSessionSeq) return false;
+      await audio.play();
+      if (sessionId !== wordSessionSeq) {
+        audio.pause();
+        return false;
+      }
+
+      await new Promise<void>((resolve) => {
+        const done = () => {
+          if (segmentStopTimer !== null) {
+            window.clearInterval(segmentStopTimer);
+            segmentStopTimer = null;
+          }
+          audio.pause();
+          resolve();
+        };
+        segmentStopTimer = window.setInterval(() => {
+          if (sessionId !== wordSessionSeq || audio.paused) {
+            done();
+            return;
+          }
+          if (audio.currentTime >= endSec) {
+            done();
+          }
+        }, 16);
+      });
+
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // Resolve exact millisecond word range from the selected teacher's QDC timestamps
+  const verseRow = teacherSegments?.verses?.[String(ayahNumber)];
+  const exactSeg = verseRow?.[2]?.find((s) => s[0] === wordOrdinal1);
+
+  if (teacherSegments?.audioUrl && exactSeg && exactSeg[2] > exactSeg[1]) {
+    // Tight word boundary: start 25ms early, stop 35ms late so ONLY that single word plays cleanly
+    const startSec = Math.max(0, exactSeg[1] / 1000 - 0.025);
+    const endSec = Math.max(startSec + 0.18, exactSeg[2] / 1000 + 0.035);
+
+    for (let rep = 0; rep < repeatCount; rep++) {
+      if (sessionId !== wordSessionSeq) return;
+      const ok = await playOneSlice(teacherSegments.audioUrl, startSec, endSec, teacher.playbackRate);
+      if (!ok) break;
+      if (rep < repeatCount - 1 && sessionId === wordSessionSeq) {
+        await new Promise<void>((resolve) => {
+          wordRepeatTimer = window.setTimeout(() => {
+            wordRepeatTimer = null;
+            resolve();
+          }, 420);
+        });
+      }
+    }
+    if (sessionId === wordSessionSeq) onDone?.();
+    return;
+  }
+
+  // Secondary fallback: that SAME teacher's EveryAyah ayah MP3 sliced proportionally
+  const s = String(surahNumber).padStart(3, '0');
+  const a = String(ayahNumber).padStart(3, '0');
+  const fallbackAyahUrl = `https://everyayah.com/data/${teacher.everyAyahFallbackFolder}/${s}${a}.mp3`;
+  try {
+    let startRatio = Math.max(0, (wordOrdinal1 - 1) / Math.max(1, totalWordsInAyah));
+    let endRatio = Math.min(1, wordOrdinal1 / Math.max(1, totalWordsInAyah));
+    const localVerse = surahSegments?.verses?.[String(ayahNumber)];
+    if (localVerse && localVerse[1] > localVerse[0]) {
+      const vDur = Math.max(1, localVerse[1] - localVerse[0]);
+      const localSeg = localVerse[2]?.find((seg) => seg[0] === wordOrdinal1);
+      if (localSeg && localSeg.length >= 3) {
+        startRatio = Math.max(0, (localSeg[1] - localVerse[0]) / vDur);
+        endRatio = Math.min(1, (localSeg[2] - localVerse[0]) / vDur);
+      }
+    }
+
+    const audio = new Audio(fallbackAyahUrl);
+    audio.preload = 'metadata';
+    activeWordAudio = audio;
+    audio.playbackRate = teacher.playbackRate;
+
+    const dur = await new Promise<number>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error('timeout')), 5000);
+      audio.addEventListener(
+        'loadedmetadata',
+        () => {
+          window.clearTimeout(timer);
+          resolve(Number.isFinite(audio.duration) ? audio.duration : 0);
+        },
+        { once: true }
+      );
+      audio.addEventListener(
+        'error',
+        () => {
+          window.clearTimeout(timer);
+          reject(new Error('load err'));
+        },
+        { once: true }
+      );
+    });
+
+    if (dur > 0 && sessionId === wordSessionSeq) {
+      const startSec = Math.max(0, startRatio * dur - 0.03);
+      const endSec = Math.min(dur, Math.max(endRatio * dur + 0.05, startSec + 0.45));
+      for (let rep = 0; rep < repeatCount; rep++) {
+        if (sessionId !== wordSessionSeq) return;
+        const ok = await playOneSlice(fallbackAyahUrl, startSec, endSec, teacher.playbackRate);
+        if (!ok) break;
+        if (rep < repeatCount - 1 && sessionId === wordSessionSeq) {
+          await new Promise<void>((resolve) => {
+            wordRepeatTimer = window.setTimeout(() => {
+              wordRepeatTimer = null;
+              resolve();
+            }, 420);
+          });
+        }
+      }
+      if (sessionId === wordSessionSeq) onDone?.();
+      return;
+    }
+  } catch {
+    // Fall through to WBW single word MP3
+  }
+
+  // Final fallback: offline/single-word WBW MP3 repeated repeatCount times
+  if (sessionId !== wordSessionSeq) return;
+  try {
+    const cached = await getCachedAudioObjectUrl(fallbackWbwUrl, QURAN_WBW_CACHE);
+    const src = cached || fallbackWbwUrl;
+    if (cached) activeWordObjUrl = cached;
+    for (let rep = 0; rep < repeatCount; rep++) {
+      if (sessionId !== wordSessionSeq) return;
+      const audio = new Audio(src);
+      activeWordAudio = audio;
+      audio.playbackRate = teacher.playbackRate;
+      await new Promise<void>((resolve) => {
+        audio.onended = () => resolve();
+        audio.onerror = () => resolve();
+        void audio.play().catch(() => resolve());
+      });
+      if (rep < repeatCount - 1 && sessionId === wordSessionSeq) {
+        await new Promise<void>((resolve) => {
+          wordRepeatTimer = window.setTimeout(() => {
+            wordRepeatTimer = null;
+            resolve();
+          }, 420);
+        });
+      }
+    }
+    if (!cached) {
+      void cacheAudioUrl(fallbackWbwUrl, QURAN_WBW_CACHE);
+    }
+  } catch {
+    onStatus?.('Is lafz ki awaz ke liye internet check karein.');
+  }
+  if (sessionId === wordSessionSeq) onDone?.();
 }
 
 export async function getSavedQuranDuaStats(): Promise<{

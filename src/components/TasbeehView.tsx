@@ -1,64 +1,186 @@
-import { useEffect, useState } from 'react';
-import { RotateCcw, Vibrate } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Check, RotateCcw } from 'lucide-react';
+
+interface FatimaStep {
+  id: 'allahu-akbar' | 'alhamdulillah' | 'subhanallah';
+  step: 1 | 2 | 3;
+  label: string;
+  arabic: string;
+  urdu: string;
+  target: number;
+}
+
+const FATIMA_STEPS: FatimaStep[] = [
+  {
+    id: 'allahu-akbar',
+    step: 1,
+    label: 'Allahu Akbar',
+    arabic: 'اللهُ أَكْبَرُ',
+    urdu: 'اللہ سب سے بڑا ہے',
+    target: 34,
+  },
+  {
+    id: 'alhamdulillah',
+    step: 2,
+    label: 'Alhamdulillah',
+    arabic: 'الْحَمْدُ لِلَّهِ',
+    urdu: 'تمام تعریفیں اللہ کے لیے ہیں',
+    target: 33,
+  },
+  {
+    id: 'subhanallah',
+    step: 3,
+    label: 'SubhanAllah',
+    arabic: 'سُبْحَانَ اللهِ',
+    urdu: 'اللہ پاک ہے',
+    target: 33,
+  },
+];
 
 interface ZikrOption {
   id: string;
   label: string;
   arabic: string;
-  meaning: string;
+  urdu: string;
+  defaultTarget: 33 | 100;
+  fullWidth?: boolean;
+  isFatima?: boolean;
 }
 
 const ZIKR_OPTIONS: ZikrOption[] = [
-  { id: 'subhanallah', label: 'SubhanAllah', arabic: 'سُبْحَانَ اللَّهِ', meaning: 'اللہ پاک ہے' },
-  { id: 'alhamdulillah', label: 'Alhamdulillah', arabic: 'الْحَمْدُ لِلَّهِ', meaning: 'تمام تعریفیں اللہ کے لیے ہیں' },
-  { id: 'allahuakbar', label: 'Allahu Akbar', arabic: 'اللَّهُ أَكْبَرُ', meaning: 'اللہ سب سے بڑا ہے' },
-  { id: 'astaghfirullah', label: 'Astaghfirullah', arabic: 'أَسْتَغْفِرُ اللَّهَ', meaning: 'میں اللہ سے معافی مانگتا ہوں' },
+  {
+    id: 'tasbeeh-e-fatima',
+    label: 'Tasbeeh-e-Fatima',
+    arabic: 'اللهُ أَكْبَرُ',
+    urdu: 'اللہ سب سے بڑا ہے',
+    defaultTarget: 33,
+    fullWidth: true,
+    isFatima: true,
+  },
+  {
+    id: 'salawat',
+    label: 'Salawat',
+    arabic: 'اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ',
+    urdu: 'اے اللہ، محمد اور آلِ محمد پر درود بھیج',
+    defaultTarget: 100,
+  },
+  {
+    id: 'astaghfirullah',
+    label: 'Astaghfirullah Rabbi wa Atubu Ilayh',
+    arabic: 'أَسْتَغْفِرُ اللهَ رَبِّي وَأَتُوبُ إِلَيْهِ',
+    urdu: 'میں اپنے رب اللہ سے معافی مانگتا ہوں اور اسی کی طرف توبہ کرتا ہوں',
+    defaultTarget: 100,
+  },
+  {
+    id: 'la-ilaha-illallah',
+    label: 'La Ilaha Illallah',
+    arabic: 'لَا إِلَهَ إِلَّا اللهُ',
+    urdu: 'اللہ کے سوا کوئی معبود نہیں',
+    defaultTarget: 100,
+  },
+  {
+    id: 'hasbunallah',
+    label: "Hasbunallah Wa Ni'mal Wakeel",
+    arabic: 'حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ',
+    urdu: 'ہمیں اللہ کافی ہے اور وہ بہترین کارساز ہے',
+    defaultTarget: 33,
+  },
+  {
+    id: 'amman-yujeeb',
+    label: "Amman Yujeebul Muztarra Iza Da'ahu Wa Yakshifus Soo",
+    arabic: 'أَمَّنْ يُجِيبُ الْمُضْطَرَّ إِذَا دَعَاهُ وَيَكْشِفُ السُّوءَ',
+    urdu: 'بھلا کون ہے جو بے قرار کی دعا قبول کرتا ہے جب وہ پکارتا ہے اور تکلیف دور کرتا ہے',
+    defaultTarget: 33,
+  },
+  {
+    id: 'ajjil-faraj',
+    label: 'Allahumma Ajjil Le Waliyyikal Faraj',
+    arabic: 'اللَّهُمَّ عَجِّلْ لِوَلِيِّكَ الْفَرَجَ',
+    urdu: 'اے اللہ، اپنے ولی کے ظہور میں تعجیل فرما',
+    defaultTarget: 33,
+  },
 ];
 
-const STORAGE_KEY = 'aqk_tasbeeh_v1';
+const STORAGE_KEY = 'aqk_tasbeeh_v2';
 
-interface SavedTasbeeh {
-  selectedId: string;
-  target: 33 | 100;
+interface DuaProgress {
   count: number;
-  total: number;
+  target: 33 | 100;
 }
 
-function loadTasbeeh(): SavedTasbeeh {
+interface FatimaProgress {
+  stepIndex: 0 | 1 | 2;
+  counts: [number, number, number];
+}
+
+interface SavedTasbeehState {
+  selectedId: string;
+  fatima: FatimaProgress;
+  duas: Record<string, DuaProgress>;
+}
+
+function getDefaultState(): SavedTasbeehState {
+  const duas: Record<string, DuaProgress> = {};
+  for (const item of ZIKR_OPTIONS) {
+    if (!item.isFatima) {
+      duas[item.id] = { count: 0, target: item.defaultTarget };
+    }
+  }
+  return {
+    selectedId: 'tasbeeh-e-fatima',
+    fatima: { stepIndex: 0, counts: [0, 0, 0] },
+    duas,
+  };
+}
+
+function loadTasbeehState(): SavedTasbeehState {
+  const fallback = getDefaultState();
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw) as Partial<SavedTasbeeh>;
-      return {
-        selectedId: parsed.selectedId || 'subhanallah',
-        target: parsed.target === 100 ? 100 : 33,
-        count: typeof parsed.count === 'number' ? parsed.count : 0,
-        total: typeof parsed.total === 'number' ? parsed.total : 0,
-      };
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw) as Partial<SavedTasbeehState>;
+
+    const validSelected = ZIKR_OPTIONS.some((z) => z.id === parsed.selectedId)
+      ? (parsed.selectedId as string)
+      : fallback.selectedId;
+
+    const stepRaw = parsed.fatima?.stepIndex;
+    const stepIndex: 0 | 1 | 2 = stepRaw === 1 || stepRaw === 2 ? stepRaw : 0;
+    const countsRaw = parsed.fatima?.counts;
+    const counts: [number, number, number] = [
+      typeof countsRaw?.[0] === 'number' && countsRaw[0] >= 0 ? Math.min(34, Math.floor(countsRaw[0])) : 0,
+      typeof countsRaw?.[1] === 'number' && countsRaw[1] >= 0 ? Math.min(33, Math.floor(countsRaw[1])) : 0,
+      typeof countsRaw?.[2] === 'number' && countsRaw[2] >= 0 ? Math.min(33, Math.floor(countsRaw[2])) : 0,
+    ];
+
+    const duas: Record<string, DuaProgress> = { ...fallback.duas };
+    if (parsed.duas && typeof parsed.duas === 'object') {
+      for (const item of ZIKR_OPTIONS) {
+        if (item.isFatima) continue;
+        const entry = parsed.duas[item.id];
+        if (entry && typeof entry === 'object') {
+          duas[item.id] = {
+            count: typeof entry.count === 'number' && entry.count >= 0 ? Math.floor(entry.count) : 0,
+            target: entry.target === 33 || entry.target === 100 ? entry.target : item.defaultTarget,
+          };
+        }
+      }
     }
+
+    return { selectedId: validSelected, fatima: { stepIndex, counts }, duas };
   } catch {
-    // ignore storage errors
+    return fallback;
   }
-  return { selectedId: 'subhanallah', target: 33, count: 0, total: 0 };
 }
 
-function playMilestoneTone() {
+function triggerVibrate(enabled: boolean, pattern: number | number[]) {
+  if (!enabled) return;
   try {
-    const Ctx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!Ctx) return;
-    const ctx = new Ctx();
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sine';
-    osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-    gain.gain.setValueAtTime(0.08, ctx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.45);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start();
-    osc.stop(ctx.currentTime + 0.5);
+    if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
+      navigator.vibrate(pattern);
+    }
   } catch {
-    // ignore audio restrictions
+    // ignore unsupported vibration errors
   }
 }
 
@@ -67,9 +189,10 @@ interface TasbeehViewProps {
 }
 
 export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
-  const [state, setState] = useState<SavedTasbeeh>(loadTasbeeh);
-  const [milestoneMsg, setMilestoneMsg] = useState<string | null>(null);
-  const [confirmReset, setConfirmReset] = useState(false);
+  const [state, setState] = useState<SavedTasbeehState>(loadTasbeehState);
+  const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
+  const [pulse, setPulse] = useState(false);
+  const feedbackTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     try {
@@ -79,178 +202,457 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
     }
   }, [state]);
 
-  const activeZikr = ZIKR_OPTIONS.find((z) => z.id === state.selectedId) || ZIKR_OPTIONS[0];
-  const progress = Math.min(1, state.count / state.target);
-  const radius = 114;
-  const circumference = 2 * Math.PI * radius;
-  const dashOffset = circumference * (1 - progress);
-
-  const handleTap = () => {
-    setConfirmReset(false);
-    const nextCount = state.count + 1;
-    const nextTotal = state.total + 1;
-
-    setState((prev) => ({
-      ...prev,
-      count: nextCount,
-      total: nextTotal,
-    }));
-
-    if (nextCount === 33 || nextCount === 100) {
-      if (vibrationEnabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-        navigator.vibrate([180, 70, 180]);
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current !== null) {
+        window.clearTimeout(feedbackTimerRef.current);
       }
-      playMilestoneTone();
-      setMilestoneMsg(`MashaAllah! ${nextCount} mukammal ho gaye.`);
-      setTimeout(() => setMilestoneMsg(null), 2600);
-    } else if (vibrationEnabled && typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-      navigator.vibrate(18);
+    };
+  }, []);
+
+  const showFeedback = (msg: string, ms = 2200) => {
+    setFeedbackMsg(msg);
+    if (feedbackTimerRef.current !== null) {
+      window.clearTimeout(feedbackTimerRef.current);
     }
+    feedbackTimerRef.current = window.setTimeout(() => {
+      setFeedbackMsg(null);
+      feedbackTimerRef.current = null;
+    }, ms);
   };
 
+  const selectedZikr = ZIKR_OPTIONS.find((z) => z.id === state.selectedId) || ZIKR_OPTIONS[0];
+  const isFatima = Boolean(selectedZikr.isFatima);
+  const activeStep = FATIMA_STEPS[state.fatima.stepIndex];
+  const duaProgress = state.duas[selectedZikr.id] ?? { count: 0, target: selectedZikr.defaultTarget };
+
+  const currentCount = isFatima ? state.fatima.counts[state.fatima.stepIndex] : duaProgress.count;
+  const currentTarget = isFatima ? activeStep.target : duaProgress.target;
+  const displayArabic = isFatima ? activeStep.arabic : selectedZikr.arabic;
+  const displayUrdu = isFatima ? activeStep.urdu : selectedZikr.urdu;
+
+  const isFatimaComplete =
+    isFatima &&
+    state.fatima.stepIndex === 2 &&
+    state.fatima.counts[2] >= FATIMA_STEPS[2].target;
+
+  const ratio = currentTarget > 0 ? Math.min(1, currentCount / currentTarget) : 0;
+  const radius = 104;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference * (1 - ratio);
+
   const handleSelectZikr = (id: string) => {
-    setConfirmReset(false);
-    setMilestoneMsg(null);
-    setState((prev) => ({ ...prev, selectedId: id, count: 0 }));
+    setFeedbackMsg(null);
+    setState((prev) => ({ ...prev, selectedId: id }));
+  };
+
+  const handleSelectFatimaStep = (idx: 0 | 1 | 2) => {
+    setFeedbackMsg(null);
+    setState((prev) => ({
+      ...prev,
+      selectedId: 'tasbeeh-e-fatima',
+      fatima: { ...prev.fatima, stepIndex: idx },
+    }));
   };
 
   const handleSelectTarget = (target: 33 | 100) => {
-    setConfirmReset(false);
-    setState((prev) => ({ ...prev, target }));
+    if (isFatima) return;
+    setFeedbackMsg(null);
+    setState((prev) => {
+      const existing = prev.duas[selectedZikr.id] ?? { count: 0, target: selectedZikr.defaultTarget };
+      return {
+        ...prev,
+        duas: {
+          ...prev.duas,
+          [selectedZikr.id]: { ...existing, target },
+        },
+      };
+    });
+  };
+
+  const handleTap = () => {
+    setPulse(true);
+    window.setTimeout(() => setPulse(false), 110);
+
+    if (isFatima) {
+      const idx = state.fatima.stepIndex;
+      const step = FATIMA_STEPS[idx];
+      const current = state.fatima.counts[idx];
+
+      // Restart cleanly if full Tasbeeh-e-Fatima was already completed
+      if (idx === 2 && current >= step.target) {
+        triggerVibrate(vibrationEnabled, 18);
+        setState((prev) => ({
+          ...prev,
+          fatima: { stepIndex: 0, counts: [1, 0, 0] },
+        }));
+        setFeedbackMsg(null);
+        return;
+      }
+
+      const nextCount = current + 1;
+
+      if (nextCount >= step.target) {
+        if (idx < 2) {
+          const nextIdx = (idx + 1) as 0 | 1 | 2;
+          const nextStep = FATIMA_STEPS[nextIdx];
+          triggerVibrate(vibrationEnabled, [140, 60, 140]);
+          setState((prev) => {
+            const nextCounts: [number, number, number] = [...prev.fatima.counts];
+            nextCounts[idx] = step.target;
+            nextCounts[nextIdx] = 0;
+            return {
+              ...prev,
+              fatima: { stepIndex: nextIdx, counts: nextCounts },
+            };
+          });
+          showFeedback(`${step.label} ${step.target} mukammal — ab ${nextStep.label}`, 2400);
+        } else {
+          triggerVibrate(vibrationEnabled, [220, 80, 220, 80, 220]);
+          setState((prev) => {
+            const nextCounts: [number, number, number] = [...prev.fatima.counts];
+            nextCounts[2] = step.target;
+            return {
+              ...prev,
+              fatima: { stepIndex: 2, counts: nextCounts },
+            };
+          });
+          showFeedback('MashaAllah! Tasbeeh-e-Fatima mukammal', 3200);
+        }
+      } else {
+        triggerVibrate(vibrationEnabled, 18);
+        setState((prev) => {
+          const nextCounts: [number, number, number] = [...prev.fatima.counts];
+          nextCounts[idx] = nextCount;
+          return {
+            ...prev,
+            fatima: { ...prev.fatima, counts: nextCounts },
+          };
+        });
+      }
+      return;
+    }
+
+    // Standard dua counter (separate offline count per dua)
+    const nextCount = duaProgress.count + 1;
+    setState((prev) => {
+      const existing = prev.duas[selectedZikr.id] ?? { count: 0, target: selectedZikr.defaultTarget };
+      return {
+        ...prev,
+        duas: {
+          ...prev.duas,
+          [selectedZikr.id]: { ...existing, count: nextCount },
+        },
+      };
+    });
+
+    if (nextCount === duaProgress.target) {
+      triggerVibrate(vibrationEnabled, [200, 70, 200]);
+      showFeedback(`MashaAllah! ${duaProgress.target} mukammal`, 2600);
+    } else {
+      triggerVibrate(vibrationEnabled, 18);
+    }
+  };
+
+  const handleDecrement = () => {
+    setFeedbackMsg(null);
+    if (isFatima) {
+      const idx = state.fatima.stepIndex;
+      const current = state.fatima.counts[idx];
+      if (current <= 0) return;
+      triggerVibrate(vibrationEnabled, 12);
+      setState((prev) => {
+        const nextCounts: [number, number, number] = [...prev.fatima.counts];
+        nextCounts[idx] = Math.max(0, current - 1);
+        return {
+          ...prev,
+          fatima: { ...prev.fatima, counts: nextCounts },
+        };
+      });
+      return;
+    }
+
+    if (duaProgress.count <= 0) return;
+    triggerVibrate(vibrationEnabled, 12);
+    setState((prev) => {
+      const existing = prev.duas[selectedZikr.id] ?? { count: 0, target: selectedZikr.defaultTarget };
+      return {
+        ...prev,
+        duas: {
+          ...prev.duas,
+          [selectedZikr.id]: { ...existing, count: Math.max(0, existing.count - 1) },
+        },
+      };
+    });
   };
 
   const handleReset = () => {
-    if (!confirmReset && state.count > 0) {
-      setConfirmReset(true);
-      setTimeout(() => setConfirmReset(false), 3500);
+    setFeedbackMsg(null);
+    triggerVibrate(vibrationEnabled, 25);
+    if (isFatima) {
+      setState((prev) => ({
+        ...prev,
+        fatima: { stepIndex: 0, counts: [0, 0, 0] },
+      }));
       return;
     }
-    setConfirmReset(false);
-    setMilestoneMsg(null);
-    setState((prev) => ({ ...prev, count: 0 }));
+    setState((prev) => {
+      const existing = prev.duas[selectedZikr.id] ?? { count: 0, target: selectedZikr.defaultTarget };
+      return {
+        ...prev,
+        duas: {
+          ...prev.duas,
+          [selectedZikr.id]: { ...existing, count: 0 },
+        },
+      };
+    });
   };
 
+  const longTextArabic = displayArabic.length > 26;
+
   return (
-    <div className="mx-auto max-w-2xl space-y-6 pb-10">
-      <div className="text-center">
-        <h1 className="text-2xl font-bold tracking-tight text-[#0f2419] dark:text-[#eaf3ee]">Digital Tasbeeh</h1>
-        <p className="mt-0.5 text-sm text-[#4b6657] dark:text-emerald-200/75">
-          33 aur 100 par phone vibrate karega · offline mehfooz
-        </p>
+    <div className="mx-auto flex h-full w-full max-w-md flex-col justify-between gap-1.5 overflow-hidden select-none">
+      {/* Top Title */}
+      <div className="shrink-0 text-center">
+        <h1 className="text-[19px] sm:text-xl font-bold leading-tight tracking-tight text-[#063222] dark:text-[#f4d474]">
+          Digital Tasbeeh
+        </h1>
       </div>
 
-      {/* Zikr Selector */}
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {ZIKR_OPTIONS.map((z) => {
-          const isSelected = z.id === state.selectedId;
+      {/* Zikr Selection Buttons: Full width Tasbeeh-e-Fatima + 2 per row */}
+      <div className="grid shrink-0 grid-cols-2 gap-1.5">
+        {ZIKR_OPTIONS.map((item) => {
+          const isSelected = item.id === state.selectedId;
+          const isLongLabel = item.label.length > 28;
           return (
             <button
-              key={z.id}
+              key={item.id}
               type="button"
-              onClick={() => handleSelectZikr(z.id)}
-              className={`min-h-[48px] rounded-xl px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              onClick={() => handleSelectZikr(item.id)}
+              className={`relative flex items-center justify-center gap-1 rounded-xl border px-2 py-1 text-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${
+                item.fullWidth
+                  ? 'col-span-2 min-h-[36px] text-[13px] font-bold tracking-wide'
+                  : 'min-h-[36px] leading-[1.15]'
+              } ${
+                !item.fullWidth && (isLongLabel ? 'text-[9.5px] sm:text-[10.5px] font-semibold' : 'text-[11px] font-semibold')
+              } ${
                 isSelected
-                  ? 'bg-emerald-800 text-white dark:bg-emerald-700'
-                  : 'border border-emerald-900/10 bg-white text-[#233b2e] hover:bg-emerald-50 dark:border-emerald-400/15 dark:bg-[#0d2219] dark:text-emerald-100 dark:hover:bg-emerald-900/40'
+                  ? 'border-[#d4af37] bg-gradient-to-b from-[#0b4b34] via-[#073625] to-[#042419] text-[#fae7a2] shadow-[0_2px_10px_rgba(4,36,25,0.28)]'
+                  : 'border-[#d4af37]/50 bg-[#fffdf6]/95 text-[#083424] hover:bg-[#f6ecd2] dark:border-[#d4af37]/35 dark:bg-[#0a261c] dark:text-[#efe3c2] dark:hover:bg-[#10382a]'
               }`}
             >
-              {z.label}
+              {isSelected && (
+                <Check
+                  className={`shrink-0 text-[#f4d474] ${item.fullWidth ? 'h-4 w-4 stroke-[2.6]' : 'h-3 w-3 stroke-[2.6]'}`}
+                  aria-hidden="true"
+                />
+              )}
+              <span className="break-words">{item.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* Main Counter Card */}
-      <div className="flex flex-col items-center rounded-3xl border border-emerald-900/10 bg-white px-6 py-8 sm:py-10 dark:border-emerald-400/15 dark:bg-[#0d2219]">
-        <p className="font-arabic text-3xl sm:text-4xl text-emerald-950 dark:text-emerald-100">{activeZikr.arabic}</p>
-        <p className="font-urdu mt-1 text-base text-[#4b6657] dark:text-emerald-200/80">{activeZikr.meaning}</p>
+      {/* Tasbeeh-e-Fatima 3 Steps Row */}
+      {isFatima && (
+        <div className="grid shrink-0 grid-cols-3 gap-1.5" role="tablist" aria-label="Tasbeeh-e-Fatima steps">
+          {FATIMA_STEPS.map((step, idx) => {
+            const isStepActive = state.fatima.stepIndex === idx;
+            const isStepDone = state.fatima.counts[idx] >= step.target;
+            return (
+              <button
+                key={step.id}
+                type="button"
+                role="tab"
+                aria-selected={isStepActive}
+                onClick={() => handleSelectFatimaStep(idx as 0 | 1 | 2)}
+                className={`flex min-h-[38px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1 transition-all cursor-pointer ${
+                  isStepActive
+                    ? 'border-[#d4af37] bg-gradient-to-b from-[#0b4b34] to-[#052a1d] text-[#fae7a2] shadow-sm'
+                    : isStepDone
+                      ? 'border-[#0f5c40]/60 bg-[#e4f0e8] text-[#083625] dark:border-[#d4af37]/45 dark:bg-[#0f3829] dark:text-[#f0cf6e]'
+                      : 'border-[#d4af37]/40 bg-[#fffdf6]/90 text-[#123d2d] hover:bg-[#f6ecd2] dark:border-[#d4af37]/25 dark:bg-[#082018] dark:text-emerald-100/80'
+                }`}
+              >
+                <span
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tabular-nums ${
+                    isStepActive
+                      ? 'bg-[#d4af37] text-[#052218]'
+                      : isStepDone
+                        ? 'bg-[#0b4b34] text-[#fae7a2]'
+                        : 'bg-[#d4af37]/20 text-[#083424] dark:text-[#f0cf6e]'
+                  }`}
+                >
+                  {isStepDone && !isStepActive ? <Check className="h-2.5 w-2.5 stroke-[3]" aria-hidden="true" /> : step.step}
+                </span>
+                <div className="min-w-0 text-left leading-tight">
+                  <div className="truncate text-[9.5px] sm:text-[10px] font-bold">{step.label}</div>
+                  <div
+                    className={`text-[9px] font-semibold tabular-nums ${
+                      isStepActive ? 'text-[#f4d474]' : 'text-[#5b6a58] dark:text-emerald-200/75'
+                    }`}
+                  >
+                    {step.target}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
-        {/* Target Switch */}
-        <div className="mt-5 inline-flex items-center gap-1 rounded-xl bg-emerald-950/6 p-1 dark:bg-emerald-950/80">
-          {([33, 100] as const).map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => handleSelectTarget(t)}
-              className={`min-h-[36px] rounded-lg px-4 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${
-                state.target === t
-                  ? 'bg-white text-emerald-900 shadow-xs dark:bg-emerald-700 dark:text-white'
-                  : 'text-[#4b6657] hover:text-emerald-900 dark:text-emerald-200/70'
-              }`}
-            >
-              Target {t}
-            </button>
-          ))}
+      {/* Arabic, Urdu Translation & Step/Target Pill Card */}
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center rounded-2xl border border-[#d4af37]/55 bg-[#fffdf6]/95 px-3 py-2 text-center shadow-[0_3px_14px_rgba(7,51,35,0.08)] dark:border-[#d4af37]/40 dark:bg-[#08241a]/95">
+        <p
+          dir="rtl"
+          className={`font-arabic font-bold text-[#053322] dark:text-[#fae7a2] ${
+            longTextArabic
+              ? 'text-[clamp(1.35rem,3.4dvh,1.9rem)] leading-[1.65]'
+              : 'text-[clamp(1.85rem,4.6dvh,2.55rem)] leading-[1.45]'
+          }`}
+        >
+          {displayArabic}
+        </p>
+
+        <p
+          dir="rtl"
+          className="font-urdu mt-0.5 text-[clamp(0.88rem,2dvh,1.08rem)] leading-[1.8] text-[#465b4f] dark:text-emerald-100/85"
+        >
+          {displayUrdu}
+        </p>
+
+        {/* Pill Row */}
+        <div className="mt-1.5 flex items-center justify-center gap-2">
+          {isFatima ? (
+            <div className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/70 bg-gradient-to-r from-[#073726] to-[#0a4630] px-3.5 py-1 text-[11px] font-bold text-[#f8e196] tabular-nums shadow-xs">
+              <span>Step {activeStep.step} of 3</span>
+              <span className="h-3 w-px bg-[#d4af37]/50" aria-hidden="true" />
+              <span>Target {currentTarget}</span>
+            </div>
+          ) : (
+            <div className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/60 bg-[#f6efd9] p-0.5 dark:bg-[#041b13]">
+              {([33, 100] as const).map((t) => {
+                const active = duaProgress.target === t;
+                return (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => handleSelectTarget(t)}
+                    className={`rounded-full px-3 py-0.5 text-[11px] font-bold tabular-nums transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#073726] text-[#fae7a2] shadow-xs'
+                        : 'text-[#3c5749] hover:text-[#073726] dark:text-emerald-200/75'
+                    }`}
+                  >
+                    Target {t}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
 
-        {/* Large Round Tap Button with SVG Progress Ring */}
-        <div className="relative mt-7 flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72">
-          <svg className="pointer-events-none absolute inset-0 h-full w-full -rotate-90" viewBox="0 0 260 260">
+        {/* Dynamic Feedback / Completion Line */}
+        {feedbackMsg && (
+          <p className="mt-1 text-[11px] font-bold text-[#0a5238] dark:text-[#f4d474]">
+            {feedbackMsg}
+          </p>
+        )}
+      </div>
+
+      {/* Bottom Counter Row: -1 Peeche | Big 1:1 Circle | Reset */}
+      <div className="flex shrink-0 items-center justify-between gap-2 px-1 pb-1 pt-0.5">
+        {/* Left Round Button: -1 Peeche */}
+        <button
+          type="button"
+          onClick={handleDecrement}
+          disabled={currentCount <= 0}
+          aria-label="Decrement count by 1"
+          className="flex aspect-square h-[clamp(62px,8.5dvh,74px)] w-[clamp(62px,8.5dvh,74px)] shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#d4af37]/80 bg-[#fffdf6] text-[#073524] shadow-[0_3px_10px_rgba(7,51,35,0.12)] transition-transform hover:bg-[#f6ecd2] active:scale-95 disabled:opacity-45 dark:bg-[#0b2b1f] dark:text-[#fae7a2] dark:hover:bg-[#113d2d] cursor-pointer"
+        >
+          <span className="text-[16px] font-extrabold leading-none tabular-nums">-1</span>
+          <span className="mt-0.5 text-[10px] font-bold leading-none text-[#4c6154] dark:text-[#f0cf6e]/85">
+            Peeche
+          </span>
+        </button>
+
+        {/* Center Big Counter Circle: Strictly 1:1 Square, Perfectly Centered & Straight */}
+        <div className="relative flex aspect-square h-[clamp(142px,22.5dvh,196px)] w-[clamp(142px,22.5dvh,196px)] shrink-0 items-center justify-center">
+          <svg
+            className="pointer-events-none absolute inset-0 h-full w-full -rotate-90"
+            viewBox="0 0 240 240"
+            aria-hidden="true"
+          >
+            {/* Outer subtle decorative gold ring */}
             <circle
-              cx="130"
-              cy="130"
-              r={radius}
+              cx="120"
+              cy="120"
+              r="116"
               fill="none"
-              className="stroke-[#e3ede7] dark:stroke-emerald-900/60"
-              strokeWidth="12"
+              stroke="#d4af37"
+              strokeOpacity="0.45"
+              strokeWidth="2"
             />
+            {/* Track ring */}
             <circle
-              cx="130"
-              cy="130"
+              cx="120"
+              cy="120"
               r={radius}
               fill="none"
-              className="stroke-[#065f46] dark:stroke-emerald-400 transition-[stroke-dashoffset] duration-150"
-              strokeWidth="12"
+              className="stroke-[#e2d6b4] dark:stroke-[#10382a]"
+              strokeWidth="11"
+            />
+            {/* Progress ring */}
+            <circle
+              cx="120"
+              cy="120"
+              r={radius}
+              fill="none"
+              stroke="url(#tasbeehGoldGradient)"
+              strokeWidth="11"
               strokeLinecap="round"
               strokeDasharray={circumference}
               strokeDashoffset={dashOffset}
+              className="transition-[stroke-dashoffset] duration-150 ease-out"
             />
+            <defs>
+              <linearGradient id="tasbeehGoldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#b8891d" />
+                <stop offset="50%" stopColor="#f8df89" />
+                <stop offset="100%" stopColor="#d4af37" />
+              </linearGradient>
+            </defs>
           </svg>
 
           <button
             type="button"
             onClick={handleTap}
-            aria-label={`Tap to count ${activeZikr.label}. Current count ${state.count}`}
-            className="flex h-48 w-48 flex-col items-center justify-center rounded-full bg-emerald-800 text-white shadow-lg transition-transform duration-100 hover:bg-emerald-900 active:scale-95 sm:h-54 sm:w-54 dark:bg-emerald-700 dark:hover:bg-emerald-600 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-600/40 select-none"
-          >
-            <span className="text-5xl sm:text-6xl font-bold tracking-tight tabular-nums">
-              {state.count}
-            </span>
-            <span className="mt-1.5 text-xs font-medium text-emerald-100 tabular-nums">
-              / {state.target}
-            </span>
-          </button>
-        </div>
-
-        {/* Milestone feedback */}
-        <div className="mt-5 min-h-[24px] text-center">
-          {milestoneMsg ? (
-            <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
-              <Vibrate className="h-4 w-4" aria-hidden="true" />
-              {milestoneMsg}
-            </span>
-          ) : (
-            <span className="text-xs text-[#4b6657] tabular-nums dark:text-emerald-200/75">
-              Kul (Total) zikr: {state.total}
-            </span>
-          )}
-        </div>
-
-        {/* Reset Button */}
-        <div className="mt-5 flex items-center gap-3">
-          <button
-            type="button"
-            onClick={handleReset}
-            className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors cursor-pointer ${
-              confirmReset
-                ? 'bg-emerald-950 text-white dark:bg-emerald-600'
-                : 'border border-emerald-900/15 bg-white text-[#0f2419] hover:bg-emerald-50 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 dark:hover:bg-emerald-900/40'
+            aria-label={`Tap to count ${isFatima ? activeStep.label : selectedZikr.label}. Current count ${currentCount} of ${currentTarget}`}
+            className={`flex aspect-square h-[76%] w-[76%] flex-col items-center justify-center rounded-full border-[3px] border-[#d4af37] bg-[radial-gradient(circle_at_35%_28%,#116346_0%,#083b29_58%,#042116_100%)] text-center text-white shadow-[0_10px_24px_rgba(4,33,22,0.42),inset_0_2px_10px_rgba(248,223,137,0.22)] transition-transform duration-100 hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#f0cf6e]/60 ${
+              pulse ? 'scale-95' : 'scale-100'
             }`}
           >
-            <RotateCcw className="h-4 w-4" aria-hidden="true" />
-            {confirmReset ? 'Dobara tap kar ke Reset karein' : 'Reset'}
+            <span className="block text-[clamp(2.4rem,6.6dvh,3.4rem)] font-extrabold leading-none tracking-tight text-[#fff9e8] tabular-nums">
+              {currentCount}
+            </span>
+            <span className="mt-1.5 block text-[11px] font-bold uppercase tracking-[0.22em] text-[#f4d474]">
+              {isFatimaComplete ? 'DONE' : 'TAP'}
+            </span>
           </button>
         </div>
+
+        {/* Right Round Button: Reset */}
+        <button
+          type="button"
+          onClick={handleReset}
+          aria-label="Reset count to 0"
+          className="flex aspect-square h-[clamp(62px,8.5dvh,74px)] w-[clamp(62px,8.5dvh,74px)] shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#d4af37]/80 bg-[#fffdf6] text-[#073524] shadow-[0_3px_10px_rgba(7,51,35,0.12)] transition-transform hover:bg-[#f6ecd2] active:scale-95 dark:bg-[#0b2b1f] dark:text-[#fae7a2] dark:hover:bg-[#113d2d] cursor-pointer"
+        >
+          <RotateCcw className="h-4 w-4 stroke-[2.4]" aria-hidden="true" />
+          <span className="mt-1 text-[10px] font-bold leading-none text-[#4c6154] dark:text-[#f0cf6e]/85">
+            Reset
+          </span>
+        </button>
       </div>
     </div>
   );

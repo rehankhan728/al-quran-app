@@ -12195,6 +12195,58 @@ var Plus = createLucideIcon("plus", [["path", {
 * This source code is licensed under the ISC license.
 * See the LICENSE file in the root directory of this source tree.
 */
+var Repeat1 = createLucideIcon("repeat-1", [
+	["path", {
+		d: "m17 2 4 4-4 4",
+		key: "nntrym"
+	}],
+	["path", {
+		d: "M3 11v-1a4 4 0 0 1 4-4h14",
+		key: "84bu3i"
+	}],
+	["path", {
+		d: "m7 22-4-4 4-4",
+		key: "1wqhfi"
+	}],
+	["path", {
+		d: "M21 13v1a4 4 0 0 1-4 4H3",
+		key: "1rx37r"
+	}],
+	["path", {
+		d: "M11 10h1v4",
+		key: "70cz1p"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var Repeat = createLucideIcon("repeat", [
+	["path", {
+		d: "m17 2 4 4-4 4",
+		key: "nntrym"
+	}],
+	["path", {
+		d: "M3 11v-1a4 4 0 0 1 4-4h14",
+		key: "84bu3i"
+	}],
+	["path", {
+		d: "m7 22-4-4 4-4",
+		key: "1wqhfi"
+	}],
+	["path", {
+		d: "M21 13v1a4 4 0 0 1-4 4H3",
+		key: "1rx37r"
+	}]
+]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
 var RotateCcw = createLucideIcon("rotate-ccw", [["path", {
 	d: "M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8",
 	key: "1357e3"
@@ -12272,6 +12324,32 @@ var Share2 = createLucideIcon("share-2", [
 		key: "1n3mei"
 	}]
 ]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var SkipBack = createLucideIcon("skip-back", [["path", {
+	d: "M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z",
+	key: "15892j"
+}], ["path", {
+	d: "M3 20V4",
+	key: "1ptbpl"
+}]]);
+/**
+* @license lucide-react v0.546.0 - ISC
+*
+* This source code is licensed under the ISC license.
+* See the LICENSE file in the root directory of this source tree.
+*/
+var SkipForward = createLucideIcon("skip-forward", [["path", {
+	d: "M21 4v16",
+	key: "7j8fe9"
+}], ["path", {
+	d: "M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z",
+	key: "zs4d6"
+}]]);
 /**
 * @license lucide-react v0.546.0 - ISC
 *
@@ -13315,8 +13393,7 @@ var makeWords$1 = (arabic) => arabic.split(/\s+/).filter(Boolean).map((ar) => ({
 	ar,
 	roman: arabicWordToRomanUrdu(ar)
 }));
-var RAMZAN_AUDIO = "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Ramzan.mp3";
-var SEHAR_AUDIO = "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Sehar.mp3";
+var RECITER_LABEL = "Real Human Recitation (Duas.org)";
 var RAMZAN_DUAS = [
 	{
 		id: "sehri-niyat",
@@ -13328,9 +13405,7 @@ var RAMZAN_DUAS = [
 		arabic: "وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ",
 		roman: "Wa bi-sawmi ghadin nawaitu min shahri Ramadaan.",
 		urdu: "اور میں نے ماہِ رمضان کے کل کے روزے کی نیت کی۔",
-		words: makeWords$1("وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ"),
-		audioUrl: SEHAR_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		words: makeWords$1("وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ")
 	},
 	{
 		id: "sehri-niyat-urdu",
@@ -13342,9 +13417,7 @@ var RAMZAN_DUAS = [
 		arabic: "نَوَيْتُ أَنْ أَصُومَ غَدًا لِلَّهِ تَعَالَى مِنْ شَهْرِ رَمَضَانَ قُرْبَةً إِلَى اللَّهِ",
 		roman: "Nawaitu an asooma ghadan lillaahi ta‘aalaa min shahri Ramadaana qurbatan ilallaah.",
 		urdu: "میں اللہ تعالیٰ کے قرب کے لیے ماہِ رمضان کا کل کا روزہ رکھنے کی نیت کرتا/کرتی ہوں۔",
-		words: makeWords$1("نَوَيْتُ أَنْ أَصُومَ غَدًا لِلَّهِ تَعَالَى مِنْ شَهْرِ رَمَضَانَ قُرْبَةً إِلَى اللَّهِ"),
-		audioUrl: SEHAR_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		words: makeWords$1("نَوَيْتُ أَنْ أَصُومَ غَدًا لِلَّهِ تَعَالَى مِنْ شَهْرِ رَمَضَانَ قُرْبَةً إِلَى اللَّهِ")
 	},
 	{
 		id: "iftar-ki-dua",
@@ -13357,8 +13430,8 @@ var RAMZAN_DUAS = [
 		roman: "Allahumma laka sumtu wa ‘alaa rizqika aftartu wa ‘alaika tawakkaltu.",
 		urdu: "اے اللہ! میں نے تیرے لیے روزہ رکھا، تیرے ہی رزق سے افطار کیا اور تجھ ہی پر بھروسہ کیا۔",
 		words: makeWords$1("اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ وَعَلَيْكَ تَوَكَّلْتُ"),
-		audioUrl: RAMZAN_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		audioUrl: "/audio/ramzan/iftar-ki-dua.mp3",
+		reciter: RECITER_LABEL
 	},
 	{
 		id: "iftar-ki-dua-2",
@@ -13371,8 +13444,8 @@ var RAMZAN_DUAS = [
 		roman: "Bismillaahi, Allahumma laka sumnaa wa ‘alaa rizqika aftarnaa, fataqabbal minnaa, innaka antas samee‘ul ‘aleem.",
 		urdu: "اللہ کے نام سے، اے اللہ ہم نے تیرے لیے روزہ رکھا اور تیرے رزق سے افطار کیا، پس ہم سے قبول فرما، بے شک تو سننے والا اور جاننے والا ہے۔",
 		words: makeWords$1("بِسْمِ اللَّهِ اللَّهُمَّ لَكَ صُمْنَا وَعَلَى رِزْقِكَ أَفْطَرْنَا فَتَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ"),
-		audioUrl: RAMZAN_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		audioUrl: "/audio/ramzan/iftar-ki-dua-2.mp3",
+		reciter: RECITER_LABEL
 	},
 	...[
 		{
@@ -13566,8 +13639,8 @@ var RAMZAN_DUAS = [
 		roman: d.ro,
 		urdu: d.ur,
 		words: makeWords$1(d.ar),
-		audioUrl: RAMZAN_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		audioUrl: `/audio/ramzan/ramzan-day-${d.day}.mp3`,
+		reciter: RECITER_LABEL
 	}))
 ];
 // src/data/shabeQadr.ts
@@ -13575,7 +13648,7 @@ var makeWords = (arabic) => arabic.split(/\s+/).filter(Boolean).map((ar) => ({
 	ar,
 	roman: arabicWordToRomanUrdu(ar)
 }));
-var QADR_AUDIO = "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Lailat-ul%20Qadr.mp3";
+var RECITER_DUAS_ORG = "Real Human Recitation (Duas.org)";
 var SHABE_QADR_DUAS = [
 	{
 		id: "qadr-step-1",
@@ -13589,9 +13662,7 @@ var SHABE_QADR_DUAS = [
 		arabic: "نَوَيْتُ أَنْ أَغْتَسِلَ غُسْلَ لَيْلَةِ الْقَدْرِ قُرْبَةً إِلَى اللَّهِ تَعَالَى",
 		roman: "Nawaitu an aghtasila ghusla lailatil qadri qurbatan ilallaahi ta‘aalaa.",
 		urdu: "سورج غروب ہونے کے قریب یا رات کو شبِ قدر کا غسل کریں۔ نیت: میں اللہ کے قرب کے لیے شبِ قدر کا غسل کرتا/کرتی ہوں۔",
-		words: makeWords("نَوَيْتُ أَنْ أَغْتَسِلَ غُسْلَ لَيْلَةِ الْقَدْرِ قُرْبَةً إِلَى اللَّهِ تَعَالَى"),
-		audioUrl: QADR_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		words: makeWords("نَوَيْتُ أَنْ أَغْتَسِلَ غُسْلَ لَيْلَةِ الْقَدْرِ قُرْبَةً إِلَى اللَّهِ تَعَالَى")
 	},
 	{
 		id: "qadr-step-2",
@@ -13606,8 +13677,8 @@ var SHABE_QADR_DUAS = [
 		roman: "Astaghfirullaaha wa atoobu ilaih (70 martaba). Namaz ka tareeqa: Har rakat mein Surah Al-Fatiha ke baad 7 martaba Surah Al-Ikhlas (Qul huwallah) parhein, aur salam ke baad 70 martaba yeh Istighfar parhein.",
 		urdu: "۲ رکعت نماز شبِ قدر کی نیت سے پڑھیں: ہر رکعت میں الحمد کے بعد ۷ مرتبہ سورۃ الاخلاص (قل ھو اللہ احد)۔ سلام کے بعد ۷۰ بار استغفر اللہ و اتوب الیہ کہیں۔",
 		words: makeWords("أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ"),
-		audioUrl: QADR_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		audioUrl: "/audio/ramzan/qadr-step-2.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)"
 	},
 	{
 		id: "qadr-step-3",
@@ -13622,8 +13693,8 @@ var SHABE_QADR_DUAS = [
 		roman: "Allahumma innee as-aluka bi-kitaabikal munzal wa maa feeh, wa feehis-mukal akbaru wa asmaa-ukal husnaa wa maa yukhaafu wa yurjaa, an taj‘alanee min ‘utaqaa-ika minan naar. (Iske baad apni haajaat maangein.)",
 		urdu: "قرآنِ مجید کو کھول کر اپنے سامنے رکھیں اور یہ دعا پڑھیں: اے اللہ! میں تجھ سے تیری نازل کردہ کتاب اور جو کچھ اس میں ہے (جس میں تیرا اسمِ اعظم اور اسمائے حسنیٰ ہیں) کے واسطے سے سوال کرتا ہوں کہ مجھے جہنم کی آگ سے آزاد کیے گئے لوگوں میں شامل فرما۔",
 		words: makeWords("اللَّهُمَّ إِنِّي أَسْأَلُكَ بِكِتَابِكَ الْمُنْزَلِ وَمَا فِيهِ وَفِيهِ اسْمُكَ الْأَكْبَرُ وَأَسْمَاؤُكَ الْحُسْنَى وَمَا يُخَافُ وَيُرْجَى أَنْ تَجْعَلَنِي مِنْ عُتَقَائِكَ مِنَ النَّارِ"),
-		audioUrl: QADR_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		audioUrl: "https://mp3.duas.org/Ramdhan%20Special/AmaalofQuran.mp3",
+		reciter: RECITER_DUAS_ORG
 	},
 	{
 		id: "qadr-step-4",
@@ -13638,8 +13709,8 @@ var SHABE_QADR_DUAS = [
 		roman: "Quran apne sar par rakh kar pehle yeh dua parhein: \"Allahumma bi-haqqi haazal Qur’aan, wa bi-haqqi man arsaltahoo bih, wa bi-haqqi kulli mu’minin madahtahoo feeh, wa bi-haqqika ‘alaihim falaa ahada a‘rafu bi-haqqika mink.\" Phir har ek naam 10-10 martaba kahein: Bika Yaa Allaah (10x), Bi-Muhammadin (10x), Bi-‘Aliyyin (10x), Bi-Faatimata (10x), Bil-Hasani (10x), Bil-Husaini (10x), Bi-‘Aliyyibnil Husaini (10x), Bi-Muhammadibni ‘Aliyyin (10x), Bi-Ja‘faribni Muhammadin (10x), Bi-Moosabni Ja‘farin (10x), Bi-‘Aliyyibni Moosaa (10x), Bi-Muhammadibni ‘Aliyyin (10x), Bi-‘Aliyyibni Muhammadin (10x), Bil-Hasanibni ‘Aliyyin (10x), Bil-Hujjati (10x). Phir apni tamam duayein aur haajaat maangein.",
 		urdu: "قرآنِ مجید کو اپنے سر پر رکھیں، اوپر دی گئی دعا پڑھیں اور اس کے بعد ہر ایک واسطہ ۱۰، ۱۰ مرتبہ پکاریں: بِکَ یَا اَللّٰہ (۱۰)، بِمُحَمَّدٍ (۱۰)، بِعَلِیٍّ (۱۰)، بِفَاطِمَۃَ (۱۰)، بِالْحَسَنِ (۱۰)، بِالْحُسَیْنِ (۱۰)، بِعَلِیِّ بْنِ الْحُسَیْنِ (۱۰)، بِمُحَمَّدِ بْنِ عَلِیٍّ (۱۰)، بِجَعْفَرِ بْنِ مُحَمَّدٍ (۱۰)، بِمُوْسٰی بْنِ جَعْفَرٍ (۱۰)، بِعَلِیِّ بْنِ مُوْسٰی (۱۰)، بِمُحَمَّدِ بْنِ عَلِیٍّ (۱۰)، بِعَلِیِّ بْنِ مُحَمَّدٍ (۱۰)، بِالْحَسَنِ بْنِ عَلِیٍّ (۱۰)، بِالْحُجَّۃِ (۱۰)۔ پھر اللہ سے اپنی حاجات مانگیں۔",
 		words: makeWords("اللَّهُمَّ بِحَقِّ هَذَا الْقُرْآنِ وَبِحَقِّ مَنْ أَرْسَلْتَهُ بِهِ وَبِحَقِّ كُلِّ مُؤْمِنٍ مَدَحْتَهُ فِيهِ وَبِحَقِّكَ عَلَيْهِمْ فَلَا أَحَدَ أَعْرَفُ بِحَقِّكَ مِنْكَ"),
-		audioUrl: QADR_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		audioUrl: "https://mp3.duas.org/Ramdhan%20Special/AmaalofQuran.mp3",
+		reciter: RECITER_DUAS_ORG
 	},
 	{
 		id: "qadr-step-5",
@@ -13654,8 +13725,8 @@ var SHABE_QADR_DUAS = [
 		roman: "Shab-e-Qadr mein Dua-e-Jawshan Kabir (100 band, har band ke aakhir mein: \"Subhaanaka yaa laa ilaaha illaa ant, al-ghawth al-ghawth, khallisnaa minan naar yaa Rabb\") aur Ziyarat-e-Imam Hussain (AS) parhna intehai afzal hai.",
 		urdu: "ان تینوں راتوں میں دعائے جوشن کبیر (۱۰۰ بند) اور زیارتِ امام حسینؑ کی تلاوت کریں۔ ہر بند کے آخر میں پڑھیں: پاک ہے تو، تیرے سوا کوئی معبود نہیں، فریاد رس فریاد رس، ہمیں جہنم کی آگ سے نجات عطا فرما اے پروردگار۔",
 		words: makeWords("سُبْحَانَكَ يَا لَا إِلَهَ إِلَّا أَنْتَ الْغَوْثَ الْغَوْثَ خَلِّصْنَا مِنَ النَّارِ يَا رَبِّ"),
-		audioUrl: "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Jawshan%20Kabeer.mp3",
-		reciter: "Authentic Arabic Recitation"
+		audioUrl: "https://mp3.duas.org/Ramdhan%20Special/jawshankabirnew.mp3",
+		reciter: RECITER_DUAS_ORG
 	},
 	{
 		id: "qadr-night-19",
@@ -13669,9 +13740,7 @@ var SHABE_QADR_DUAS = [
 		arabic: "اللَّهُمَّ الْعَنْ قَتَلَةَ أَمِيرِ الْمُؤْمِنِينَ — أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ",
 		roman: "19 Ramzan ki raat: 100 martaba \"Astaghfirullaaha rabbee wa atoobu ilaih\" aur 100 martaba \"Allahummal ‘an qatalata Ameeril Mu’mineen\" parhein. 100 Rakat (50×2) mustahab namaz ya qaza namazein parhein.",
 		urdu: "۱۹ رمضان کی رات (شبِ ضربتِ امیر المؤمنینؑ): ۱۰۰ بار استغفر اللہ ربی و اتوب الیہ، ۱۰۰ بار قاتلانِ امیر المؤمنینؑ پر لعنت، اور ۱۰۰ رکعت (دو دو کر کے) نماز پڑھنا مستحب ہے۔",
-		words: makeWords("أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ اللَّهُمَّ الْعَنْ قَتَلَةَ أَمِيرِ الْمُؤْمِنِينَ"),
-		audioUrl: QADR_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		words: makeWords("أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ اللَّهُمَّ الْعَنْ قَتَلَةَ أَمِيرِ الْمُؤْمِنِينَ")
 	},
 	{
 		id: "qadr-night-21",
@@ -13686,8 +13755,8 @@ var SHABE_QADR_DUAS = [
 		roman: "21 Ramzan (Shab-e-Shahadat Imam Ali AS): Upar ke tamam aamaal (Ghusl, 2 rakat namaz, Quran sar par amal, Jawshan Kabir, 100 rakat namaz) aur Dua-e-Iftitah parhein. Sath hi yeh dua parhein: \"Allahumma innee amsaitu laka ‘abdan daakhiraa, laa amliku li-nafsee naf‘an wa laa darraa, wa laa asrifu ‘anhaa soo-aa.\"",
 		urdu: "۲۱ رمضان کی رات کو شبِ قدر کے تمام مشترک اعمال کے علاوہ دعائے افتتاح، دعائے جوشن کبیر اور حضرت امام علیؑ کی شہادت کی نسبت سے خاص دعا و استغفار پڑھیں۔",
 		words: makeWords("اللَّهُمَّ إِنِّي أَمْسَيْتُ لَكَ عَبْدًا دَاخِرًا لَا أَمْلِكُ لِنَفْسِي نَفْعًا وَلَا ضَرًّا وَلَا أَصْرِفُ عَنْهَا سُوءًا"),
-		audioUrl: QADR_AUDIO,
-		reciter: "Authentic Arabic Recitation"
+		audioUrl: "https://mp3.duas.org/Ramdhan%20Special/DuaAmsaytuShaikhHussain.mp3",
+		reciter: "Sheikh Hussain Al-Akraf"
 	},
 	{
 		id: "qadr-night-23",
@@ -13702,8 +13771,8 @@ var SHABE_QADR_DUAS = [
 		roman: "23 Ramzan (Sab se zyada imkaan wali Shab-e-Qadr): (1) Surah Al-Ankabut (29), Surah Ar-Rum (30), aur Surah Ad-Dukhan (44) ki tilawat karein. (2) 1000 martaba Surah Al-Qadr (Innaa anzalnaahu...) parhein. (3) Baar-baar Dua-e-Imam-e-Zamana (Dua-e-Faraj) parhein. (4) Ghusl, Quran sar par rakhne ka amal aur 100 rakat namaz bajaa laayein.",
 		urdu: "۲۳ رمضان کی رات میں سورۃ العنکبوت، سورۃ الروم اور سورۃ الدخان کی تلاوت، ۱۰۰۰ مرتبہ سورۃ القدر، بار بار دعائے فرج (اللّٰھم کن لولیک الحجۃ ابن الحسن)، غسل، قرآن سر پر رکھنے کا عمل اور ۱۰۰ رکعت نماز پڑھیں۔",
 		words: makeWords("اللَّهُمَّ كُنْ لِوَلِيِّكَ الْحُجَّةِ بْنِ الْحَسَنِ صَلَوَاتُكَ عَلَيْهِ وَعَلَى آبَائِهِ فِي هَذِهِ السَّاعَةِ وَفِي كُلِّ سَاعَةٍ وَلِيًّا وَحَافِظًا وَقَائِدًا وَنَاصِرًا وَدَلِيلًا وَعَيْنًا حَتَّى تُسْكِنَهُ أَرْضَكَ طَوْعًا وَتُمَتِّعَهُ فِيهَا طَوِيلًا"),
-		audioUrl: "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Faraj.mp3",
-		reciter: "Authentic Arabic Recitation"
+		audioUrl: "/audio/ramzan/qadr-night-23.mp3",
+		reciter: RECITER_DUAS_ORG
 	}
 ];
 // src/data/duas.ts
@@ -13715,8 +13784,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Special",
 		reference: "Mafatih al-Jinan",
-		audioUrl: "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Faraj.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/dua-e-faraj.mp3",
+		reciter: "Real Human Recitation (Duas.org)",
 		arabic: "اللَّهُمَّ كُنْ لِوَلِيِّكَ الْحُجَّةِ بْنِ الْحَسَنِ صَلَوَاتُكَ عَلَيْهِ وَعَلَى آبَائِهِ فِي هَذِهِ السَّاعَةِ وَفِي كُلِّ سَاعَةٍ وَلِيًّا وَحَافِظًا وَقَائِدًا وَنَاصِرًا وَدَلِيلًا وَعَيْنًا حَتَّى تُسْكِنَهُ أَرْضَكَ طَوْعًا وَتُمَتِّعَهُ فِيهَا طَوِيلًا",
 		roman: "Allahumma kun li-waliyyikal Hujjatibnil Hasan, salawaatuka ‘alaihi wa ‘alaa aabaa-ihi, fee haazihis saa‘ati wa fee kulli saa‘ah, waliyyan wa haafizan wa qaa-idan wa naasiran wa daleelan wa ‘ainaa, hattaa tuskinahoo ardaka taw‘an wa tumatti‘ahoo feehaa taweelaa.",
 		urdu: "اے اللہ! اپنے ولی حجت ابن الحسن (جن پر اور ان کے آباء پر تیرا درود ہو) کا اس گھڑی اور ہر گھڑی سرپرست، محافظ، رہبر، مددگار، رہنما اور نگہبان بن جا، یہاں تک کہ تو انہیں اپنی زمین میں بخوشی سکونت عطا فرمائے اور اس میں انہیں مدت دراز تک بہرہ مند رکھے۔",
@@ -13846,8 +13915,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Subah & Shaam",
 		reference: "Sunan Abi Dawood",
-		audioUrl: "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Sabah.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/subah.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)",
 		arabic: "اللَّهُمَّ بِكَ أَصْبَحْنَا وَبِكَ أَمْسَيْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ",
 		roman: "Allahumma bika asbahnaa wa bika amsainaa wa bika nahyaa wa bika namootu wa ilaikan nushoor.",
 		urdu: "اے اللہ! تیری ہی توفیق سے ہم نے صبح کی اور تیری ہی توفیق سے شام، تیرے ہی حکم سے ہم جیتے اور مرتے ہیں اور تیری ہی طرف اٹھ کر جانا ہے۔",
@@ -13905,8 +13974,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Subah & Shaam",
 		reference: "Sunan Abi Dawood",
-		audioUrl: "https://archive.org/download/dailyessentialduaa/035%20Invocation%20when%20feeling%20lonely%20and%20afraid%20to%20sleep.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/shaam.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)",
 		arabic: "اللَّهُمَّ بِكَ أَمْسَيْنَا وَبِكَ أَصْبَحْنَا وَبِكَ نَحْيَا وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ",
 		roman: "Allahumma bika amsainaa wa bika asbahnaa wa bika nahyaa wa bika namootu wa ilaikal maseer.",
 		urdu: "اے اللہ! تیری ہی توفیق سے ہم نے شام کی اور تیری ہی توفیق سے صبح، تیرے ہی حکم سے ہم جیتے اور مرتے ہیں اور تیری ہی طرف لوٹ کر جانا ہے۔",
@@ -13964,8 +14033,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Neend",
 		reference: "Sahih Al-Bukhari",
-		audioUrl: "https://archive.org/download/dailyessentialduaa/039%20Invocation%20before%20sleeping.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/sone-ki-dua.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)",
 		arabic: "اللَّهُمَّ بِاسْمِكَ أَمُوتُ وَأَحْيَا",
 		roman: "Allahumma bismika amootu wa ahyaa.",
 		urdu: "اے اللہ! میں تیرے ہی نام سے سوتا ہوں اور تیرے ہی نام سے جاگتا ہوں۔",
@@ -13995,8 +14064,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Neend",
 		reference: "Sahih Al-Bukhari",
-		audioUrl: "https://archive.org/download/dailyessentialduaa/002%20Supplications%20when%20you%20wake%20up.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/jaagne-ki-dua.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)",
 		arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَحْيَانَا بَعْدَ مَا أَمَاتَنَا وَإِلَيْهِ النُّشُورُ",
 		roman: "Alhamdu lillaahil lazee ahyaanaa ba‘da maa amaatanaa wa ilaihin nushoor.",
 		urdu: "تمام تعریفیں اس اللہ کے لیے ہیں جس نے ہمیں موت (نیند) کے بعد زندہ کیا اور اسی کی طرف لوٹ کر جانا ہے۔",
@@ -14046,8 +14115,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Khana",
 		reference: "Hisn al-Muslim",
-		audioUrl: "https://archive.org/download/dailyessentialduaa/007%20What%20to%20say%20before%20eating.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/khana-pehle.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)",
 		arabic: "بِسْمِ اللَّهِ وَعَلَى بَرَكَةِ اللَّهِ",
 		roman: "Bismillaahi wa ‘alaa barakatillaah.",
 		urdu: "اللہ کے نام سے اور اللہ کی برکت کے ساتھ شروع کرتا ہوں۔",
@@ -14081,8 +14150,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Khana",
 		reference: "Sunan Abi Dawood",
-		audioUrl: "https://archive.org/download/dailyessentialduaa/009%20Invocation%20after%20eating.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/khana-baad.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)",
 		arabic: "الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا وَجَعَلَنَا مُسْلِمِينَ",
 		roman: "Alhamdu lillaahil lazee at‘amanaa wa saqaanaa wa ja‘alanaa muslimeen.",
 		urdu: "سب تعریفیں اللہ کے لیے ہیں جس نے ہمیں کھلایا اور پلایا اور ہمیں مسلمان بنایا۔",
@@ -14124,8 +14193,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Ghar & Safar",
 		reference: "Sunan Abi Dawood",
-		audioUrl: "https://archive.org/download/dailyessentialduaa/010%20Invocation%20when%20leaving%20the%20house.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/ghar-nikalna.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)",
 		arabic: "بِسْمِ اللَّهِ تَوَكَّلْتُ عَلَى اللَّهِ وَلَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ",
 		roman: "Bismillaahi tawakkaltu ‘alal laahi wa laa hawla wa laa quwwata illaa billaah.",
 		urdu: "اللہ کے نام سے، میں نے اللہ پر بھروسہ کیا، اور گناہ سے بچنے اور نیکی کرنے کی طاقت صرف اللہ کی طرف سے ہے۔",
@@ -14183,8 +14252,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Ghar & Safar",
 		reference: "Sunan Abi Dawood",
-		audioUrl: "https://archive.org/download/dailyessentialduaa/026%20Invocation%20for%20entering%20the%20house.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/ghar-dakhil.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)",
 		arabic: "بِسْمِ اللَّهِ وَلَجْنَا وَبِسْمِ اللَّهِ خَرَجْنَا وَعَلَى رَبِّنَا تَوَكَّلْنَا",
 		roman: "Bismillaahi walajnaa wa bismillaahi kharajnaa wa ‘alaa rabbinaa tawakkalnaa.",
 		urdu: "اللہ کے نام سے ہم داخل ہوئے اور اللہ کے نام سے ہم نکلے، اور ہم نے اپنے رب پر بھروسہ کیا۔",
@@ -14236,6 +14305,10 @@ var DUAS_LIST = [
 		reference: "Surah Az-Zukhruf 43:13",
 		audioUrl: "https://everyayah.com/data/Alafasy_128kbps/043013.mp3",
 		reciter: "Qari Mishary Rashid Alafasy",
+		quranAyah: {
+			surah: 43,
+			ayah: 13
+		},
 		arabic: "سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ",
 		roman: "Subhaanal lazee sakhkhara lanaa haazaa wa maa kunnaa lahoo muqrineen, wa innaa ilaa rabbinaa lamunqaliboon.",
 		urdu: "پاک ہے وہ ذات جس نے ہمارے لیے اسے مسخر کیا اور ہم اسے قابو میں لانے والے نہ تھے، اور بے شک ہم اپنے رب ہی کی طرف لوٹنے والے ہیں۔",
@@ -14301,8 +14374,8 @@ var DUAS_LIST = [
 		section: "Roz ki Duayein",
 		category: "Ibadat",
 		reference: "Sahih Muslim",
-		audioUrl: "https://archive.org/download/dailyessentialduaa/013a%20Invocation%20for%20entering%20the%20masjid.mp3",
-		reciter: "Authentic Arabic Recitation",
+		audioUrl: "/audio/duas/masjid-dakhil.mp3",
+		reciter: "Sheikh Hamad Al-Durayhim (Hisn al-Muslim)",
 		arabic: "اللَّهُمَّ افْتَحْ لِي أَبْوَابَ رَحْمَتِكَ",
 		roman: "Allahummaf-tah lee abwaaba rahmatik.",
 		urdu: "اے اللہ! میرے لیے اپنی رحمت کے دروازے کھول دے۔",
@@ -14338,6 +14411,10 @@ var DUAS_LIST = [
 		reference: "Surah Ta-Ha 20:114",
 		audioUrl: "https://everyayah.com/data/Alafasy_128kbps/020114.mp3",
 		reciter: "Qari Mishary Rashid Alafasy",
+		quranAyah: {
+			surah: 20,
+			ayah: 114
+		},
 		arabic: "رَبِّ زِدْنِي عِلْمًا",
 		roman: "Rabbi zidnee ‘ilmaa.",
 		urdu: "اے میرے رب! میرے علم میں اضافہ فرما۔",
@@ -14365,6 +14442,10 @@ var DUAS_LIST = [
 		reference: "Surah Al-Isra 17:24",
 		audioUrl: "https://everyayah.com/data/Alafasy_128kbps/017024.mp3",
 		reciter: "Qari Mishary Rashid Alafasy",
+		quranAyah: {
+			surah: 17,
+			ayah: 24
+		},
 		arabic: "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا",
 		roman: "Rabbir-hamhumaa kamaa rabbayaanee sagheeraa.",
 		urdu: "اے میرے رب! ان دونوں پر رحم فرما جیسا کہ انہوں نے بچپن میں مجھے پالا۔",
@@ -14471,6 +14552,57 @@ function getEveryAyahAudioUrl(qariId, surahNumber, ayahNumber) {
 	const s = String(surahNumber).padStart(3, "0");
 	const a = String(ayahNumber).padStart(3, "0");
 	return `https://everyayah.com/data/${qari.everyAyahFolder}/${s}${a}.mp3`;
+}
+// src/data/wordTeachers.ts
+var WORD_TEACHERS = [
+	{
+		id: "husary-muallim",
+		shortLabel: "Ustad 1",
+		name: "Shaykh Al-Husary (Muallim)",
+		arabicName: "محمود خليل الحصري (المعلم)",
+		description: "Bohat ahista aur saaf, naye seekhne walon ke liye",
+		qdcRecitationId: 12,
+		everyAyahFallbackFolder: "Husary_Muallim_128kbps",
+		playbackRate: .85
+	},
+	{
+		id: "alafasy-teacher",
+		shortLabel: "Ustad 2",
+		name: "Qari Mishary Alafasy",
+		arabicName: "مشاري راشد العفاسي",
+		description: "Ahista aur sahi Tajweed ke sath",
+		qdcRecitationId: 7,
+		everyAyahFallbackFolder: "Alafasy_128kbps",
+		playbackRate: .92
+	},
+	{
+		id: "minshawi-teacher",
+		shortLabel: "Ustad 3",
+		name: "Qari Al-Minshawi",
+		arabicName: "محمد صديق المنشاوي",
+		description: "Narm aur khoobsurat awaz",
+		qdcRecitationId: 9,
+		everyAyahFallbackFolder: "Minshawy_Murattal_128kbps",
+		playbackRate: .92
+	},
+	{
+		id: "basit-teacher",
+		shortLabel: "Ustad 4",
+		name: "Qari Abdul Basit",
+		arabicName: "عبد الباسط عبد الصمد",
+		description: "Gehri aur saaf awaz",
+		qdcRecitationId: 2,
+		everyAyahFallbackFolder: "Abdul_Basit_Murattal_192kbps",
+		playbackRate: .92
+	}
+];
+var WORD_REPEAT_OPTIONS = [
+	1,
+	2,
+	3
+];
+function getWordTeacherById(id) {
+	return WORD_TEACHERS.find((t) => t.id === id) ?? WORD_TEACHERS[0];
 }
 // src/services/audioEngine.ts
 var QURAN_AUDIO_CACHE = "quran-audio-v1";
@@ -14763,7 +14895,15 @@ var segmentAudioSrc = "";
 var segmentStopTimer = null;
 var activeWordAudio = null;
 var activeWordObjUrl = null;
+var wordSessionSeq = 0;
+var wordRepeatTimer = null;
+var teacherSegmentsCache = /* @__PURE__ */ new Map();
 function stopWordAudio() {
+	wordSessionSeq += 1;
+	if (wordRepeatTimer !== null) {
+		window.clearTimeout(wordRepeatTimer);
+		wordRepeatTimer = null;
+	}
 	if (segmentStopTimer !== null) {
 		window.clearInterval(segmentStopTimer);
 		segmentStopTimer = null;
@@ -14780,110 +14920,7 @@ function stopWordAudio() {
 	}
 }
 function isWordAudioPlaying() {
-	return Boolean(activeWordAudio && !activeWordAudio.paused || segmentAudioEl && !segmentAudioEl.paused);
-}
-/**
-* Slices Qari Mishary Rashid Alafasy's REAL Surah recording using exact word-by-word
-* millisecond timestamps [startMs, endMs] from public/data/segments/{surah}.json.
-* Falls back ONLY to the real Qari word-by-word MP3 (audio.qurancdn.com/wbw/...) — NEVER AI voice.
-*/
-async function playQariWordByTimestamp(params) {
-	const { surahSegments, ayahNumber, wordOrdinal1, fallbackWbwUrl, onStatus, onDone } = params;
-	stopWordAudio();
-	onStatus?.(null);
-	const playRealWbwFallback = async () => {
-		try {
-			const cached = await getCachedAudioObjectUrl(fallbackWbwUrl, QURAN_WBW_CACHE);
-			const src = cached || fallbackWbwUrl;
-			if (cached) activeWordObjUrl = cached;
-			const audio = new Audio(src);
-			activeWordAudio = audio;
-			audio.onended = () => onDone?.();
-			audio.onerror = () => {
-				onStatus?.("Is lafz ki Qari recording save nahi hai — ek dafa internet se tap karein.");
-				onDone?.();
-			};
-			await audio.play();
-			if (!cached) cacheAudioUrl(fallbackWbwUrl, QURAN_WBW_CACHE);
-		} catch {
-			onStatus?.("Is lafz ki Qari recording save nahi hai — ek dafa internet se tap karein.");
-			onDone?.();
-		}
-	};
-	const segment = (surahSegments?.verses?.[String(ayahNumber)])?.[2]?.find((seg) => seg[0] === wordOrdinal1);
-	if (surahSegments?.audioUrl && segment && segment.length >= 3) {
-		const startSec = Math.max(0, segment[1] / 1e3 - .03);
-		const endSec = segment[2] / 1e3 + .04;
-		if (endSec > startSec) try {
-			const targetUrl = surahSegments.audioUrl;
-			if (!segmentAudioEl || segmentAudioSrc !== targetUrl) {
-				const cachedChapter = await getCachedAudioObjectUrl(targetUrl, QURAN_AUDIO_CACHE);
-				segmentAudioEl = new Audio();
-				segmentAudioEl.preload = "auto";
-				segmentAudioEl.crossOrigin = "anonymous";
-				segmentAudioEl.src = cachedChapter || targetUrl;
-				segmentAudioSrc = targetUrl;
-			}
-			const audio = segmentAudioEl;
-			await new Promise((resolve, reject) => {
-				const onReady = () => {
-					audio.removeEventListener("canplay", onReady);
-					audio.removeEventListener("seeked", onReady);
-					audio.removeEventListener("error", onErr);
-					resolve();
-				};
-				const onErr = () => {
-					audio.removeEventListener("canplay", onReady);
-					audio.removeEventListener("seeked", onReady);
-					audio.removeEventListener("error", onErr);
-					reject(/* @__PURE__ */ new Error("seek error"));
-				};
-				if (audio.readyState >= 1) {
-					audio.addEventListener("seeked", onReady, { once: true });
-					audio.addEventListener("error", onErr, { once: true });
-					audio.currentTime = startSec;
-					setTimeout(() => {
-						audio.removeEventListener("seeked", onReady);
-						resolve();
-					}, 350);
-				} else {
-					audio.addEventListener("canplay", () => {
-						try {
-							audio.currentTime = startSec;
-							resolve();
-						} catch (err) {
-							reject(err);
-						}
-					}, { once: true });
-					audio.addEventListener("error", onErr, { once: true });
-					audio.load();
-				}
-			});
-			await audio.play();
-			segmentStopTimer = window.setInterval(() => {
-				if (!segmentAudioEl || segmentAudioEl.paused) {
-					if (segmentStopTimer !== null) {
-						window.clearInterval(segmentStopTimer);
-						segmentStopTimer = null;
-					}
-					return;
-				}
-				if (segmentAudioEl.currentTime >= endSec) {
-					segmentAudioEl.pause();
-					if (segmentStopTimer !== null) {
-						window.clearInterval(segmentStopTimer);
-						segmentStopTimer = null;
-					}
-					onDone?.();
-				}
-			}, 18);
-			return;
-		} catch {
-			await playRealWbwFallback();
-			return;
-		}
-	}
-	await playRealWbwFallback();
+	return Boolean(wordRepeatTimer !== null || activeWordAudio && !activeWordAudio.paused || segmentAudioEl && !segmentAudioEl.paused);
 }
 /**
 * Plays a real human recording for a Dua word (mapped to real Qari WBW recording when available,
@@ -14958,87 +14995,215 @@ async function playRealDuaWord(params) {
 	onStatus?.("Is lafz ki asli audio offline save nahi hai — upar Dua ka Play button dabayein.");
 	onDone?.();
 }
+async function fetchTeacherSurahSegments(recitationId, surahNumber, localAlafasySegments) {
+	const key = `${recitationId}:${surahNumber}`;
+	const cached = teacherSegmentsCache.get(key);
+	if (cached) return cached;
+	if (recitationId === 7 && localAlafasySegments?.audioUrl) {
+		teacherSegmentsCache.set(key, localAlafasySegments);
+		return localAlafasySegments;
+	}
+	try {
+		const res = await fetch(`https://api.quran.com/api/v4/chapter_recitations/${recitationId}/${surahNumber}?segments=true`, { mode: "cors" });
+		if (!res.ok) return null;
+		const json = await res.json();
+		const audioUrl = json.audio_file?.audio_url;
+		const timestamps = json.audio_file?.timestamps;
+		if (!audioUrl || !Array.isArray(timestamps)) return null;
+		const verses = {};
+		for (const row of timestamps) {
+			const ayahStr = row.verse_key?.split(":")[1];
+			if (!ayahStr || !Array.isArray(row.segments)) continue;
+			const cleanSegs = [];
+			for (const s of row.segments) if (s.length >= 3 && Number.isFinite(s[0]) && Number.isFinite(s[1]) && Number.isFinite(s[2])) cleanSegs.push([
+				s[0],
+				s[1],
+				s[2]
+			]);
+			verses[ayahStr] = [
+				row.timestamp_from,
+				row.timestamp_to,
+				cleanSegs
+			];
+		}
+		const built = {
+			audioUrl,
+			verses
+		};
+		teacherSegmentsCache.set(key, built);
+		return built;
+	} catch {
+		return null;
+	}
+}
 /**
-* Plays a real word slice from whichever of the 4 Qaris is selected:
-* - Alafasy: exact millisecond timestamp slicing from QDC segments + WBW MP3 fallback.
-* - Sudais / Muaiqly / Ghamdi: slices THAT selected Qari's real EveryAyah ayah MP3
-*   using proportional word timing hints from the verse segments (ZERO AI voice!).
+* Plays a single tapped Quran word using the selected "Lafz Sikhane Wala Qari" (4 distinct human Ustads)
+* with exact per-word millisecond timestamps across ALL 114 Surahs, repeated 1, 2, or 3 times.
+* Completely independent from main Qari Surah listening and Dua/Ramzan voices.
 */
-async function playSelectedQariWord(params) {
-	const { qariId, surahNumber, ayahNumber, surahSegments, wordOrdinal1, totalWordsInAyah, fallbackWbwUrl, onStatus, onDone } = params;
-	if (qariId === "alafasy") {
-		await playQariWordByTimestamp({
-			surahSegments,
-			ayahNumber,
-			wordOrdinal1,
-			fallbackWbwUrl,
-			onStatus,
-			onDone
-		});
+async function playWordWithTeacher(params) {
+	const { teacherId, repeatCount, surahNumber, ayahNumber, surahSegments, wordOrdinal1, totalWordsInAyah, fallbackWbwUrl, onStatus, onDone } = params;
+	stopWordAudio();
+	const sessionId = wordSessionSeq;
+	onStatus?.(null);
+	const teacher = getWordTeacherById(teacherId);
+	const teacherSegments = await fetchTeacherSurahSegments(teacher.qdcRecitationId, surahNumber, surahSegments);
+	if (sessionId !== wordSessionSeq) return;
+	const playOneSlice = async (audioSrc, startSec, endSec, playbackRate) => {
+		if (sessionId !== wordSessionSeq) return false;
+		try {
+			const audio = segmentAudioEl && segmentAudioSrc === audioSrc ? segmentAudioEl : new Audio();
+			if (audio !== segmentAudioEl) {
+				if (segmentAudioEl) segmentAudioEl.pause();
+				audio.preload = "auto";
+				audio.crossOrigin = "anonymous";
+				audio.src = audioSrc;
+				segmentAudioEl = audio;
+				segmentAudioSrc = audioSrc;
+			}
+			audio.playbackRate = playbackRate;
+			await new Promise((resolve, reject) => {
+				const timer = window.setTimeout(() => reject(/* @__PURE__ */ new Error("timeout")), 6500);
+				const finishReady = () => {
+					window.clearTimeout(timer);
+					if (sessionId !== wordSessionSeq) {
+						resolve();
+						return;
+					}
+					try {
+						audio.currentTime = Math.max(0, startSec);
+					} catch {}
+					resolve();
+				};
+				if (audio.readyState >= 1) finishReady();
+				else {
+					audio.addEventListener("loadedmetadata", finishReady, { once: true });
+					audio.addEventListener("error", () => {
+						window.clearTimeout(timer);
+						reject(/* @__PURE__ */ new Error("load err"));
+					}, { once: true });
+					audio.load();
+				}
+			});
+			if (sessionId !== wordSessionSeq) return false;
+			await audio.play();
+			if (sessionId !== wordSessionSeq) {
+				audio.pause();
+				return false;
+			}
+			await new Promise((resolve) => {
+				const done = () => {
+					if (segmentStopTimer !== null) {
+						window.clearInterval(segmentStopTimer);
+						segmentStopTimer = null;
+					}
+					audio.pause();
+					resolve();
+				};
+				segmentStopTimer = window.setInterval(() => {
+					if (sessionId !== wordSessionSeq || audio.paused) {
+						done();
+						return;
+					}
+					if (audio.currentTime >= endSec) done();
+				}, 16);
+			});
+			return true;
+		} catch {
+			return false;
+		}
+	};
+	const exactSeg = (teacherSegments?.verses?.[String(ayahNumber)])?.[2]?.find((s) => s[0] === wordOrdinal1);
+	if (teacherSegments?.audioUrl && exactSeg && exactSeg[2] > exactSeg[1]) {
+		const startSec = Math.max(0, exactSeg[1] / 1e3 - .025);
+		const endSec = Math.max(startSec + .18, exactSeg[2] / 1e3 + .035);
+		for (let rep = 0; rep < repeatCount; rep++) {
+			if (sessionId !== wordSessionSeq) return;
+			if (!await playOneSlice(teacherSegments.audioUrl, startSec, endSec, teacher.playbackRate)) break;
+			if (rep < repeatCount - 1 && sessionId === wordSessionSeq) await new Promise((resolve) => {
+				wordRepeatTimer = window.setTimeout(() => {
+					wordRepeatTimer = null;
+					resolve();
+				}, 420);
+			});
+		}
+		if (sessionId === wordSessionSeq) onDone?.();
 		return;
 	}
-	stopWordAudio();
-	onStatus?.(null);
-	const qariUrl = getEveryAyahAudioUrl(qariId, surahNumber, ayahNumber);
+	const s = String(surahNumber).padStart(3, "0");
+	const a = String(ayahNumber).padStart(3, "0");
+	const fallbackAyahUrl = `https://everyayah.com/data/${teacher.everyAyahFallbackFolder}/${s}${a}.mp3`;
 	try {
-		const cached = await getCachedAudioObjectUrl(qariUrl, QURAN_AUDIO_CACHE);
-		const src = cached || qariUrl;
-		if (cached) activeWordObjUrl = cached;
-		const audio = new Audio(src);
-		audio.preload = "auto";
-		activeWordAudio = audio;
 		let startRatio = Math.max(0, (wordOrdinal1 - 1) / Math.max(1, totalWordsInAyah));
 		let endRatio = Math.min(1, wordOrdinal1 / Math.max(1, totalWordsInAyah));
-		const verseTiming = surahSegments?.verses?.[String(ayahNumber)];
-		if (verseTiming && verseTiming[1] > verseTiming[0]) {
-			const vStart = verseTiming[0];
-			const vDur = Math.max(1, verseTiming[1] - vStart);
-			const seg = verseTiming[2]?.find((s) => s[0] === wordOrdinal1);
-			if (seg && seg.length >= 3) {
-				startRatio = Math.max(0, (seg[1] - vStart) / vDur);
-				endRatio = Math.min(1, (seg[2] - vStart) / vDur);
+		const localVerse = surahSegments?.verses?.[String(ayahNumber)];
+		if (localVerse && localVerse[1] > localVerse[0]) {
+			const vDur = Math.max(1, localVerse[1] - localVerse[0]);
+			const localSeg = localVerse[2]?.find((seg) => seg[0] === wordOrdinal1);
+			if (localSeg && localSeg.length >= 3) {
+				startRatio = Math.max(0, (localSeg[1] - localVerse[0]) / vDur);
+				endRatio = Math.min(1, (localSeg[2] - localVerse[0]) / vDur);
 			}
 		}
-		await new Promise((resolve, reject) => {
-			const timer = setTimeout(() => reject(/* @__PURE__ */ new Error("timeout")), 4500);
+		const audio = new Audio(fallbackAyahUrl);
+		audio.preload = "metadata";
+		activeWordAudio = audio;
+		audio.playbackRate = teacher.playbackRate;
+		const dur = await new Promise((resolve, reject) => {
+			const timer = window.setTimeout(() => reject(/* @__PURE__ */ new Error("timeout")), 5e3);
 			audio.addEventListener("loadedmetadata", () => {
-				clearTimeout(timer);
-				if (audio.duration && Number.isFinite(audio.duration)) {
-					const startSec = Math.max(0, startRatio * audio.duration - .04);
-					audio.currentTime = startSec;
-				}
-				resolve();
+				window.clearTimeout(timer);
+				resolve(Number.isFinite(audio.duration) ? audio.duration : 0);
 			}, { once: true });
 			audio.addEventListener("error", () => {
-				clearTimeout(timer);
+				window.clearTimeout(timer);
 				reject(/* @__PURE__ */ new Error("load err"));
 			}, { once: true });
 		});
-		const dur = audio.duration && Number.isFinite(audio.duration) ? audio.duration : 0;
-		const stopAtSec = dur > 0 ? Math.min(dur, Math.max(endRatio * dur + .08, audio.currentTime + .65)) : 0;
-		await audio.play();
-		if (!cached) cacheAudioUrl(qariUrl, QURAN_AUDIO_CACHE);
-		if (stopAtSec > 0) segmentStopTimer = window.setInterval(() => {
-			if (!activeWordAudio || activeWordAudio.paused) {
-				if (segmentStopTimer !== null) {
-					window.clearInterval(segmentStopTimer);
-					segmentStopTimer = null;
-				}
-				return;
+		if (dur > 0 && sessionId === wordSessionSeq) {
+			const startSec = Math.max(0, startRatio * dur - .03);
+			const endSec = Math.min(dur, Math.max(endRatio * dur + .05, startSec + .45));
+			for (let rep = 0; rep < repeatCount; rep++) {
+				if (sessionId !== wordSessionSeq) return;
+				if (!await playOneSlice(fallbackAyahUrl, startSec, endSec, teacher.playbackRate)) break;
+				if (rep < repeatCount - 1 && sessionId === wordSessionSeq) await new Promise((resolve) => {
+					wordRepeatTimer = window.setTimeout(() => {
+						wordRepeatTimer = null;
+						resolve();
+					}, 420);
+				});
 			}
-			if (activeWordAudio.currentTime >= stopAtSec) {
-				activeWordAudio.pause();
-				if (segmentStopTimer !== null) {
-					window.clearInterval(segmentStopTimer);
-					segmentStopTimer = null;
-				}
-				onDone?.();
-			}
-		}, 25);
+			if (sessionId === wordSessionSeq) onDone?.();
+			return;
+		}
+	} catch {}
+	if (sessionId !== wordSessionSeq) return;
+	try {
+		const cached = await getCachedAudioObjectUrl(fallbackWbwUrl, QURAN_WBW_CACHE);
+		const src = cached || fallbackWbwUrl;
+		if (cached) activeWordObjUrl = cached;
+		for (let rep = 0; rep < repeatCount; rep++) {
+			if (sessionId !== wordSessionSeq) return;
+			const audio = new Audio(src);
+			activeWordAudio = audio;
+			audio.playbackRate = teacher.playbackRate;
+			await new Promise((resolve) => {
+				audio.onended = () => resolve();
+				audio.onerror = () => resolve();
+				audio.play().catch(() => resolve());
+			});
+			if (rep < repeatCount - 1 && sessionId === wordSessionSeq) await new Promise((resolve) => {
+				wordRepeatTimer = window.setTimeout(() => {
+					wordRepeatTimer = null;
+					resolve();
+				}, 420);
+			});
+		}
+		if (!cached) cacheAudioUrl(fallbackWbwUrl, QURAN_WBW_CACHE);
 	} catch {
-		onStatus?.("Is Qari ki recording offline save nahi hai — ek dafa internet se Play ya Save Audio karein.");
-		onDone?.();
+		onStatus?.("Is lafz ki awaz ke liye internet check karein.");
 	}
+	if (sessionId === wordSessionSeq) onDone?.();
 }
 async function getSavedQuranDuaStats() {
 	if (typeof caches === "undefined") return {
@@ -15398,9 +15563,15 @@ function formatBytesMb(bytes) {
 	if (bytes < 1048576) return `${Math.round(bytes / 1024)} KB`;
 	return `${(bytes / 1048576).toFixed(1)} MB`;
 }
-function DuasView({ favoriteDuas = [], onToggleFavoriteDua, backHandlerRef }) {
+function DuasView({ qariId = "alafasy", favoriteDuas = [], onToggleFavoriteDua, backHandlerRef }) {
 	const [search, setSearch] = import_react.useState("");
 	const [activeSection, setActiveSection] = import_react.useState("All");
+	const selectedQari = import_react.useMemo(() => getQariById(qariId), [qariId]);
+	const resolvedDuas = import_react.useMemo(() => DUAS_LIST.map((d) => d.quranAyah ? {
+		...d,
+		audioUrl: getEveryAyahAudioUrl(qariId, d.quranAyah.surah, d.quranAyah.ayah),
+		reciter: `Qari ${selectedQari.name}`
+	} : d), [qariId, selectedQari.name]);
 	const audioRef = import_react.useRef(null);
 	const objUrlRef = import_react.useRef(null);
 	const playSessionRef = import_react.useRef(0);
@@ -15493,7 +15664,7 @@ function DuasView({ favoriteDuas = [], onToggleFavoriteDua, backHandlerRef }) {
 	]);
 	import_react.useEffect(() => {
 		let active = true;
-		const urls = Array.from(new Set(DUAS_LIST.map((d) => d.audioUrl).filter(Boolean)));
+		const urls = Array.from(new Set(resolvedDuas.map((d) => d.audioUrl).filter(Boolean)));
 		(async () => {
 			await cleanupLegacyDuaCache();
 			const pairs = await Promise.all(urls.map(async (u) => {
@@ -15507,15 +15678,19 @@ function DuasView({ favoriteDuas = [], onToggleFavoriteDua, backHandlerRef }) {
 		return () => {
 			active = false;
 		};
-	}, []);
+	}, [resolvedDuas]);
 	const filteredDuas = import_react.useMemo(() => {
 		const q = search.trim().toLowerCase();
-		return DUAS_LIST.filter((d) => {
+		return resolvedDuas.filter((d) => {
 			if (!(activeSection === "All" || d.section === activeSection)) return false;
 			if (!q) return true;
 			return d.title.toLowerCase().includes(q) || d.titleUrdu.includes(search.trim()) || d.roman.toLowerCase().includes(q) || d.urdu.includes(search.trim()) || d.arabic.includes(search.trim()) || d.section.toLowerCase().includes(q) || d.category.toLowerCase().includes(q);
 		});
-	}, [activeSection, search]);
+	}, [
+		activeSection,
+		resolvedDuas,
+		search
+	]);
 	const handlePlay = async (dua, forceNetworkFallback = false) => {
 		if (!forceNetworkFallback && playingDuaId === dua.id && isPaused && audioRef.current) {
 			clearCardError(dua.id);
@@ -15541,7 +15716,7 @@ function DuasView({ favoriteDuas = [], onToggleFavoriteDua, backHandlerRef }) {
 			setCardErrors((prev) => ({
 				...prev,
 				[dua.id]: {
-					message: "Recording nahi chali, internet check karein",
+					message: "Real human audio abhi available nahi — text padhein",
 					action: "play"
 				}
 			}));
@@ -15865,37 +16040,42 @@ function DuasView({ favoriteDuas = [], onToggleFavoriteDua, backHandlerRef }) {
 								}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 									className: "flex flex-wrap items-center gap-2 shrink-0",
 									children: [
-										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											onClick: () => void handlePlay(dua),
-											className: `inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${isThisPlaying && !isPaused ? "bg-emerald-900 text-white" : "bg-emerald-800 text-white hover:bg-emerald-900 dark:bg-emerald-700 dark:hover:bg-emerald-600"}`,
-											children: [isThisPlaying && isBuffering && !isPaused ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, {
-												className: "h-3.5 w-3.5 animate-spin",
-												"aria-hidden": "true"
-											}) : /* @__PURE__ */ import_jsx_runtime.jsx(Play, {
-												className: "h-3.5 w-3.5 fill-white",
-												"aria-hidden": "true"
-											}), isThisPlaying && isPaused ? "Resume" : "Play"]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											onClick: handlePause,
-											disabled: !isThisPlaying || isPaused,
-											className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pause, {
-												className: "h-3.5 w-3.5",
-												"aria-hidden": "true"
-											}), "Pause"]
-										}),
-										/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-											type: "button",
-											onClick: handleStop,
-											disabled: !isThisPlaying,
-											className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap",
-											children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
-												className: "h-3.5 w-3.5 fill-current",
-												"aria-hidden": "true"
-											}), "Stop"]
+										dua.audioUrl ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => void handlePlay(dua),
+												className: `inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${isThisPlaying && !isPaused ? "bg-emerald-900 text-white" : "bg-emerald-800 text-white hover:bg-emerald-900 dark:bg-emerald-700 dark:hover:bg-emerald-600"}`,
+												children: [isThisPlaying && isBuffering && !isPaused ? /* @__PURE__ */ import_jsx_runtime.jsx(LoaderCircle, {
+													className: "h-3.5 w-3.5 animate-spin",
+													"aria-hidden": "true"
+												}) : /* @__PURE__ */ import_jsx_runtime.jsx(Play, {
+													className: "h-3.5 w-3.5 fill-white",
+													"aria-hidden": "true"
+												}), isThisPlaying && isPaused ? "Resume" : "Play"]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: handlePause,
+												disabled: !isThisPlaying || isPaused,
+												className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Pause, {
+													className: "h-3.5 w-3.5",
+													"aria-hidden": "true"
+												}), "Pause"]
+											}),
+											/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: handleStop,
+												disabled: !isThisPlaying,
+												className: "inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
+													className: "h-3.5 w-3.5 fill-current",
+													"aria-hidden": "true"
+												}), "Stop"]
+											})
+										] }) : /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+											className: "text-[11px] font-medium text-[#4b6657] dark:text-emerald-200/75",
+											children: "Real human audio available nahi — abhi text padhein"
 										}),
 										!isCached && dua.audioUrl && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 											type: "button",
@@ -20198,7 +20378,25 @@ function AyahEndCircle({ number, active, onClick }) {
 		})
 	});
 }
-function SurahReaderView({ surah, indoPakArabicMap, romanTranslitMap, jalandhryUrduMap, englishMap, loadingEnglish, tarjumaMode, qariId, textScale, onChangeTextScale, playingAyah, isAudioPaused, isPlayingFullSurah, audioStatusNote, cachedAyahs, savingSurahProgress, selectedWordKey, selectedWordInfo, isBookmarked, onToggleBookmark, onBack, onPlayAyah, onTogglePause, onStopTilawat, onSaveOffline, onWordClick, onClearSelectedWord, initialVerseNumber = 1 }) {
+function formatPlayerTime(seconds) {
+	if (!Number.isFinite(seconds) || seconds < 0) return "0:00";
+	const total = Math.floor(seconds);
+	const mins = Math.floor(total / 60);
+	const secs = total % 60;
+	return `${mins}:${String(secs).padStart(2, "0")}`;
+}
+function getShortReciterName(qariId, fallbackName) {
+	return {
+		alafasy: "MISHARY",
+		sudais: "SUDAIS",
+		muaiqly: "MUAIQLY",
+		ghamdi: "GHAMDI",
+		basit: "ABDUL BASIT",
+		ajmi: "AL-AJMI",
+		dosari: "AL-DOSARI"
+	}[qariId] || fallbackName.split(" ")[0].toUpperCase();
+}
+function SurahReaderView({ surah, indoPakArabicMap, romanTranslitMap, jalandhryUrduMap, englishMap, loadingEnglish, tarjumaMode, qariId, textScale, onChangeTextScale, playingAyah, isAudioPaused, isPlayingFullSurah: _isPlayingFullSurah, audioCurrentTime, audioDuration, repeatMode, reciterGender, audioStatusNote, cachedAyahs, savingSurahProgress, selectedWordKey, selectedWordInfo, wordTeacherId, onChangeWordTeacher, wordRepeatCount, onChangeWordRepeat, onReplaySelectedWord, isBookmarked, onToggleBookmark, onBack, onPlayAyah, onTogglePause, onStopTilawat: _onStopTilawat, onSeekAudio, onPrevAyah, onNextAyah, onCycleRepeat, onSelectReciterGender, onSaveOffline, onWordClick, onClearSelectedWord, initialVerseNumber = 1 }) {
 	const [activeVerse, setActiveVerse] = import_react.useState(initialVerseNumber);
 	const [audioDrawerOpen, setAudioDrawerOpen] = import_react.useState(false);
 	const [fontDrawerOpen, setFontDrawerOpen] = import_react.useState(false);
@@ -20218,6 +20416,7 @@ function SurahReaderView({ surah, indoPakArabicMap, romanTranslitMap, jalandhryU
 		return 1;
 	});
 	const activeQari = import_react.useMemo(() => getQariById(qariId), [qariId]);
+	const activeTeacher = import_react.useMemo(() => getWordTeacherById(wordTeacherId), [wordTeacherId]);
 	const displaySurahName = import_react.useMemo(() => formatSurahDisplayName(surah.number, surah.englishName), [surah.number, surah.englishName]);
 	const displaySurahMeaning = import_react.useMemo(() => formatSurahMeaning(surah.number, surah.englishNameTranslation), [surah.number, surah.englishNameTranslation]);
 	const currentVerseDisplay = playingAyah ?? activeVerse;
@@ -20459,9 +20658,19 @@ function SurahReaderView({ surah, indoPakArabicMap, romanTranslitMap, jalandhryU
 									children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 										className: "flex flex-wrap items-center gap-2 min-w-0",
 										children: [
-											/* @__PURE__ */ import_jsx_runtime.jsx(Volume2, {
-												className: "h-3.5 w-3.5 shrink-0 text-[#1FA958]",
-												"aria-hidden": "true"
+											/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+												type: "button",
+												onClick: (e) => {
+													e.stopPropagation();
+													onReplaySelectedWord();
+												},
+												"aria-label": `Play ${selectedWordInfo.arabic} again`,
+												title: `${activeTeacher.shortLabel} se dobara sunein (${wordRepeatCount}x)`,
+												className: "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#22B15D] text-white shadow-sm hover:bg-[#1a964d] cursor-pointer",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Volume2, {
+													className: "h-3.5 w-3.5",
+													"aria-hidden": "true"
+												})
 											}),
 											/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 												className: "font-indopak text-xl text-[#111111]",
@@ -20523,147 +20732,373 @@ function SurahReaderView({ surah, indoPakArabicMap, romanTranslitMap, jalandhryU
 				children: shareToast
 			}),
 			fontDrawerOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "fixed inset-x-0 bottom-[96px] z-40 mx-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-black/10 bg-white p-4 shadow-[0_-6px_28px_rgba(0,0,0,0.12)]",
+				className: "fixed inset-x-0 bottom-[96px] z-40 mx-auto max-h-[70vh] w-[calc(100%-2rem)] max-w-md overflow-y-auto rounded-2xl border border-[#d4af37]/35 bg-white p-4 shadow-[0_-6px_28px_rgba(0,0,0,0.14)]",
 				children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "flex items-center justify-between",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
 						className: "text-sm font-bold text-[#111111]",
-						children: "Arabic & Urdu Font Size"
+						children: "Quran Settings"
 					}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 						type: "button",
 						onClick: () => setFontDrawerOpen(false),
-						"aria-label": "Close font size",
+						"aria-label": "Close Quran settings",
 						className: "flex h-8 w-8 items-center justify-center rounded-full text-[#111111] hover:bg-black/5 cursor-pointer",
 						children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "h-4 w-4" })
 					})]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mt-3 space-y-3",
-					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mb-1.5 flex items-center justify-between text-xs font-semibold text-[#111111]",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Arabic (IndoPak)" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "tabular-nums text-[#166534]",
-							children: [Math.round(arabicScale * 100), "%"]
-						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-2.5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => adjustArabicScale(-.1),
-							className: "flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-[#22B15D]/35 bg-[#f0fbf4] text-sm font-bold text-[#166534] hover:bg-[#e1f6e9] cursor-pointer",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Minus, { className: "h-4 w-4" }), "A-"]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => adjustArabicScale(.1),
-							className: "flex h-10 flex-1 items-center justify-center gap-1 rounded-xl bg-[#22B15D] text-sm font-bold text-white hover:bg-[#1a964d] cursor-pointer",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), "A+"]
-						})]
-					})] }), /* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mb-1.5 flex items-center justify-between text-xs font-semibold text-[#111111]",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Urdu (Tarjuma)" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "tabular-nums text-[#166534]",
-							children: [Math.round(urduScale * 100), "%"]
-						})]
-					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center gap-2.5",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => adjustUrduScale(-.1),
-							className: "flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-[#22B15D]/35 bg-[#f0fbf4] text-sm font-bold text-[#166534] hover:bg-[#e1f6e9] cursor-pointer",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Minus, { className: "h-4 w-4" }), "A-"]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => adjustUrduScale(.1),
-							className: "flex h-10 flex-1 items-center justify-center gap-1 rounded-xl bg-[#22B15D] text-sm font-bold text-white hover:bg-[#1a964d] cursor-pointer",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), "A+"]
-						})]
-					})] })]
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "mb-1.5 flex items-center justify-between text-xs font-semibold text-[#111111]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Arabic (IndoPak)" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "tabular-nums text-[#166534]",
+								children: [Math.round(arabicScale * 100), "%"]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => adjustArabicScale(-.1),
+								className: "flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-[#22B15D]/35 bg-[#f0fbf4] text-sm font-bold text-[#166534] hover:bg-[#e1f6e9] cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Minus, { className: "h-4 w-4" }), "A-"]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => adjustArabicScale(.1),
+								className: "flex h-10 flex-1 items-center justify-center gap-1 rounded-xl bg-[#22B15D] text-sm font-bold text-white hover:bg-[#1a964d] cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), "A+"]
+							})]
+						})] }),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "mb-1.5 flex items-center justify-between text-xs font-semibold text-[#111111]",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "Urdu (Tarjuma)" }), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+								className: "tabular-nums text-[#166534]",
+								children: [Math.round(urduScale * 100), "%"]
+							})]
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "flex items-center gap-2.5",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => adjustUrduScale(-.1),
+								className: "flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-[#22B15D]/35 bg-[#f0fbf4] text-sm font-bold text-[#166534] hover:bg-[#e1f6e9] cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Minus, { className: "h-4 w-4" }), "A-"]
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+								type: "button",
+								onClick: () => adjustUrduScale(.1),
+								className: "flex h-10 flex-1 items-center justify-center gap-1 rounded-xl bg-[#22B15D] text-sm font-bold text-white hover:bg-[#1a964d] cursor-pointer",
+								children: [/* @__PURE__ */ import_jsx_runtime.jsx(Plus, { className: "h-4 w-4" }), "A+"]
+							})]
+						})] }),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "border-t border-black/10 pt-3",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "mb-2 flex items-center justify-between gap-2",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-xs font-bold text-[#166534]",
+										children: "Lafz Sikhane Wala Qari"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+										className: "text-[11px] font-semibold text-[#9a7617]",
+										children: activeTeacher.shortLabel
+									})]
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+									className: "space-y-1.5",
+									children: WORD_TEACHERS.map((t) => {
+										const selected = t.id === wordTeacherId;
+										return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+											type: "button",
+											onClick: () => onChangeWordTeacher(t.id),
+											"aria-pressed": selected,
+											className: `flex w-full items-center justify-between gap-2 rounded-xl border px-3 py-2 text-left transition-colors cursor-pointer ${selected ? "border-[#d4af37] bg-[#0a3626] text-white" : "border-black/10 bg-[#f9faf9] text-[#111111] hover:bg-[#f0fbf4]"}`,
+											children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+												className: "min-w-0",
+												children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+													className: "flex items-center gap-1.5 text-xs font-bold",
+													children: [
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: selected ? "text-[#f0cf6e]" : "text-[#166534]",
+															children: t.shortLabel
+														}),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "•" }),
+														/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+															className: "truncate",
+															children: t.name
+														})
+													]
+												}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+													className: `mt-0.5 text-[11px] leading-snug ${selected ? "text-emerald-100/85" : "text-[#4b5563]"}`,
+													children: t.description
+												})]
+											}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+												className: `flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${selected ? "border-[#f0cf6e] bg-[#d4af37] text-[#062118]" : "border-black/15 bg-white text-transparent"}`,
+												"aria-hidden": "true",
+												children: /* @__PURE__ */ import_jsx_runtime.jsx(Check, { className: "h-3.5 w-3.5 stroke-[3]" })
+											})]
+										}, t.id);
+									})
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+									className: "mt-3",
+									children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "mb-1.5 text-[11px] font-semibold text-[#111111]",
+										children: "Mashq ke liye dohrao (Repeat)"
+									}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+										className: "grid grid-cols-3 gap-2",
+										children: WORD_REPEAT_OPTIONS.map((cnt) => {
+											const active = wordRepeatCount === cnt;
+											return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+												type: "button",
+												onClick: () => onChangeWordRepeat(cnt),
+												"aria-pressed": active,
+												className: `h-9 rounded-xl border text-xs font-bold transition-colors cursor-pointer ${active ? "border-[#d4af37] bg-[#d4af37] text-[#062118]" : "border-[#22B15D]/30 bg-[#f0fbf4] text-[#166534] hover:bg-[#e1f6e9]"}`,
+												children: [
+													cnt,
+													" time",
+													cnt > 1 ? "s" : ""
+												]
+											}, cnt);
+										})
+									})]
+								})
+							]
+						})
+					]
 				})]
 			}),
-			audioDrawerOpen && /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "fixed inset-x-0 bottom-[96px] z-40 mx-auto w-[calc(100%-2rem)] max-w-lg rounded-2xl border border-[#e5c158]/50 bg-white px-4 py-3 shadow-[0_-6px_28px_rgba(0,0,0,0.14)]",
-				children: [
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "flex items-center justify-between gap-2",
-						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-							className: "min-w-0",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-								className: "truncate text-xs font-bold text-[#166534]",
-								children: activeQari.name
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-								className: "text-[11px] text-[#7A756C] tabular-nums",
-								children: [
-									displaySurahName,
-									" • Verse ",
-									currentVerseDisplay,
-									" of ",
-									surah.numberOfAyahs,
-									cachedCount > 0 ? ` • ${cachedCount} saved` : ""
-								]
-							})]
-						}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+			audioDrawerOpen && (() => {
+				const shortReciterName = getShortReciterName(qariId, activeQari.name);
+				const safeDuration = Number.isFinite(audioDuration) && audioDuration > 0 ? audioDuration : 0;
+				const clampedTime = safeDuration > 0 ? Math.min(audioCurrentTime, safeDuration) : 0;
+				const progressPct = safeDuration > 0 ? Math.min(100, clampedTime / safeDuration * 100) : 0;
+				const isActivelyPlaying = playingAyah !== null && !isAudioPaused;
+				const isOfflineComplete = cachedCount === surah.numberOfAyahs;
+				const disablePrev = currentVerseDisplay <= 1 && repeatMode !== "surah";
+				const disableNext = currentVerseDisplay >= surah.numberOfAyahs && repeatMode !== "surah";
+				return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+					role: "region",
+					"aria-label": `${displaySurahName} audio player`,
+					className: "fixed inset-x-0 bottom-[96px] z-40 mx-auto w-[calc(100%-1.5rem)] max-w-md overflow-hidden rounded-[22px] bg-gradient-to-br from-[#076c47] via-[#045b3c] to-[#01472f] px-4 pb-3.5 pt-3.5 text-white shadow-[0_14px_34px_rgba(1,50,32,0.38)]",
+					children: [
+						/* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
+							"aria-hidden": "true",
+							viewBox: "0 0 180 180",
+							className: "pointer-events-none absolute -right-10 -top-10 h-44 w-44 text-[#58be8e] opacity-[0.18]",
+							fill: "none",
+							stroke: "currentColor",
+							strokeWidth: "1.2",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+									cx: "90",
+									cy: "90",
+									r: "78"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+									cx: "90",
+									cy: "90",
+									r: "64"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+									cx: "90",
+									cy: "90",
+									r: "46"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+									x: "42",
+									y: "42",
+									width: "96",
+									height: "96"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+									x: "42",
+									y: "42",
+									width: "96",
+									height: "96",
+									transform: "rotate(45 90 90)"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+									x: "52",
+									y: "52",
+									width: "76",
+									height: "76",
+									transform: "rotate(22.5 90 90)"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("rect", {
+									x: "52",
+									y: "52",
+									width: "76",
+									height: "76",
+									transform: "rotate(67.5 90 90)"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("polygon", { points: "90,14 106,62 156,62 115,92 130,142 90,112 50,142 65,92 24,62 74,62" })
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
 							onClick: () => setAudioDrawerOpen(false),
-							"aria-label": "Hide audio player",
-							className: "flex h-7 w-7 items-center justify-center rounded-full text-[#111111] hover:bg-black/5 cursor-pointer",
-							children: /* @__PURE__ */ import_jsx_runtime.jsx(X, { className: "h-4 w-4" })
-						})]
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "mt-2.5 flex flex-wrap items-center gap-2",
-						children: [!isPlayingFullSurah && playingAyah === null ? /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => onPlayAyah(currentVerseDisplay, true),
-							className: "inline-flex h-10 items-center gap-1.5 rounded-full bg-[#22B15D] px-4 text-xs font-bold text-white hover:bg-[#1a964d] cursor-pointer",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Play, {
-								className: "h-3.5 w-3.5 fill-white",
+							"aria-label": "Close audio player",
+							className: "absolute right-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full text-white/95 transition-colors hover:bg-white/10 cursor-pointer",
+							children: /* @__PURE__ */ import_jsx_runtime.jsx(X, {
+								className: "h-5 w-5 stroke-[2.2]",
 								"aria-hidden": "true"
-							}), "Play Surah"]
-						}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: onTogglePause,
-							className: "inline-flex h-10 items-center gap-1.5 rounded-full bg-[#22B15D] px-4 text-xs font-bold text-white hover:bg-[#1a964d] cursor-pointer",
-							children: [isAudioPaused ? /* @__PURE__ */ import_jsx_runtime.jsx(Play, {
-								className: "h-3.5 w-3.5 fill-white",
-								"aria-hidden": "true"
-							}) : /* @__PURE__ */ import_jsx_runtime.jsx(Pause, {
-								className: "h-3.5 w-3.5 fill-white",
-								"aria-hidden": "true"
-							}), isAudioPaused ? "Resume" : "Pause"]
-						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: onStopTilawat,
-							className: "inline-flex h-10 items-center gap-1 rounded-full border border-black/15 bg-white px-3.5 text-xs font-semibold text-[#111111] hover:bg-black/5 cursor-pointer",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Square, {
-								className: "h-3 w-3 fill-current",
-								"aria-hidden": "true"
-							}), "Stop"]
-						})] }), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
-							type: "button",
-							onClick: onSaveOffline,
-							disabled: !!savingSurahProgress || cachedCount === surah.numberOfAyahs,
-							className: "ml-auto inline-flex h-10 items-center gap-1.5 rounded-full border border-[#22B15D]/35 bg-[#f0fbf4] px-3.5 text-xs font-semibold text-[#166534] disabled:opacity-65 cursor-pointer",
-							children: cachedCount === surah.numberOfAyahs ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, {
-								className: "h-3.5 w-3.5 text-[#22B15D]",
-								"aria-hidden": "true"
-							}), "Saved"] }) : savingSurahProgress ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "tabular-nums",
+							})
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "relative z-10 flex items-start gap-3.5 pr-7",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
+								src: "/assets/player-quran-thumb.jpg",
+								alt: "Al-Quran Kareem",
+								className: "h-[86px] w-[86px] shrink-0 rounded-full object-cover shadow-[0_6px_18px_rgba(0,0,0,0.34)]"
+							}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "min-w-0 flex-1 pt-0.5",
 								children: [
-									savingSurahProgress.done,
-									"/",
-									savingSurahProgress.total
+									/* @__PURE__ */ import_jsx_runtime.jsx("h3", {
+										className: "truncate text-[20px] font-bold leading-tight tracking-tight text-white",
+										children: displaySurahName
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "mt-0.5 truncate text-[11px] font-medium uppercase tracking-[0.16em] text-[#e1f2e7]/90",
+										children: ["BY ", shortReciterName]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("p", {
+										className: "mt-0.5 text-[11px] font-normal text-[#d4ebdd]/85 tabular-nums",
+										children: [
+											"Ayah ",
+											currentVerseDisplay,
+											" of ",
+											surah.numberOfAyahs
+										]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										className: "mt-2",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("input", {
+											type: "range",
+											min: 0,
+											max: safeDuration > 0 ? safeDuration : 1,
+											step: .1,
+											value: clampedTime,
+											disabled: safeDuration <= 0,
+											"aria-label": "Seek ayah audio",
+											onChange: (e) => onSeekAudio(Number(e.target.value)),
+											className: "h-1.5 w-full cursor-pointer appearance-none rounded-full bg-white/25 accent-white disabled:cursor-default disabled:opacity-75 [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-[0_1px_5px_rgba(0,0,0,0.35)] [&::-moz-range-thumb]:h-3.5 [&::-moz-range-thumb]:w-3.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:shadow-[0_1px_5px_rgba(0,0,0,0.35)]",
+											style: { background: `linear-gradient(to right, #3bd13f 0%, #9be638 ${progressPct}%, rgba(218,240,226,0.32) ${progressPct}%, rgba(218,240,226,0.32) 100%)` }
+										}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+											className: "mt-1 flex items-center justify-between text-[10px] font-normal text-[#d9eee0]/90 tabular-nums",
+											children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatPlayerTime(clampedTime) }), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: formatPlayerTime(safeDuration) })]
+										})]
+									})
 								]
-							}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
-								className: "h-3.5 w-3.5",
-								"aria-hidden": "true"
-							}), "Save Audio"] })
-						})]
-					}),
-					audioStatusNote && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "mt-2 text-[11px] font-medium text-[#166534]",
-						children: audioStatusNote
-					})
-				]
-			}),
+							})]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "relative z-10 mt-2.5 flex items-center justify-center gap-7",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => onPrevAyah(currentVerseDisplay),
+									disabled: disablePrev,
+									"aria-label": "Previous Ayah",
+									className: "flex h-10 w-10 items-center justify-center rounded-full text-white transition-transform hover:bg-white/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(SkipBack, {
+										className: "h-6 w-6 fill-white stroke-white",
+										"aria-hidden": "true"
+									})
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => {
+										if (playingAyah === null) onPlayAyah(currentVerseDisplay, true);
+										else onTogglePause();
+									},
+									"aria-label": isActivelyPlaying ? "Pause recitation" : "Play recitation",
+									className: "flex h-[56px] w-[56px] items-center justify-center rounded-full bg-[#faf7ec] text-[#035135] shadow-[0_6px_16px_rgba(0,0,0,0.22)] transition-transform active:scale-95 cursor-pointer",
+									children: isActivelyPlaying ? /* @__PURE__ */ import_jsx_runtime.jsx(Pause, {
+										className: "h-6 w-6 fill-[#035135] stroke-[#035135]",
+										"aria-hidden": "true"
+									}) : /* @__PURE__ */ import_jsx_runtime.jsx(Play, {
+										className: "ml-0.5 h-6 w-6 fill-[#035135] stroke-[#035135]",
+										"aria-hidden": "true"
+									})
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+									type: "button",
+									onClick: () => onNextAyah(currentVerseDisplay),
+									disabled: disableNext,
+									"aria-label": "Next Ayah",
+									className: "flex h-10 w-10 items-center justify-center rounded-full text-white transition-transform hover:bg-white/10 active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 cursor-pointer",
+									children: /* @__PURE__ */ import_jsx_runtime.jsx(SkipForward, {
+										className: "h-6 w-6 fill-white stroke-white",
+										"aria-hidden": "true"
+									})
+								})
+							]
+						}),
+						/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "relative z-10 mt-3 border-t border-white/20 pt-3",
+							children: /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+								className: "flex flex-wrap items-center justify-between gap-1",
+								children: [
+									/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+										type: "button",
+										onClick: onCycleRepeat,
+										"aria-label": `Repeat mode: ${repeatMode}`,
+										className: `inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 text-[9.5px] font-medium uppercase tracking-wide transition-colors cursor-pointer ${repeatMode === "off" ? "text-white/95 hover:bg-white/10" : "bg-white/18 text-white ring-1 ring-white/40"}`,
+										children: [repeatMode === "ayah" ? /* @__PURE__ */ import_jsx_runtime.jsx(Repeat1, {
+											className: "h-3.5 w-3.5 stroke-[2]",
+											"aria-hidden": "true"
+										}) : /* @__PURE__ */ import_jsx_runtime.jsx(Repeat, {
+											className: "h-3.5 w-3.5 stroke-[2]",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: repeatMode === "off" ? "REPEAT" : repeatMode === "ayah" ? "REPEAT 1" : "REPEAT ALL" })]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+										role: "group",
+										"aria-label": "Reciter voice toggle",
+										className: "flex h-8 shrink-0 items-center overflow-hidden rounded-full border border-white/30 bg-[#024830]/75 p-0.5",
+										children: [/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onSelectReciterGender("male"),
+											"aria-pressed": reciterGender === "male",
+											className: `inline-flex h-full items-center whitespace-nowrap rounded-full px-2 text-[9.5px] font-semibold uppercase tracking-wide transition-colors cursor-pointer ${reciterGender === "male" ? "bg-[#faf7ec] text-[#05583a]" : "text-white/90 hover:text-white"}`,
+											children: "MALE QARI"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+											type: "button",
+											onClick: () => onSelectReciterGender("female"),
+											"aria-pressed": reciterGender === "female",
+											className: `inline-flex h-full items-center whitespace-nowrap rounded-full px-2 text-[9.5px] font-semibold uppercase tracking-wide transition-colors cursor-pointer ${reciterGender === "female" ? "bg-[#faf7ec] text-[#05583a]" : "text-white/90 hover:text-white"}`,
+											children: "FEMALE"
+										})]
+									}),
+									/* @__PURE__ */ import_jsx_runtime.jsx("button", {
+										type: "button",
+										onClick: onSaveOffline,
+										disabled: !!savingSurahProgress || isOfflineComplete,
+										"aria-label": isOfflineComplete ? "Surah saved offline" : "Save Surah offline",
+										className: `inline-flex h-8 shrink-0 items-center gap-1 whitespace-nowrap rounded-full px-1.5 text-[9.5px] font-medium uppercase tracking-wide transition-colors disabled:opacity-90 cursor-pointer ${isOfflineComplete ? "bg-white/18 text-white ring-1 ring-white/40" : "text-white/95 hover:bg-white/10"}`,
+										children: isOfflineComplete ? /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(CircleCheck, {
+											className: "h-3.5 w-3.5 stroke-[2]",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "SAVED" })] }) : savingSurahProgress ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
+											className: "tabular-nums",
+											children: [
+												savingSurahProgress.done,
+												"/",
+												savingSurahProgress.total
+											]
+										}) : /* @__PURE__ */ import_jsx_runtime.jsxs(import_jsx_runtime.Fragment, { children: [/* @__PURE__ */ import_jsx_runtime.jsx(Download, {
+											className: "h-3.5 w-3.5 stroke-[2]",
+											"aria-hidden": "true"
+										}), /* @__PURE__ */ import_jsx_runtime.jsx("span", { children: "OFFLINE" })] })
+									})
+								]
+							})
+						}),
+						audioStatusNote && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "relative z-10 mt-2.5 rounded-xl bg-black/20 px-3 py-1.5 text-center text-[10.5px] leading-snug font-medium text-[#e9f7ee]",
+							children: audioStatusNote
+						})
+					]
+				});
+			})(),
 			/* @__PURE__ */ import_jsx_runtime.jsx("nav", {
 				"aria-label": "Surah reader actions",
 				className: "fixed inset-x-0 bottom-0 z-40 border-t border-black/[0.06] bg-white pb-safe shadow-[0_-4px_18px_rgba(0,0,0,0.05)]",
@@ -20743,6 +21178,8 @@ function SurahReaderView({ surah, indoPakArabicMap, romanTranslitMap, jalandhryU
 	});
 }
 // src/components/QuranView.tsx
+var KEY_WORD_TEACHER = "aqk_word_teacher_v1";
+var KEY_WORD_REPEAT = "aqk_word_repeat_v1";
 function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "alafasy", tarjumaMode = "urdu", textScale = 1, onChangeTextScale, favoriteSurahs = [], onToggleFavoriteSurah, backHandlerRef }) {
 	const [surahs, setSurahs] = import_react.useState([]);
 	const [loadingList, setLoadingList] = import_react.useState(true);
@@ -20754,12 +21191,48 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 	const [surahError, setSurahError] = import_react.useState(null);
 	const [selectedWordKey, setSelectedWordKey] = import_react.useState(null);
 	const [selectedWordInfo, setSelectedWordInfo] = import_react.useState(null);
+	const lastWordParamsRef = import_react.useRef(null);
+	const [wordTeacherId, setWordTeacherId] = import_react.useState(() => {
+		try {
+			const saved = localStorage.getItem(KEY_WORD_TEACHER);
+			if (saved === "husary-muallim" || saved === "alafasy-teacher" || saved === "minshawi-teacher" || saved === "basit-teacher") return saved;
+		} catch {}
+		return "husary-muallim";
+	});
+	const [wordRepeatCount, setWordRepeatCount] = import_react.useState(() => {
+		try {
+			const v = Number(localStorage.getItem(KEY_WORD_REPEAT));
+			if (v === 1 || v === 2 || v === 3) return v;
+		} catch {}
+		return 1;
+	});
+	import_react.useEffect(() => {
+		try {
+			localStorage.setItem(KEY_WORD_TEACHER, wordTeacherId);
+		} catch {}
+	}, [wordTeacherId]);
+	import_react.useEffect(() => {
+		try {
+			localStorage.setItem(KEY_WORD_REPEAT, String(wordRepeatCount));
+		} catch {}
+	}, [wordRepeatCount]);
 	const audioRef = import_react.useRef(null);
 	const objUrlRef = import_react.useRef(null);
 	const playFullSurahRef = import_react.useRef(false);
 	const [playingAyah, setPlayingAyah] = import_react.useState(null);
 	const [isAudioPaused, setIsAudioPaused] = import_react.useState(false);
 	const [isPlayingFullSurah, setIsPlayingFullSurah] = import_react.useState(false);
+	const [audioCurrentTime, setAudioCurrentTime] = import_react.useState(0);
+	const [audioDuration, setAudioDuration] = import_react.useState(0);
+	const [repeatMode, setRepeatMode] = import_react.useState(() => {
+		try {
+			const saved = localStorage.getItem("aqk_audio_repeat_v1");
+			if (saved === "off" || saved === "ayah" || saved === "surah") return saved;
+		} catch {}
+		return "off";
+	});
+	const repeatModeRef = import_react.useRef(repeatMode);
+	const [reciterGender, setReciterGender] = import_react.useState("male");
 	const [audioStatusNote, setAudioStatusNote] = import_react.useState(null);
 	const [cachedAyahs, setCachedAyahs] = import_react.useState({});
 	const [savingSurahProgress, setSavingSurahProgress] = import_react.useState(null);
@@ -20769,6 +21242,12 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 	const [romanTranslitMap, setRomanTranslitMap] = import_react.useState(null);
 	const [jalandhryUrduMap, setJalandhryUrduMap] = import_react.useState(null);
 	const [initialVerseNum, setInitialVerseNum] = import_react.useState(1);
+	import_react.useEffect(() => {
+		repeatModeRef.current = repeatMode;
+		try {
+			localStorage.setItem("aqk_audio_repeat_v1", repeatMode);
+		} catch {}
+	}, [repeatMode]);
 	const activeQari = import_react.useMemo(() => getQariById(qariId), [qariId]);
 	const activeSurahRef = import_react.useRef(null);
 	import_react.useEffect(() => {
@@ -20779,6 +21258,8 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 		setIsPlayingFullSurah(false);
 		setPlayingAyah(null);
 		setIsAudioPaused(false);
+		setAudioCurrentTime(0);
+		setAudioDuration(0);
 		setAudioStatusNote(null);
 		if (audioRef.current) {
 			audioRef.current.pause();
@@ -20961,6 +21442,8 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 		setIsPlayingFullSurah(continueChain);
 		setPlayingAyah(ayahNumber);
 		setIsAudioPaused(false);
+		setAudioCurrentTime(0);
+		setAudioDuration(0);
 		setAudioStatusNote(null);
 		onUpdateLastRead({
 			surahNumber: surah.number,
@@ -20979,10 +21462,20 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 		const src = cachedUrl || url;
 		if (cachedUrl) objUrlRef.current = cachedUrl;
 		const handleNextOrEnd = () => {
-			if (playFullSurahRef.current && activeSurahRef.current) {
+			if (audioRef.current !== audio) return;
+			const currentSurah = activeSurahRef.current;
+			if (repeatModeRef.current === "ayah" && currentSurah) {
+				playAyahAudio(currentSurah, ayahNumber, playFullSurahRef.current);
+				return;
+			}
+			if (playFullSurahRef.current && currentSurah) {
 				const nextNum = ayahNumber + 1;
-				if (nextNum <= activeSurahRef.current.numberOfAyahs) {
-					playAyahAudio(activeSurahRef.current, nextNum, true);
+				if (nextNum <= currentSurah.numberOfAyahs) {
+					playAyahAudio(currentSurah, nextNum, true);
+					return;
+				}
+				if (repeatModeRef.current === "surah") {
+					playAyahAudio(currentSurah, 1, true);
 					return;
 				}
 			}
@@ -20990,14 +21483,27 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 		};
 		const audio = new Audio(src);
 		audioRef.current = audio;
+		const syncDuration = () => {
+			if (audioRef.current !== audio) return;
+			if (Number.isFinite(audio.duration) && audio.duration > 0) setAudioDuration(audio.duration);
+		};
+		audio.onloadedmetadata = syncDuration;
+		audio.ondurationchange = syncDuration;
+		audio.ontimeupdate = () => {
+			if (audioRef.current !== audio) return;
+			setAudioCurrentTime(audio.currentTime || 0);
+			if (Number.isFinite(audio.duration) && audio.duration > 0) setAudioDuration(audio.duration);
+		};
 		audio.onended = handleNextOrEnd;
 		audio.onerror = () => {
+			if (audioRef.current !== audio) return;
 			setPlayingAyah(null);
 			setIsPlayingFullSurah(false);
-			setAudioStatusNote(`${activeQari.name} ki yeh Ayat offline save nahi hai — ek dafa internet se Play ya Save Audio karein.`);
+			setAudioStatusNote(`${activeQari.name} ki yeh Ayat offline save nahi hai — ek dafa internet se Play ya Offline Save karein.`);
 		};
 		try {
 			await audio.play();
+			if (audioRef.current !== audio) return;
 			if (!cachedUrl) cacheAudioUrl(url, QURAN_AUDIO_CACHE).then((saved) => {
 				if (saved) setCachedAyahs((prev) => ({
 					...prev,
@@ -21005,9 +21511,10 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 				}));
 			});
 		} catch {
+			if (audioRef.current !== audio) return;
 			setPlayingAyah(null);
 			setIsPlayingFullSurah(false);
-			setAudioStatusNote(`${activeQari.name} ki recording chalane ke liye internet check karein ya pehle Save Audio dabayein.`);
+			setAudioStatusNote(`${activeQari.name} ki recording chalane ke liye internet check karein ya pehle Offline Save dabayein.`);
 		}
 	}, [
 		activeQari.name,
@@ -21025,6 +21532,36 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 			setIsAudioPaused(true);
 		}
 	};
+	const handleSeekAudio = import_react.useCallback((seconds) => {
+		const audio = audioRef.current;
+		if (!audio || !Number.isFinite(seconds)) return;
+		const maxTime = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : seconds;
+		const clamped = Math.max(0, Math.min(seconds, maxTime));
+		audio.currentTime = clamped;
+		setAudioCurrentTime(clamped);
+	}, []);
+	const handlePrevAyah = import_react.useCallback((fromAyah) => {
+		if (!activeSurah) return;
+		const target = fromAyah > 1 ? fromAyah - 1 : repeatModeRef.current === "surah" ? activeSurah.numberOfAyahs : 1;
+		playAyahAudio(activeSurah, target, true);
+	}, [activeSurah, playAyahAudio]);
+	const handleNextAyah = import_react.useCallback((fromAyah) => {
+		if (!activeSurah) return;
+		const target = fromAyah < activeSurah.numberOfAyahs ? fromAyah + 1 : repeatModeRef.current === "surah" ? 1 : activeSurah.numberOfAyahs;
+		playAyahAudio(activeSurah, target, true);
+	}, [activeSurah, playAyahAudio]);
+	const handleCycleRepeat = import_react.useCallback(() => {
+		setRepeatMode((prev) => {
+			const next = prev === "off" ? "ayah" : prev === "ayah" ? "surah" : "off";
+			repeatModeRef.current = next;
+			return next;
+		});
+	}, []);
+	const handleSelectReciterGender = import_react.useCallback((gender) => {
+		setReciterGender(gender);
+		if (gender === "female") setAudioStatusNote("Female Qari'ah ki poori 114 Surah recording online available nahi hai — abhi real Male Qari chal raha hai.");
+		else setAudioStatusNote(null);
+	}, []);
 	const handleSaveSurahOffline = async () => {
 		if (!activeSurah || savingSurahProgress) return;
 		const total = activeSurah.numberOfAyahs;
@@ -21059,10 +21596,20 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 			arabic: arabicRaw,
 			roman
 		});
+		lastWordParamsRef.current = {
+			surahNumber,
+			ayahNumber,
+			rawIndex1,
+			wordOrdinal1,
+			arabicRaw,
+			roman
+		};
 		const ayahObj = activeSurah?.ayahs.find((a) => a.n === ayahNumber);
-		const totalWordsInAyah = ayahObj ? tokenizeAyahWords(ayahObj.ar).filter((w) => w.isClickable).length : 6;
-		playSelectedQariWord({
-			qariId,
+		const displayArabic = indoPakArabicMap?.[ayahNumber] ?? ayahObj?.ar ?? "";
+		const totalWordsInAyah = displayArabic ? tokenizeAyahWords(displayArabic).filter((w) => w.isClickable).length : 6;
+		playWordWithTeacher({
+			teacherId: wordTeacherId,
+			repeatCount: wordRepeatCount,
 			surahNumber,
 			ayahNumber,
 			surahSegments,
@@ -21071,6 +21618,11 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 			fallbackWbwUrl: getWordAudioUrl(surahNumber, ayahNumber, rawIndex1),
 			onStatus: (msg) => setAudioStatusNote(msg)
 		});
+	};
+	const handleReplaySelectedWord = () => {
+		const p = lastWordParamsRef.current;
+		if (!p) return;
+		handleWordClick(p.surahNumber, p.ayahNumber, p.rawIndex1, p.wordOrdinal1, p.arabicRaw, p.roman);
 	};
 	const filteredSurahs = import_react.useMemo(() => {
 		const q = search.trim().toLowerCase();
@@ -21094,11 +21646,23 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 		playingAyah,
 		isAudioPaused,
 		isPlayingFullSurah,
+		audioCurrentTime,
+		audioDuration,
+		repeatMode,
+		reciterGender,
 		audioStatusNote,
 		cachedAyahs,
 		savingSurahProgress,
 		selectedWordKey,
 		selectedWordInfo,
+		wordTeacherId,
+		onChangeWordTeacher: (id) => {
+			stopWordAudio();
+			setWordTeacherId(id);
+		},
+		wordRepeatCount,
+		onChangeWordRepeat: setWordRepeatCount,
+		onReplaySelectedWord: handleReplaySelectedWord,
 		isBookmarked: favoriteSurahs.includes(activeSurah.number),
 		onToggleBookmark: () => onToggleFavoriteSurah?.(activeSurah.number),
 		onBack: () => {
@@ -21108,6 +21672,7 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 			setSurahError(null);
 			setSelectedWordKey(null);
 			setSelectedWordInfo(null);
+			lastWordParamsRef.current = null;
 			setIndoPakArabicMap(null);
 			setRomanTranslitMap(null);
 			setJalandhryUrduMap(null);
@@ -21115,11 +21680,18 @@ function QuranView({ lastRead, onUpdateLastRead, initialOpenSurah, qariId = "ala
 		onPlayAyah: (ayahNum, continueChain) => void playAyahAudio(activeSurah, ayahNum, continueChain),
 		onTogglePause: togglePauseTilawat,
 		onStopTilawat: stopTilawat,
+		onSeekAudio: handleSeekAudio,
+		onPrevAyah: handlePrevAyah,
+		onNextAyah: handleNextAyah,
+		onCycleRepeat: handleCycleRepeat,
+		onSelectReciterGender: handleSelectReciterGender,
 		onSaveOffline: () => void handleSaveSurahOffline(),
 		onWordClick: handleWordClick,
 		onClearSelectedWord: () => {
+			stopWordAudio();
 			setSelectedWordKey(null);
 			setSelectedWordInfo(null);
+			lastWordParamsRef.current = null;
 		},
 		initialVerseNumber: initialVerseNum
 	});
@@ -21395,14 +21967,11 @@ function computeRamadanCountdown(location, namazMethod, now) {
 	};
 }
 // src/components/RamzanView.tsx
-var SEHRI_DUA_AUDIO = "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Sehar.mp3";
-var IFTARI_DUA_AUDIO = "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Ramzan.mp3";
-var DAILY_DUA_AUDIO = "https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Ramzan.mp3";
+var IFTARI_DUA_AUDIO = "/audio/ramzan/iftar-ki-dua.mp3";
 var SEHRI_DUA = {
 	arabic: "وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ",
 	urdu: "اور میں نے ماہِ رمضان کے کل کے روزے کی نیت کی۔",
-	english: "I intend to keep tomorrow’s fast in the month of Ramadan.",
-	audioUrl: SEHRI_DUA_AUDIO
+	english: "I intend to keep tomorrow’s fast in the month of Ramadan."
 };
 var IFTARI_DUA = {
 	arabic: "اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ وَعَلَيْكَ تَوَكَّلْتُ",
@@ -21446,6 +22015,7 @@ function RamzanView({ now, location, namazMethod, schedule, ramzanAlarms, onChan
 	const defaultDay = timetable.currentRamadanDay;
 	const [selectedDay, setSelectedDay] = import_react.useState(defaultDay);
 	const activeDailyDua = RAMZAN_DAILY_DUAS[selectedDay] ?? RAMZAN_DAILY_DUAS[1];
+	const dailyDuaAudioUrl = `/audio/ramzan/ramzan-day-${selectedDay}.mp3`;
 	const hijriDateText = import_react.useMemo(() => formatHijriDate(now), [now]);
 	const englishDateText = import_react.useMemo(() => formatEnglishDate(now), [now]);
 	const audioRef = import_react.useRef(null);
@@ -21463,22 +22033,20 @@ function RamzanView({ now, location, namazMethod, schedule, ramzanAlarms, onChan
 	const downloadControllersRef = import_react.useRef({});
 	import_react.useEffect(() => {
 		let active = true;
-		const uniqueUrls = Array.from(/* @__PURE__ */ new Set([
-			DAILY_DUA_AUDIO,
-			SEHRI_DUA_AUDIO,
-			IFTARI_DUA_AUDIO
-		]));
+		const uniqueUrls = Array.from(/* @__PURE__ */ new Set([dailyDuaAudioUrl, IFTARI_DUA_AUDIO]));
 		(async () => {
 			const results = await Promise.all(uniqueUrls.map(async (u) => [u, await isAudioCached(u, DUA_AUDIO_CACHE)]));
 			if (!active) return;
-			const next = {};
-			for (const [u, ok] of results) if (ok) next[u] = true;
-			setCachedUrls(next);
+			setCachedUrls((prev) => {
+				const next = { ...prev };
+				for (const [u, ok] of results) if (ok) next[u] = true;
+				return next;
+			});
 		})();
 		return () => {
 			active = false;
 		};
-	}, []);
+	}, [dailyDuaAudioUrl]);
 	const stopAudio = import_react.useCallback(() => {
 		playSessionRef.current += 1;
 		if (audioRef.current) {
@@ -21998,7 +22566,10 @@ function RamzanView({ now, location, namazMethod, schedule, ramzanAlarms, onChan
 							]
 						})] }), selectedDay !== defaultDay && /* @__PURE__ */ import_jsx_runtime.jsx("button", {
 							type: "button",
-							onClick: () => setSelectedDay(defaultDay),
+							onClick: () => {
+								if (playingSlot === "daily") stopAudio();
+								setSelectedDay(defaultDay);
+							},
 							className: "rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 py-1.5 text-[11px] font-semibold text-[#f0cf6e] cursor-pointer",
 							children: "Aaj par jayein"
 						})]
@@ -22024,14 +22595,17 @@ function RamzanView({ now, location, namazMethod, schedule, ramzanAlarms, onChan
 								className: "mt-3 border-t border-[#d4af37]/15 pt-3 text-sm leading-relaxed text-emerald-50/90",
 								children: activeDailyDua.english
 							}),
-							renderAudioControls("daily", DAILY_DUA_AUDIO)
+							renderAudioControls("daily", dailyDuaAudioUrl)
 						]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 						className: "mt-4 grid grid-cols-2 gap-3",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
-							onClick: () => setSelectedDay((d) => d > 1 ? d - 1 : 1),
+							onClick: () => {
+								if (playingSlot === "daily") stopAudio();
+								setSelectedDay((d) => d > 1 ? d - 1 : 1);
+							},
 							disabled: selectedDay <= 1,
 							className: "inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#0f3d2c] px-3 text-xs font-bold text-[#f7f4eb] hover:bg-[#15513b] disabled:opacity-40 cursor-pointer",
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx(ChevronLeft, {
@@ -22040,7 +22614,10 @@ function RamzanView({ now, location, namazMethod, schedule, ramzanAlarms, onChan
 							}), "Previous Day"]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
-							onClick: () => setSelectedDay((d) => d < 30 ? d + 1 : 30),
+							onClick: () => {
+								if (playingSlot === "daily") stopAudio();
+								setSelectedDay((d) => d < 30 ? d + 1 : 30);
+							},
 							disabled: selectedDay >= 30,
 							className: "inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#0f3d2c] px-3 text-xs font-bold text-[#f7f4eb] hover:bg-[#15513b] disabled:opacity-40 cursor-pointer",
 							children: ["Next Day", /* @__PURE__ */ import_jsx_runtime.jsx(ChevronRight, {
@@ -22080,7 +22657,10 @@ function RamzanView({ now, location, namazMethod, schedule, ramzanAlarms, onChan
 							className: "mt-2 text-xs leading-relaxed text-emerald-100/85",
 							children: SEHRI_DUA.english
 						}),
-						renderAudioControls("sehri", SEHRI_DUA.audioUrl)
+						/* @__PURE__ */ import_jsx_runtime.jsx("p", {
+							className: "mt-3 border-t border-[#d4af37]/15 pt-2.5 text-[11px] font-medium text-emerald-100/75",
+							children: "Real human audio available nahi — abhi text padhein"
+						})
 					]
 				}), /* @__PURE__ */ import_jsx_runtime.jsxs("article", {
 					className: "rounded-2xl border border-[#d4af37]/35 bg-[#0a2f22] p-5 text-[#f7f4eb] shadow-md",
@@ -23604,239 +24184,617 @@ function SettingsModal({ open, onClose, location, onChangeLocation, namazMethod,
 	});
 }
 // src/components/TasbeehView.tsx
-var ZIKR_OPTIONS = [
+var FATIMA_STEPS = [
 	{
-		id: "subhanallah",
-		label: "SubhanAllah",
-		arabic: "سُبْحَانَ اللَّهِ",
-		meaning: "اللہ پاک ہے"
+		id: "allahu-akbar",
+		step: 1,
+		label: "Allahu Akbar",
+		arabic: "اللهُ أَكْبَرُ",
+		urdu: "اللہ سب سے بڑا ہے",
+		target: 34
 	},
 	{
 		id: "alhamdulillah",
+		step: 2,
 		label: "Alhamdulillah",
 		arabic: "الْحَمْدُ لِلَّهِ",
-		meaning: "تمام تعریفیں اللہ کے لیے ہیں"
+		urdu: "تمام تعریفیں اللہ کے لیے ہیں",
+		target: 33
 	},
 	{
-		id: "allahuakbar",
-		label: "Allahu Akbar",
-		arabic: "اللَّهُ أَكْبَرُ",
-		meaning: "اللہ سب سے بڑا ہے"
+		id: "subhanallah",
+		step: 3,
+		label: "SubhanAllah",
+		arabic: "سُبْحَانَ اللهِ",
+		urdu: "اللہ پاک ہے",
+		target: 33
+	}
+];
+var ZIKR_OPTIONS = [
+	{
+		id: "tasbeeh-e-fatima",
+		label: "Tasbeeh-e-Fatima",
+		arabic: "اللهُ أَكْبَرُ",
+		urdu: "اللہ سب سے بڑا ہے",
+		defaultTarget: 33,
+		fullWidth: true,
+		isFatima: true
+	},
+	{
+		id: "salawat",
+		label: "Salawat",
+		arabic: "اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّدٍ",
+		urdu: "اے اللہ، محمد اور آلِ محمد پر درود بھیج",
+		defaultTarget: 100
 	},
 	{
 		id: "astaghfirullah",
-		label: "Astaghfirullah",
-		arabic: "أَسْتَغْفِرُ اللَّهَ",
-		meaning: "میں اللہ سے معافی مانگتا ہوں"
+		label: "Astaghfirullah Rabbi wa Atubu Ilayh",
+		arabic: "أَسْتَغْفِرُ اللهَ رَبِّي وَأَتُوبُ إِلَيْهِ",
+		urdu: "میں اپنے رب اللہ سے معافی مانگتا ہوں اور اسی کی طرف توبہ کرتا ہوں",
+		defaultTarget: 100
+	},
+	{
+		id: "la-ilaha-illallah",
+		label: "La Ilaha Illallah",
+		arabic: "لَا إِلَهَ إِلَّا اللهُ",
+		urdu: "اللہ کے سوا کوئی معبود نہیں",
+		defaultTarget: 100
+	},
+	{
+		id: "hasbunallah",
+		label: "Hasbunallah Wa Ni'mal Wakeel",
+		arabic: "حَسْبُنَا اللهُ وَنِعْمَ الْوَكِيلُ",
+		urdu: "ہمیں اللہ کافی ہے اور وہ بہترین کارساز ہے",
+		defaultTarget: 33
+	},
+	{
+		id: "amman-yujeeb",
+		label: "Amman Yujeebul Muztarra Iza Da'ahu Wa Yakshifus Soo",
+		arabic: "أَمَّنْ يُجِيبُ الْمُضْطَرَّ إِذَا دَعَاهُ وَيَكْشِفُ السُّوءَ",
+		urdu: "بھلا کون ہے جو بے قرار کی دعا قبول کرتا ہے جب وہ پکارتا ہے اور تکلیف دور کرتا ہے",
+		defaultTarget: 33
+	},
+	{
+		id: "ajjil-faraj",
+		label: "Allahumma Ajjil Le Waliyyikal Faraj",
+		arabic: "اللَّهُمَّ عَجِّلْ لِوَلِيِّكَ الْفَرَجَ",
+		urdu: "اے اللہ، اپنے ولی کے ظہور میں تعجیل فرما",
+		defaultTarget: 33
 	}
 ];
-var STORAGE_KEY = "aqk_tasbeeh_v1";
-function loadTasbeeh() {
-	try {
-		const raw = localStorage.getItem(STORAGE_KEY);
-		if (raw) {
-			const parsed = JSON.parse(raw);
-			return {
-				selectedId: parsed.selectedId || "subhanallah",
-				target: parsed.target === 100 ? 100 : 33,
-				count: typeof parsed.count === "number" ? parsed.count : 0,
-				total: typeof parsed.total === "number" ? parsed.total : 0
-			};
-		}
-	} catch {}
-	return {
-		selectedId: "subhanallah",
-		target: 33,
+var STORAGE_KEY = "aqk_tasbeeh_v2";
+function getDefaultState() {
+	const duas = {};
+	for (const item of ZIKR_OPTIONS) if (!item.isFatima) duas[item.id] = {
 		count: 0,
-		total: 0
+		target: item.defaultTarget
+	};
+	return {
+		selectedId: "tasbeeh-e-fatima",
+		fatima: {
+			stepIndex: 0,
+			counts: [
+				0,
+				0,
+				0
+			]
+		},
+		duas
 	};
 }
-function playMilestoneTone() {
+function loadTasbeehState() {
+	const fallback = getDefaultState();
 	try {
-		const Ctx = window.AudioContext || window.webkitAudioContext;
-		if (!Ctx) return;
-		const ctx = new Ctx();
-		const osc = ctx.createOscillator();
-		const gain = ctx.createGain();
-		osc.type = "sine";
-		osc.frequency.setValueAtTime(523.25, ctx.currentTime);
-		gain.gain.setValueAtTime(.08, ctx.currentTime);
-		gain.gain.exponentialRampToValueAtTime(1e-4, ctx.currentTime + .45);
-		osc.connect(gain);
-		gain.connect(ctx.destination);
-		osc.start();
-		osc.stop(ctx.currentTime + .5);
+		const raw = localStorage.getItem(STORAGE_KEY);
+		if (!raw) return fallback;
+		const parsed = JSON.parse(raw);
+		const validSelected = ZIKR_OPTIONS.some((z) => z.id === parsed.selectedId) ? parsed.selectedId : fallback.selectedId;
+		const stepRaw = parsed.fatima?.stepIndex;
+		const stepIndex = stepRaw === 1 || stepRaw === 2 ? stepRaw : 0;
+		const countsRaw = parsed.fatima?.counts;
+		const counts = [
+			typeof countsRaw?.[0] === "number" && countsRaw[0] >= 0 ? Math.min(34, Math.floor(countsRaw[0])) : 0,
+			typeof countsRaw?.[1] === "number" && countsRaw[1] >= 0 ? Math.min(33, Math.floor(countsRaw[1])) : 0,
+			typeof countsRaw?.[2] === "number" && countsRaw[2] >= 0 ? Math.min(33, Math.floor(countsRaw[2])) : 0
+		];
+		const duas = { ...fallback.duas };
+		if (parsed.duas && typeof parsed.duas === "object") for (const item of ZIKR_OPTIONS) {
+			if (item.isFatima) continue;
+			const entry = parsed.duas[item.id];
+			if (entry && typeof entry === "object") duas[item.id] = {
+				count: typeof entry.count === "number" && entry.count >= 0 ? Math.floor(entry.count) : 0,
+				target: entry.target === 33 || entry.target === 100 ? entry.target : item.defaultTarget
+			};
+		}
+		return {
+			selectedId: validSelected,
+			fatima: {
+				stepIndex,
+				counts
+			},
+			duas
+		};
+	} catch {
+		return fallback;
+	}
+}
+function triggerVibrate(enabled, pattern) {
+	if (!enabled) return;
+	try {
+		if (typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(pattern);
 	} catch {}
 }
 function TasbeehView({ vibrationEnabled = true }) {
-	const [state, setState] = import_react.useState(loadTasbeeh);
-	const [milestoneMsg, setMilestoneMsg] = import_react.useState(null);
-	const [confirmReset, setConfirmReset] = import_react.useState(false);
+	const [state, setState] = import_react.useState(loadTasbeehState);
+	const [feedbackMsg, setFeedbackMsg] = import_react.useState(null);
+	const [pulse, setPulse] = import_react.useState(false);
+	const feedbackTimerRef = import_react.useRef(null);
 	import_react.useEffect(() => {
 		try {
 			localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 		} catch {}
 	}, [state]);
-	const activeZikr = ZIKR_OPTIONS.find((z) => z.id === state.selectedId) || ZIKR_OPTIONS[0];
-	const progress = Math.min(1, state.count / state.target);
-	const radius = 114;
-	const circumference = 2 * Math.PI * radius;
-	const dashOffset = circumference * (1 - progress);
-	const handleTap = () => {
-		setConfirmReset(false);
-		const nextCount = state.count + 1;
-		const nextTotal = state.total + 1;
-		setState((prev) => ({
-			...prev,
-			count: nextCount,
-			total: nextTotal
-		}));
-		if (nextCount === 33 || nextCount === 100) {
-			if (vibrationEnabled && typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate([
-				180,
-				70,
-				180
-			]);
-			playMilestoneTone();
-			setMilestoneMsg(`MashaAllah! ${nextCount} mukammal ho gaye.`);
-			setTimeout(() => setMilestoneMsg(null), 2600);
-		} else if (vibrationEnabled && typeof navigator !== "undefined" && "vibrate" in navigator) navigator.vibrate(18);
+	import_react.useEffect(() => {
+		return () => {
+			if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+		};
+	}, []);
+	const showFeedback = (msg, ms = 2200) => {
+		setFeedbackMsg(msg);
+		if (feedbackTimerRef.current !== null) window.clearTimeout(feedbackTimerRef.current);
+		feedbackTimerRef.current = window.setTimeout(() => {
+			setFeedbackMsg(null);
+			feedbackTimerRef.current = null;
+		}, ms);
 	};
+	const selectedZikr = ZIKR_OPTIONS.find((z) => z.id === state.selectedId) || ZIKR_OPTIONS[0];
+	const isFatima = Boolean(selectedZikr.isFatima);
+	const activeStep = FATIMA_STEPS[state.fatima.stepIndex];
+	const duaProgress = state.duas[selectedZikr.id] ?? {
+		count: 0,
+		target: selectedZikr.defaultTarget
+	};
+	const currentCount = isFatima ? state.fatima.counts[state.fatima.stepIndex] : duaProgress.count;
+	const currentTarget = isFatima ? activeStep.target : duaProgress.target;
+	const displayArabic = isFatima ? activeStep.arabic : selectedZikr.arabic;
+	const displayUrdu = isFatima ? activeStep.urdu : selectedZikr.urdu;
+	const isFatimaComplete = isFatima && state.fatima.stepIndex === 2 && state.fatima.counts[2] >= FATIMA_STEPS[2].target;
+	const ratio = currentTarget > 0 ? Math.min(1, currentCount / currentTarget) : 0;
+	const radius = 104;
+	const circumference = 2 * Math.PI * radius;
+	const dashOffset = circumference * (1 - ratio);
 	const handleSelectZikr = (id) => {
-		setConfirmReset(false);
-		setMilestoneMsg(null);
+		setFeedbackMsg(null);
 		setState((prev) => ({
 			...prev,
-			selectedId: id,
-			count: 0
+			selectedId: id
+		}));
+	};
+	const handleSelectFatimaStep = (idx) => {
+		setFeedbackMsg(null);
+		setState((prev) => ({
+			...prev,
+			selectedId: "tasbeeh-e-fatima",
+			fatima: {
+				...prev.fatima,
+				stepIndex: idx
+			}
 		}));
 	};
 	const handleSelectTarget = (target) => {
-		setConfirmReset(false);
-		setState((prev) => ({
-			...prev,
-			target
-		}));
+		if (isFatima) return;
+		setFeedbackMsg(null);
+		setState((prev) => {
+			const existing = prev.duas[selectedZikr.id] ?? {
+				count: 0,
+				target: selectedZikr.defaultTarget
+			};
+			return {
+				...prev,
+				duas: {
+					...prev.duas,
+					[selectedZikr.id]: {
+						...existing,
+						target
+					}
+				}
+			};
+		});
 	};
-	const handleReset = () => {
-		if (!confirmReset && state.count > 0) {
-			setConfirmReset(true);
-			setTimeout(() => setConfirmReset(false), 3500);
+	const handleTap = () => {
+		setPulse(true);
+		window.setTimeout(() => setPulse(false), 110);
+		if (isFatima) {
+			const idx = state.fatima.stepIndex;
+			const step = FATIMA_STEPS[idx];
+			const current = state.fatima.counts[idx];
+			if (idx === 2 && current >= step.target) {
+				triggerVibrate(vibrationEnabled, 18);
+				setState((prev) => ({
+					...prev,
+					fatima: {
+						stepIndex: 0,
+						counts: [
+							1,
+							0,
+							0
+						]
+					}
+				}));
+				setFeedbackMsg(null);
+				return;
+			}
+			const nextCount = current + 1;
+			if (nextCount >= step.target) {
+				if (idx < 2) {
+					const nextIdx = idx + 1;
+					const nextStep = FATIMA_STEPS[nextIdx];
+					triggerVibrate(vibrationEnabled, [
+						140,
+						60,
+						140
+					]);
+					setState((prev) => {
+						const nextCounts = [...prev.fatima.counts];
+						nextCounts[idx] = step.target;
+						nextCounts[nextIdx] = 0;
+						return {
+							...prev,
+							fatima: {
+								stepIndex: nextIdx,
+								counts: nextCounts
+							}
+						};
+					});
+					showFeedback(`${step.label} ${step.target} mukammal — ab ${nextStep.label}`, 2400);
+				} else {
+					triggerVibrate(vibrationEnabled, [
+						220,
+						80,
+						220,
+						80,
+						220
+					]);
+					setState((prev) => {
+						const nextCounts = [...prev.fatima.counts];
+						nextCounts[2] = step.target;
+						return {
+							...prev,
+							fatima: {
+								stepIndex: 2,
+								counts: nextCounts
+							}
+						};
+					});
+					showFeedback("MashaAllah! Tasbeeh-e-Fatima mukammal", 3200);
+				}
+			} else {
+				triggerVibrate(vibrationEnabled, 18);
+				setState((prev) => {
+					const nextCounts = [...prev.fatima.counts];
+					nextCounts[idx] = nextCount;
+					return {
+						...prev,
+						fatima: {
+							...prev.fatima,
+							counts: nextCounts
+						}
+					};
+				});
+			}
 			return;
 		}
-		setConfirmReset(false);
-		setMilestoneMsg(null);
-		setState((prev) => ({
-			...prev,
-			count: 0
-		}));
+		const nextCount = duaProgress.count + 1;
+		setState((prev) => {
+			const existing = prev.duas[selectedZikr.id] ?? {
+				count: 0,
+				target: selectedZikr.defaultTarget
+			};
+			return {
+				...prev,
+				duas: {
+					...prev.duas,
+					[selectedZikr.id]: {
+						...existing,
+						count: nextCount
+					}
+				}
+			};
+		});
+		if (nextCount === duaProgress.target) {
+			triggerVibrate(vibrationEnabled, [
+				200,
+				70,
+				200
+			]);
+			showFeedback(`MashaAllah! ${duaProgress.target} mukammal`, 2600);
+		} else triggerVibrate(vibrationEnabled, 18);
 	};
+	const handleDecrement = () => {
+		setFeedbackMsg(null);
+		if (isFatima) {
+			const idx = state.fatima.stepIndex;
+			const current = state.fatima.counts[idx];
+			if (current <= 0) return;
+			triggerVibrate(vibrationEnabled, 12);
+			setState((prev) => {
+				const nextCounts = [...prev.fatima.counts];
+				nextCounts[idx] = Math.max(0, current - 1);
+				return {
+					...prev,
+					fatima: {
+						...prev.fatima,
+						counts: nextCounts
+					}
+				};
+			});
+			return;
+		}
+		if (duaProgress.count <= 0) return;
+		triggerVibrate(vibrationEnabled, 12);
+		setState((prev) => {
+			const existing = prev.duas[selectedZikr.id] ?? {
+				count: 0,
+				target: selectedZikr.defaultTarget
+			};
+			return {
+				...prev,
+				duas: {
+					...prev.duas,
+					[selectedZikr.id]: {
+						...existing,
+						count: Math.max(0, existing.count - 1)
+					}
+				}
+			};
+		});
+	};
+	const handleReset = () => {
+		setFeedbackMsg(null);
+		triggerVibrate(vibrationEnabled, 25);
+		if (isFatima) {
+			setState((prev) => ({
+				...prev,
+				fatima: {
+					stepIndex: 0,
+					counts: [
+						0,
+						0,
+						0
+					]
+				}
+			}));
+			return;
+		}
+		setState((prev) => {
+			const existing = prev.duas[selectedZikr.id] ?? {
+				count: 0,
+				target: selectedZikr.defaultTarget
+			};
+			return {
+				...prev,
+				duas: {
+					...prev.duas,
+					[selectedZikr.id]: {
+						...existing,
+						count: 0
+					}
+				}
+			};
+		});
+	};
+	const longTextArabic = displayArabic.length > 26;
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: "mx-auto max-w-2xl space-y-6 pb-10",
+		className: "mx-auto flex h-full w-full max-w-md flex-col justify-between gap-1.5 overflow-hidden select-none",
 		children: [
-			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "text-center",
-				children: [/* @__PURE__ */ import_jsx_runtime.jsx("h1", {
-					className: "text-2xl font-bold tracking-tight text-[#0f2419] dark:text-[#eaf3ee]",
+			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "shrink-0 text-center",
+				children: /* @__PURE__ */ import_jsx_runtime.jsx("h1", {
+					className: "text-[19px] sm:text-xl font-bold leading-tight tracking-tight text-[#063222] dark:text-[#f4d474]",
 					children: "Digital Tasbeeh"
-				}), /* @__PURE__ */ import_jsx_runtime.jsx("p", {
-					className: "mt-0.5 text-sm text-[#4b6657] dark:text-emerald-200/75",
-					children: "33 aur 100 par phone vibrate karega · offline mehfooz"
-				})]
+				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-				className: "grid grid-cols-2 gap-2 sm:grid-cols-4",
-				children: ZIKR_OPTIONS.map((z) => {
-					const isSelected = z.id === state.selectedId;
-					return /* @__PURE__ */ import_jsx_runtime.jsx("button", {
+				className: "grid shrink-0 grid-cols-2 gap-1.5",
+				children: ZIKR_OPTIONS.map((item) => {
+					const isSelected = item.id === state.selectedId;
+					const isLongLabel = item.label.length > 28;
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 						type: "button",
-						onClick: () => handleSelectZikr(z.id),
-						className: `min-h-[48px] rounded-xl px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${isSelected ? "bg-emerald-800 text-white dark:bg-emerald-700" : "border border-emerald-900/10 bg-white text-[#233b2e] hover:bg-emerald-50 dark:border-emerald-400/15 dark:bg-[#0d2219] dark:text-emerald-100 dark:hover:bg-emerald-900/40"}`,
-						children: z.label
-					}, z.id);
+						onClick: () => handleSelectZikr(item.id),
+						className: `relative flex items-center justify-center gap-1 rounded-xl border px-2 py-1 text-center transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#d4af37] ${item.fullWidth ? "col-span-2 min-h-[36px] text-[13px] font-bold tracking-wide" : "min-h-[36px] leading-[1.15]"} ${!item.fullWidth && (isLongLabel ? "text-[9.5px] sm:text-[10.5px] font-semibold" : "text-[11px] font-semibold")} ${isSelected ? "border-[#d4af37] bg-gradient-to-b from-[#0b4b34] via-[#073625] to-[#042419] text-[#fae7a2] shadow-[0_2px_10px_rgba(4,36,25,0.28)]" : "border-[#d4af37]/50 bg-[#fffdf6]/95 text-[#083424] hover:bg-[#f6ecd2] dark:border-[#d4af37]/35 dark:bg-[#0a261c] dark:text-[#efe3c2] dark:hover:bg-[#10382a]"}`,
+						children: [isSelected && /* @__PURE__ */ import_jsx_runtime.jsx(Check, {
+							className: `shrink-0 text-[#f4d474] ${item.fullWidth ? "h-4 w-4 stroke-[2.6]" : "h-3 w-3 stroke-[2.6]"}`,
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "break-words",
+							children: item.label
+						})]
+					}, item.id);
+				})
+			}),
+			isFatima && /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+				className: "grid shrink-0 grid-cols-3 gap-1.5",
+				role: "tablist",
+				"aria-label": "Tasbeeh-e-Fatima steps",
+				children: FATIMA_STEPS.map((step, idx) => {
+					const isStepActive = state.fatima.stepIndex === idx;
+					const isStepDone = state.fatima.counts[idx] >= step.target;
+					return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						role: "tab",
+						"aria-selected": isStepActive,
+						onClick: () => handleSelectFatimaStep(idx),
+						className: `flex min-h-[38px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1 transition-all cursor-pointer ${isStepActive ? "border-[#d4af37] bg-gradient-to-b from-[#0b4b34] to-[#052a1d] text-[#fae7a2] shadow-sm" : isStepDone ? "border-[#0f5c40]/60 bg-[#e4f0e8] text-[#083625] dark:border-[#d4af37]/45 dark:bg-[#0f3829] dark:text-[#f0cf6e]" : "border-[#d4af37]/40 bg-[#fffdf6]/90 text-[#123d2d] hover:bg-[#f6ecd2] dark:border-[#d4af37]/25 dark:bg-[#082018] dark:text-emerald-100/80"}`,
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: `flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tabular-nums ${isStepActive ? "bg-[#d4af37] text-[#052218]" : isStepDone ? "bg-[#0b4b34] text-[#fae7a2]" : "bg-[#d4af37]/20 text-[#083424] dark:text-[#f0cf6e]"}`,
+							children: isStepDone && !isStepActive ? /* @__PURE__ */ import_jsx_runtime.jsx(Check, {
+								className: "h-2.5 w-2.5 stroke-[3]",
+								"aria-hidden": "true"
+							}) : step.step
+						}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "min-w-0 text-left leading-tight",
+							children: [/* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: "truncate text-[9.5px] sm:text-[10px] font-bold",
+								children: step.label
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+								className: `text-[9px] font-semibold tabular-nums ${isStepActive ? "text-[#f4d474]" : "text-[#5b6a58] dark:text-emerald-200/75"}`,
+								children: step.target
+							})]
+						})]
+					}, step.id);
 				})
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-				className: "flex flex-col items-center rounded-3xl border border-emerald-900/10 bg-white px-6 py-8 sm:py-10 dark:border-emerald-400/15 dark:bg-[#0d2219]",
+				className: "flex min-h-0 flex-1 flex-col items-center justify-center rounded-2xl border border-[#d4af37]/55 bg-[#fffdf6]/95 px-3 py-2 text-center shadow-[0_3px_14px_rgba(7,51,35,0.08)] dark:border-[#d4af37]/40 dark:bg-[#08241a]/95",
 				children: [
 					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "font-arabic text-3xl sm:text-4xl text-emerald-950 dark:text-emerald-100",
-						children: activeZikr.arabic
+						dir: "rtl",
+						className: `font-arabic font-bold text-[#053322] dark:text-[#fae7a2] ${longTextArabic ? "text-[clamp(1.35rem,3.4dvh,1.9rem)] leading-[1.65]" : "text-[clamp(1.85rem,4.6dvh,2.55rem)] leading-[1.45]"}`,
+						children: displayArabic
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("p", {
-						className: "font-urdu mt-1 text-base text-[#4b6657] dark:text-emerald-200/80",
-						children: activeZikr.meaning
+						dir: "rtl",
+						className: "font-urdu mt-0.5 text-[clamp(0.88rem,2dvh,1.08rem)] leading-[1.8] text-[#465b4f] dark:text-emerald-100/85",
+						children: displayUrdu
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "mt-5 inline-flex items-center gap-1 rounded-xl bg-emerald-950/6 p-1 dark:bg-emerald-950/80",
-						children: [33, 100].map((t) => /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: () => handleSelectTarget(t),
-							className: `min-h-[36px] rounded-lg px-4 text-xs font-semibold tabular-nums transition-colors cursor-pointer ${state.target === t ? "bg-white text-emerald-900 shadow-xs dark:bg-emerald-700 dark:text-white" : "text-[#4b6657] hover:text-emerald-900 dark:text-emerald-200/70"}`,
-							children: ["Target ", t]
-						}, t))
+						className: "mt-1.5 flex items-center justify-center gap-2",
+						children: isFatima ? /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+							className: "inline-flex items-center gap-2 rounded-full border border-[#d4af37]/70 bg-gradient-to-r from-[#073726] to-[#0a4630] px-3.5 py-1 text-[11px] font-bold text-[#f8e196] tabular-nums shadow-xs",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: [
+									"Step ",
+									activeStep.step,
+									" of 3"
+								] }),
+								/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+									className: "h-3 w-px bg-[#d4af37]/50",
+									"aria-hidden": "true"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsxs("span", { children: ["Target ", currentTarget] })
+							]
+						}) : /* @__PURE__ */ import_jsx_runtime.jsx("div", {
+							className: "inline-flex items-center gap-1 rounded-full border border-[#d4af37]/60 bg-[#f6efd9] p-0.5 dark:bg-[#041b13]",
+							children: [33, 100].map((t) => {
+								const active = duaProgress.target === t;
+								return /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+									type: "button",
+									onClick: () => handleSelectTarget(t),
+									className: `rounded-full px-3 py-0.5 text-[11px] font-bold tabular-nums transition-colors cursor-pointer ${active ? "bg-[#073726] text-[#fae7a2] shadow-xs" : "text-[#3c5749] hover:text-[#073726] dark:text-emerald-200/75"}`,
+									children: ["Target ", t]
+								}, t);
+							})
+						})
+					}),
+					feedbackMsg && /* @__PURE__ */ import_jsx_runtime.jsx("p", {
+						className: "mt-1 text-[11px] font-bold text-[#0a5238] dark:text-[#f4d474]",
+						children: feedbackMsg
+					})
+				]
+			}),
+			/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
+				className: "flex shrink-0 items-center justify-between gap-2 px-1 pb-1 pt-0.5",
+				children: [
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleDecrement,
+						disabled: currentCount <= 0,
+						"aria-label": "Decrement count by 1",
+						className: "flex aspect-square h-[clamp(62px,8.5dvh,74px)] w-[clamp(62px,8.5dvh,74px)] shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#d4af37]/80 bg-[#fffdf6] text-[#073524] shadow-[0_3px_10px_rgba(7,51,35,0.12)] transition-transform hover:bg-[#f6ecd2] active:scale-95 disabled:opacity-45 dark:bg-[#0b2b1f] dark:text-[#fae7a2] dark:hover:bg-[#113d2d] cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "text-[16px] font-extrabold leading-none tabular-nums",
+							children: "-1"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "mt-0.5 text-[10px] font-bold leading-none text-[#4c6154] dark:text-[#f0cf6e]/85",
+							children: "Peeche"
+						})]
 					}),
 					/* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-						className: "relative mt-7 flex h-64 w-64 items-center justify-center sm:h-72 sm:w-72",
+						className: "relative flex aspect-square h-[clamp(142px,22.5dvh,196px)] w-[clamp(142px,22.5dvh,196px)] shrink-0 items-center justify-center",
 						children: [/* @__PURE__ */ import_jsx_runtime.jsxs("svg", {
 							className: "pointer-events-none absolute inset-0 h-full w-full -rotate-90",
-							viewBox: "0 0 260 260",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
-								cx: "130",
-								cy: "130",
-								r: radius,
-								fill: "none",
-								className: "stroke-[#e3ede7] dark:stroke-emerald-900/60",
-								strokeWidth: "12"
-							}), /* @__PURE__ */ import_jsx_runtime.jsx("circle", {
-								cx: "130",
-								cy: "130",
-								r: radius,
-								fill: "none",
-								className: "stroke-[#065f46] dark:stroke-emerald-400 transition-[stroke-dashoffset] duration-150",
-								strokeWidth: "12",
-								strokeLinecap: "round",
-								strokeDasharray: circumference,
-								strokeDashoffset: dashOffset
-							})]
+							viewBox: "0 0 240 240",
+							"aria-hidden": "true",
+							children: [
+								/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+									cx: "120",
+									cy: "120",
+									r: "116",
+									fill: "none",
+									stroke: "#d4af37",
+									strokeOpacity: "0.45",
+									strokeWidth: "2"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+									cx: "120",
+									cy: "120",
+									r: radius,
+									fill: "none",
+									className: "stroke-[#e2d6b4] dark:stroke-[#10382a]",
+									strokeWidth: "11"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("circle", {
+									cx: "120",
+									cy: "120",
+									r: radius,
+									fill: "none",
+									stroke: "url(#tasbeehGoldGradient)",
+									strokeWidth: "11",
+									strokeLinecap: "round",
+									strokeDasharray: circumference,
+									strokeDashoffset: dashOffset,
+									className: "transition-[stroke-dashoffset] duration-150 ease-out"
+								}),
+								/* @__PURE__ */ import_jsx_runtime.jsx("defs", { children: /* @__PURE__ */ import_jsx_runtime.jsxs("linearGradient", {
+									id: "tasbeehGoldGradient",
+									x1: "0%",
+									y1: "0%",
+									x2: "100%",
+									y2: "100%",
+									children: [
+										/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
+											offset: "0%",
+											stopColor: "#b8891d"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
+											offset: "50%",
+											stopColor: "#f8df89"
+										}),
+										/* @__PURE__ */ import_jsx_runtime.jsx("stop", {
+											offset: "100%",
+											stopColor: "#d4af37"
+										})
+									]
+								}) })
+							]
 						}), /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
 							type: "button",
 							onClick: handleTap,
-							"aria-label": `Tap to count ${activeZikr.label}. Current count ${state.count}`,
-							className: "flex h-48 w-48 flex-col items-center justify-center rounded-full bg-emerald-800 text-white shadow-lg transition-transform duration-100 hover:bg-emerald-900 active:scale-95 sm:h-54 sm:w-54 dark:bg-emerald-700 dark:hover:bg-emerald-600 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-600/40 select-none",
+							"aria-label": `Tap to count ${isFatima ? activeStep.label : selectedZikr.label}. Current count ${currentCount} of ${currentTarget}`,
+							className: `flex aspect-square h-[76%] w-[76%] flex-col items-center justify-center rounded-full border-[3px] border-[#d4af37] bg-[radial-gradient(circle_at_35%_28%,#116346_0%,#083b29_58%,#042116_100%)] text-center text-white shadow-[0_10px_24px_rgba(4,33,22,0.42),inset_0_2px_10px_rgba(248,223,137,0.22)] transition-transform duration-100 hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#f0cf6e]/60 ${pulse ? "scale-95" : "scale-100"}`,
 							children: [/* @__PURE__ */ import_jsx_runtime.jsx("span", {
-								className: "text-5xl sm:text-6xl font-bold tracking-tight tabular-nums",
-								children: state.count
-							}), /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-								className: "mt-1.5 text-xs font-medium text-emerald-100 tabular-nums",
-								children: ["/ ", state.target]
+								className: "block text-[clamp(2.4rem,6.6dvh,3.4rem)] font-extrabold leading-none tracking-tight text-[#fff9e8] tabular-nums",
+								children: currentCount
+							}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+								className: "mt-1.5 block text-[11px] font-bold uppercase tracking-[0.22em] text-[#f4d474]",
+								children: isFatimaComplete ? "DONE" : "TAP"
 							})]
 						})]
 					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "mt-5 min-h-[24px] text-center",
-						children: milestoneMsg ? /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-800 dark:text-emerald-300",
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(Vibrate, {
-								className: "h-4 w-4",
-								"aria-hidden": "true"
-							}), milestoneMsg]
-						}) : /* @__PURE__ */ import_jsx_runtime.jsxs("span", {
-							className: "text-xs text-[#4b6657] tabular-nums dark:text-emerald-200/75",
-							children: ["Kul (Total) zikr: ", state.total]
-						})
-					}),
-					/* @__PURE__ */ import_jsx_runtime.jsx("div", {
-						className: "mt-5 flex items-center gap-3",
-						children: /* @__PURE__ */ import_jsx_runtime.jsxs("button", {
-							type: "button",
-							onClick: handleReset,
-							className: `inline-flex min-h-[44px] items-center gap-2 rounded-xl px-5 text-sm font-semibold transition-colors cursor-pointer ${confirmReset ? "bg-emerald-950 text-white dark:bg-emerald-600" : "border border-emerald-900/15 bg-white text-[#0f2419] hover:bg-emerald-50 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 dark:hover:bg-emerald-900/40"}`,
-							children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, {
-								className: "h-4 w-4",
-								"aria-hidden": "true"
-							}), confirmReset ? "Dobara tap kar ke Reset karein" : "Reset"]
-						})
+					/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
+						type: "button",
+						onClick: handleReset,
+						"aria-label": "Reset count to 0",
+						className: "flex aspect-square h-[clamp(62px,8.5dvh,74px)] w-[clamp(62px,8.5dvh,74px)] shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#d4af37]/80 bg-[#fffdf6] text-[#073524] shadow-[0_3px_10px_rgba(7,51,35,0.12)] transition-transform hover:bg-[#f6ecd2] active:scale-95 dark:bg-[#0b2b1f] dark:text-[#fae7a2] dark:hover:bg-[#113d2d] cursor-pointer",
+						children: [/* @__PURE__ */ import_jsx_runtime.jsx(RotateCcw, {
+							className: "h-4 w-4 stroke-[2.4]",
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
+							className: "mt-1 text-[10px] font-bold leading-none text-[#4c6154] dark:text-[#f0cf6e]/85",
+							children: "Reset"
+						})]
 					})
 				]
 			})
@@ -25127,10 +26085,10 @@ function App() {
 		window.history.go(-2);
 	}, []);
 	return /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
-		className: `min-h-screen transition-colors ${activeTab === "home" ? "islamic-cream-pattern text-[#073323] dark:text-[#eaf3ee]" : "bg-[#f6f9f7] text-[#0f2419] dark:bg-[#07130e] dark:text-[#eaf3ee]"}`,
+		className: `transition-colors ${activeTab === "tasbeeh" ? "h-dvh overflow-hidden islamic-cream-pattern text-[#073323] dark:text-[#eaf3ee]" : activeTab === "home" ? "min-h-screen islamic-cream-pattern text-[#073323] dark:text-[#eaf3ee]" : "min-h-screen bg-[#f6f9f7] text-[#0f2419] dark:bg-[#07130e] dark:text-[#eaf3ee]"}`,
 		children: [
 			/* @__PURE__ */ import_jsx_runtime.jsxs("header", {
-				className: `sticky top-0 z-30 backdrop-blur-md transition-colors ${activeTab === "home" ? "border-b border-[#d4af37]/65 bg-gradient-to-r from-[#042016] via-[#083324] to-[#042016] shadow-[0_4px_16px_rgba(4,32,22,0.22)]" : "border-b border-emerald-900/10 bg-white/95 dark:border-emerald-400/15 dark:bg-[#0a1b14]/95"}`,
+				className: `sticky top-0 z-30 backdrop-blur-md transition-colors ${activeTab === "home" || activeTab === "tasbeeh" ? "border-b border-[#d4af37]/65 bg-gradient-to-r from-[#042016] via-[#083324] to-[#042016] shadow-[0_4px_16px_rgba(4,32,22,0.22)]" : "border-b border-emerald-900/10 bg-white/95 dark:border-emerald-400/15 dark:bg-[#0a1b14]/95"}`,
 				children: [/* @__PURE__ */ import_jsx_runtime.jsx(OfflineBanner, {}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
 					className: "mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6",
 					children: [/* @__PURE__ */ import_jsx_runtime.jsxs("button", {
@@ -25140,10 +26098,10 @@ function App() {
 						children: [/* @__PURE__ */ import_jsx_runtime.jsx("img", {
 							src: "/favicon.png",
 							alt: "",
-							className: `h-7 w-7 rounded-lg object-cover ${activeTab === "home" ? "ring-1 ring-[#d4af37]/70" : ""}`,
+							className: `h-7 w-7 rounded-lg object-cover ${activeTab === "home" || activeTab === "tasbeeh" ? "ring-1 ring-[#d4af37]/70" : ""}`,
 							referrerPolicy: "no-referrer"
 						}), /* @__PURE__ */ import_jsx_runtime.jsx("span", {
-							className: `text-lg font-bold tracking-tight ${activeTab === "home" ? "text-[#f4d474]" : "text-emerald-950 dark:text-[#eaf3ee]"}`,
+							className: `text-lg font-bold tracking-tight ${activeTab === "home" || activeTab === "tasbeeh" ? "text-[#f4d474]" : "text-emerald-950 dark:text-[#eaf3ee]"}`,
 							children: "Al-Quran Kareem"
 						})]
 					}), /* @__PURE__ */ import_jsx_runtime.jsxs("div", {
@@ -25152,7 +26110,7 @@ function App() {
 							type: "button",
 							onClick: () => setSettingsOpen(true),
 							"aria-label": "Open Setting",
-							className: `flex h-10 w-10 items-center justify-center rounded-lg cursor-pointer transition-colors ${activeTab === "home" ? "border border-[#d4af37]/65 bg-[#0c3f2d] text-[#f4d474] hover:bg-[#12523c]" : "border border-emerald-900/12 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-400/20 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60"}`,
+							className: `flex h-10 w-10 items-center justify-center rounded-lg cursor-pointer transition-colors ${activeTab === "home" || activeTab === "tasbeeh" ? "border border-[#d4af37]/65 bg-[#0c3f2d] text-[#f4d474] hover:bg-[#12523c]" : "border border-emerald-900/12 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-400/20 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60"}`,
 							children: /* @__PURE__ */ import_jsx_runtime.jsx(Settings, {
 								className: "h-4 w-4",
 								"aria-hidden": "true"
@@ -25189,7 +26147,7 @@ function App() {
 				})]
 			}),
 			/* @__PURE__ */ import_jsx_runtime.jsxs("main", {
-				className: "mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 sm:pt-6",
+				className: activeTab === "tasbeeh" ? "mx-auto flex h-[calc(100dvh-3.5rem-1px)] max-w-6xl flex-col overflow-hidden px-3 pt-2 pb-[calc(68px+env(safe-area-inset-bottom,0px))] sm:px-6" : "mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 sm:pt-6",
 				children: [
 					activeTab === "home" && /* @__PURE__ */ import_jsx_runtime.jsx(HomeView, {
 						now,
@@ -25212,6 +26170,7 @@ function App() {
 						backHandlerRef: quranBackRef
 					}),
 					activeTab === "duas" && /* @__PURE__ */ import_jsx_runtime.jsx(DuasView, {
+						qariId,
 						favoriteDuas,
 						onToggleFavoriteDua: handleToggleFavoriteDua,
 						backHandlerRef: duasBackRef

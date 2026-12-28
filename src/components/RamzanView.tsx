@@ -51,15 +51,12 @@ interface RamzanViewProps {
 
 type AudioSlot = 'daily' | 'sehri' | 'iftari';
 
-const SEHRI_DUA_AUDIO = 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Sehar.mp3';
-const IFTARI_DUA_AUDIO = 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Ramzan.mp3';
-const DAILY_DUA_AUDIO = 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Ramzan.mp3';
+const IFTARI_DUA_AUDIO = '/audio/ramzan/iftar-ki-dua.mp3';
 
 const SEHRI_DUA = {
   arabic: 'وَبِصَوْمِ غَدٍ نَّوَيْتُ مِنْ شَهْرِ رَمَضَانَ',
   urdu: 'اور میں نے ماہِ رمضان کے کل کے روزے کی نیت کی۔',
   english: 'I intend to keep tomorrow’s fast in the month of Ramadan.',
-  audioUrl: SEHRI_DUA_AUDIO,
 };
 
 const IFTARI_DUA = {
@@ -144,6 +141,7 @@ export function RamzanView({
   const [selectedDay, setSelectedDay] = useState<number>(defaultDay);
 
   const activeDailyDua = RAMZAN_DAILY_DUAS[selectedDay] ?? RAMZAN_DAILY_DUAS[1];
+  const dailyDuaAudioUrl = `/audio/ramzan/ramzan-day-${selectedDay}.mp3`;
   const hijriDateText = useMemo(() => formatHijriDate(now), [now]);
   const englishDateText = useMemo(() => formatEnglishDate(now), [now]);
 
@@ -165,22 +163,24 @@ export function RamzanView({
 
   useEffect(() => {
     let active = true;
-    const uniqueUrls = Array.from(new Set([DAILY_DUA_AUDIO, SEHRI_DUA_AUDIO, IFTARI_DUA_AUDIO]));
+    const uniqueUrls = Array.from(new Set([dailyDuaAudioUrl, IFTARI_DUA_AUDIO]));
     void (async () => {
       const results = await Promise.all(
         uniqueUrls.map(async (u) => [u, await isAudioCached(u, DUA_AUDIO_CACHE)] as const)
       );
       if (!active) return;
-      const next: Record<string, boolean> = {};
-      for (const [u, ok] of results) {
-        if (ok) next[u] = true;
-      }
-      setCachedUrls(next);
+      setCachedUrls((prev) => {
+        const next = { ...prev };
+        for (const [u, ok] of results) {
+          if (ok) next[u] = true;
+        }
+        return next;
+      });
     })();
     return () => {
       active = false;
     };
-  }, []);
+  }, [dailyDuaAudioUrl]);
 
   const stopAudio = useCallback(() => {
     playSessionRef.current += 1;
@@ -701,7 +701,10 @@ export function RamzanView({
           {selectedDay !== defaultDay && (
             <button
               type="button"
-              onClick={() => setSelectedDay(defaultDay)}
+              onClick={() => {
+                if (playingSlot === 'daily') stopAudio();
+                setSelectedDay(defaultDay);
+              }}
               className="rounded-lg border border-[#d4af37]/40 bg-[#d4af37]/15 px-3 py-1.5 text-[11px] font-semibold text-[#f0cf6e] cursor-pointer"
             >
               Aaj par jayein
@@ -733,13 +736,16 @@ export function RamzanView({
             {activeDailyDua.english}
           </p>
 
-          {renderAudioControls('daily', DAILY_DUA_AUDIO)}
+          {renderAudioControls('daily', dailyDuaAudioUrl)}
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <button
             type="button"
-            onClick={() => setSelectedDay((d) => (d > 1 ? d - 1 : 1))}
+            onClick={() => {
+              if (playingSlot === 'daily') stopAudio();
+              setSelectedDay((d) => (d > 1 ? d - 1 : 1));
+            }}
             disabled={selectedDay <= 1}
             className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#0f3d2c] px-3 text-xs font-bold text-[#f7f4eb] hover:bg-[#15513b] disabled:opacity-40 cursor-pointer"
           >
@@ -748,7 +754,10 @@ export function RamzanView({
           </button>
           <button
             type="button"
-            onClick={() => setSelectedDay((d) => (d < 30 ? d + 1 : 30))}
+            onClick={() => {
+              if (playingSlot === 'daily') stopAudio();
+              setSelectedDay((d) => (d < 30 ? d + 1 : 30));
+            }}
             disabled={selectedDay >= 30}
             className="inline-flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[#d4af37]/35 bg-[#0f3d2c] px-3 text-xs font-bold text-[#f7f4eb] hover:bg-[#15513b] disabled:opacity-40 cursor-pointer"
           >
@@ -774,7 +783,9 @@ export function RamzanView({
           <p className="mt-2 text-xs leading-relaxed text-emerald-100/85">
             {SEHRI_DUA.english}
           </p>
-          {renderAudioControls('sehri', SEHRI_DUA.audioUrl)}
+          <p className="mt-3 border-t border-[#d4af37]/15 pt-2.5 text-[11px] font-medium text-emerald-100/75">
+            Real human audio available nahi — abhi text padhein
+          </p>
         </article>
 
         <article className="rounded-2xl border border-[#d4af37]/35 bg-[#0a2f22] p-5 text-[#f7f4eb] shadow-md">

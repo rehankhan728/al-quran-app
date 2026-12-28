@@ -14,6 +14,7 @@ import {
   X,
 } from 'lucide-react';
 import { DUA_SECTIONS, DUAS_LIST } from '../data/duas';
+import { getEveryAyahAudioUrl, getQariById } from '../data/qaris';
 import {
   cleanupLegacyDuaCache,
   downloadAudioWithProgress,
@@ -26,10 +27,11 @@ import {
   stopWordAudio,
 } from '../services/audioEngine';
 import { registerAudioStopHook } from '../services/globalBack';
-import type { DuaItem, DuaSection } from '../types';
+import type { DuaItem, DuaSection, QariId } from '../types';
 import { RamzanDuaOfTheDay } from './RamzanDuaOfTheDay';
 
 interface DuasViewProps {
+  qariId?: QariId;
   favoriteDuas?: string[];
   onToggleFavoriteDua?: (duaId: string) => void;
   backHandlerRef?: MutableRefObject<(() => boolean) | null>;
@@ -65,12 +67,28 @@ function formatBytesMb(bytes: number): string {
 }
 
 export function DuasView({
+  qariId = 'alafasy',
   favoriteDuas = [],
   onToggleFavoriteDua,
   backHandlerRef,
 }: DuasViewProps) {
   const [search, setSearch] = useState('');
   const [activeSection, setActiveSection] = useState<'All' | DuaSection>('All');
+  const selectedQari = useMemo(() => getQariById(qariId), [qariId]);
+
+  const resolvedDuas = useMemo(
+    () =>
+      DUAS_LIST.map((d) =>
+        d.quranAyah
+          ? {
+              ...d,
+              audioUrl: getEveryAyahAudioUrl(qariId, d.quranAyah.surah, d.quranAyah.ayah),
+              reciter: `Qari ${selectedQari.name}`,
+            }
+          : d
+      ),
+    [qariId, selectedQari.name]
+  );
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const objUrlRef = useRef<string | null>(null);
@@ -183,7 +201,7 @@ export function DuasView({
   useEffect(() => {
     let active = true;
     const urls = Array.from(
-      new Set(DUAS_LIST.map((d) => d.audioUrl).filter(Boolean))
+      new Set(resolvedDuas.map((d) => d.audioUrl).filter(Boolean))
     ) as string[];
 
     void (async () => {
@@ -205,11 +223,11 @@ export function DuasView({
     return () => {
       active = false;
     };
-  }, []);
+  }, [resolvedDuas]);
 
   const filteredDuas = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return DUAS_LIST.filter((d) => {
+    return resolvedDuas.filter((d) => {
       const secMatch = activeSection === 'All' || d.section === activeSection;
       if (!secMatch) return false;
       if (!q) return true;
@@ -223,7 +241,7 @@ export function DuasView({
         d.category.toLowerCase().includes(q)
       );
     });
-  }, [activeSection, search]);
+  }, [activeSection, resolvedDuas, search]);
 
   const handlePlay = async (dua: DuaItem, forceNetworkFallback = false) => {
     // Resume the same paused Dua from exact position
@@ -259,7 +277,7 @@ export function DuasView({
       setCardErrors((prev) => ({
         ...prev,
         [dua.id]: {
-          message: 'Recording nahi chali, internet check karein',
+          message: 'Real human audio abhi available nahi — text padhein',
           action: 'play',
         },
       }));
@@ -615,40 +633,48 @@ export function DuasView({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  <button
-                    type="button"
-                    onClick={() => void handlePlay(dua)}
-                    className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                      isThisPlaying && !isPaused
-                        ? 'bg-emerald-900 text-white'
-                        : 'bg-emerald-800 text-white hover:bg-emerald-900 dark:bg-emerald-700 dark:hover:bg-emerald-600'
-                    }`}
-                  >
-                    {isThisPlaying && isBuffering && !isPaused ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                    ) : (
-                      <Play className="h-3.5 w-3.5 fill-white" aria-hidden="true" />
-                    )}
-                    {isThisPlaying && isPaused ? 'Resume' : 'Play'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handlePause}
-                    disabled={!isThisPlaying || isPaused}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap"
-                  >
-                    <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                    Pause
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleStop}
-                    disabled={!isThisPlaying}
-                    className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap"
-                  >
-                    <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                    Stop
-                  </button>
+                  {dua.audioUrl ? (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => void handlePlay(dua)}
+                        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                          isThisPlaying && !isPaused
+                            ? 'bg-emerald-900 text-white'
+                            : 'bg-emerald-800 text-white hover:bg-emerald-900 dark:bg-emerald-700 dark:hover:bg-emerald-600'
+                        }`}
+                      >
+                        {isThisPlaying && isBuffering && !isPaused ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        ) : (
+                          <Play className="h-3.5 w-3.5 fill-white" aria-hidden="true" />
+                        )}
+                        {isThisPlaying && isPaused ? 'Resume' : 'Play'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handlePause}
+                        disabled={!isThisPlaying || isPaused}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap"
+                      >
+                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                        Pause
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleStop}
+                        disabled={!isThisPlaying}
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap"
+                      >
+                        <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
+                        Stop
+                      </button>
+                    </>
+                  ) : (
+                    <span className="text-[11px] font-medium text-[#4b6657] dark:text-emerald-200/75">
+                      Real human audio available nahi — abhi text padhein
+                    </span>
+                  )}
 
                   {!isCached && dua.audioUrl && (
                     <button

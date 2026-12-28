@@ -7,8 +7,9 @@ const makeWords = (arabic: string) =>
     .filter(Boolean)
     .map((ar) => ({ ar, roman: arabicWordToRomanUrdu(ar) }));
 
-const QADR_AUDIO = 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Lailat-ul%20Qadr.mp3';
-const JAWSHAN_AUDIO = 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Jawshan%20Kabeer.mp3';
+const RECITER_DUAS_ORG = 'Real Human Recitation (Duas.org)';
+const RECITER_HAMAD = 'Sheikh Hamad Al-Durayhim (Hisn al-Muslim)';
+const RECITER_HUSSAIN = 'Sheikh Hussain Al-Akraf';
 
 export const SHABE_QADR_DUAS: DuaItem[] = [
   {
@@ -24,8 +25,6 @@ export const SHABE_QADR_DUAS: DuaItem[] = [
     roman: 'Nawaitu an aghtasila ghusla lailatil qadri qurbatan ilallaahi ta‘aalaa.',
     urdu: 'سورج غروب ہونے کے قریب یا رات کو شبِ قدر کا غسل کریں۔ نیت: میں اللہ کے قرب کے لیے شبِ قدر کا غسل کرتا/کرتی ہوں۔',
     words: makeWords('نَوَيْتُ أَنْ أَغْتَسِلَ غُسْلَ لَيْلَةِ الْقَدْرِ قُرْبَةً إِلَى اللَّهِ تَعَالَى'),
-    audioUrl: QADR_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
   },
   {
     id: 'qadr-step-2',
@@ -40,8 +39,8 @@ export const SHABE_QADR_DUAS: DuaItem[] = [
     roman: 'Astaghfirullaaha wa atoobu ilaih (70 martaba). Namaz ka tareeqa: Har rakat mein Surah Al-Fatiha ke baad 7 martaba Surah Al-Ikhlas (Qul huwallah) parhein, aur salam ke baad 70 martaba yeh Istighfar parhein.',
     urdu: '۲ رکعت نماز شبِ قدر کی نیت سے پڑھیں: ہر رکعت میں الحمد کے بعد ۷ مرتبہ سورۃ الاخلاص (قل ھو اللہ احد)۔ سلام کے بعد ۷۰ بار استغفر اللہ و اتوب الیہ کہیں۔',
     words: makeWords('أَسْتَغْفِرُ اللَّهَ وَأَتُوبُ إِلَيْهِ'),
-    audioUrl: QADR_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
+    audioUrl: '/audio/ramzan/qadr-step-2.mp3',
+    reciter: RECITER_HAMAD,
   },
   {
     id: 'qadr-step-3',
@@ -56,8 +55,8 @@ export const SHABE_QADR_DUAS: DuaItem[] = [
     roman: 'Allahumma innee as-aluka bi-kitaabikal munzal wa maa feeh, wa feehis-mukal akbaru wa asmaa-ukal husnaa wa maa yukhaafu wa yurjaa, an taj‘alanee min ‘utaqaa-ika minan naar. (Iske baad apni haajaat maangein.)',
     urdu: 'قرآنِ مجید کو کھول کر اپنے سامنے رکھیں اور یہ دعا پڑھیں: اے اللہ! میں تجھ سے تیری نازل کردہ کتاب اور جو کچھ اس میں ہے (جس میں تیرا اسمِ اعظم اور اسمائے حسنیٰ ہیں) کے واسطے سے سوال کرتا ہوں کہ مجھے جہنم کی آگ سے آزاد کیے گئے لوگوں میں شامل فرما۔',
     words: makeWords('اللَّهُمَّ إِنِّي أَسْأَلُكَ بِكِتَابِكَ الْمُنْزَلِ وَمَا فِيهِ وَفِيهِ اسْمُكَ الْأَكْبَرُ وَأَسْمَاؤُكَ الْحُسْنَى وَمَا يُخَافُ وَيُرْجَى أَنْ تَجْعَلَنِي مِنْ عُتَقَائِكَ مِنَ النَّارِ'),
-    audioUrl: QADR_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
+    audioUrl: 'https://mp3.duas.org/Ramdhan%20Special/AmaalofQuran.mp3',
+    reciter: RECITER_DUAS_ORG,
   },
   {
     id: 'qadr-step-4',
@@ -72,8 +71,8 @@ export const SHABE_QADR_DUAS: DuaItem[] = [
     roman: 'Quran apne sar par rakh kar pehle yeh dua parhein: "Allahumma bi-haqqi haazal Qur’aan, wa bi-haqqi man arsaltahoo bih, wa bi-haqqi kulli mu’minin madahtahoo feeh, wa bi-haqqika ‘alaihim falaa ahada a‘rafu bi-haqqika mink." Phir har ek naam 10-10 martaba kahein: Bika Yaa Allaah (10x), Bi-Muhammadin (10x), Bi-‘Aliyyin (10x), Bi-Faatimata (10x), Bil-Hasani (10x), Bil-Husaini (10x), Bi-‘Aliyyibnil Husaini (10x), Bi-Muhammadibni ‘Aliyyin (10x), Bi-Ja‘faribni Muhammadin (10x), Bi-Moosabni Ja‘farin (10x), Bi-‘Aliyyibni Moosaa (10x), Bi-Muhammadibni ‘Aliyyin (10x), Bi-‘Aliyyibni Muhammadin (10x), Bil-Hasanibni ‘Aliyyin (10x), Bil-Hujjati (10x). Phir apni tamam duayein aur haajaat maangein.',
     urdu: 'قرآنِ مجید کو اپنے سر پر رکھیں، اوپر دی گئی دعا پڑھیں اور اس کے بعد ہر ایک واسطہ ۱۰، ۱۰ مرتبہ پکاریں: بِکَ یَا اَللّٰہ (۱۰)، بِمُحَمَّدٍ (۱۰)، بِعَلِیٍّ (۱۰)، بِفَاطِمَۃَ (۱۰)، بِالْحَسَنِ (۱۰)، بِالْحُسَیْنِ (۱۰)، بِعَلِیِّ بْنِ الْحُسَیْنِ (۱۰)، بِمُحَمَّدِ بْنِ عَلِیٍّ (۱۰)، بِجَعْفَرِ بْنِ مُحَمَّدٍ (۱۰)، بِمُوْسٰی بْنِ جَعْفَرٍ (۱۰)، بِعَلِیِّ بْنِ مُوْسٰی (۱۰)، بِمُحَمَّدِ بْنِ عَلِیٍّ (۱۰)، بِعَلِیِّ بْنِ مُحَمَّدٍ (۱۰)، بِالْحَسَنِ بْنِ عَلِیٍّ (۱۰)، بِالْحُجَّۃِ (۱۰)۔ پھر اللہ سے اپنی حاجات مانگیں۔',
     words: makeWords('اللَّهُمَّ بِحَقِّ هَذَا الْقُرْآنِ وَبِحَقِّ مَنْ أَرْسَلْتَهُ بِهِ وَبِحَقِّ كُلِّ مُؤْمِنٍ مَدَحْتَهُ فِيهِ وَبِحَقِّكَ عَلَيْهِمْ فَلَا أَحَدَ أَعْرَفُ بِحَقِّكَ مِنْكَ'),
-    audioUrl: QADR_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
+    audioUrl: 'https://mp3.duas.org/Ramdhan%20Special/AmaalofQuran.mp3',
+    reciter: RECITER_DUAS_ORG,
   },
   {
     id: 'qadr-step-5',
@@ -88,8 +87,8 @@ export const SHABE_QADR_DUAS: DuaItem[] = [
     roman: 'Shab-e-Qadr mein Dua-e-Jawshan Kabir (100 band, har band ke aakhir mein: "Subhaanaka yaa laa ilaaha illaa ant, al-ghawth al-ghawth, khallisnaa minan naar yaa Rabb") aur Ziyarat-e-Imam Hussain (AS) parhna intehai afzal hai.',
     urdu: 'ان تینوں راتوں میں دعائے جوشن کبیر (۱۰۰ بند) اور زیارتِ امام حسینؑ کی تلاوت کریں۔ ہر بند کے آخر میں پڑھیں: پاک ہے تو، تیرے سوا کوئی معبود نہیں، فریاد رس فریاد رس، ہمیں جہنم کی آگ سے نجات عطا فرما اے پروردگار۔',
     words: makeWords('سُبْحَانَكَ يَا لَا إِلَهَ إِلَّا أَنْتَ الْغَوْثَ الْغَوْثَ خَلِّصْنَا مِنَ النَّارِ يَا رَبِّ'),
-    audioUrl: JAWSHAN_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
+    audioUrl: 'https://mp3.duas.org/Ramdhan%20Special/jawshankabirnew.mp3',
+    reciter: RECITER_DUAS_ORG,
   },
   {
     id: 'qadr-night-19',
@@ -104,8 +103,6 @@ export const SHABE_QADR_DUAS: DuaItem[] = [
     roman: '19 Ramzan ki raat: 100 martaba "Astaghfirullaaha rabbee wa atoobu ilaih" aur 100 martaba "Allahummal ‘an qatalata Ameeril Mu’mineen" parhein. 100 Rakat (50×2) mustahab namaz ya qaza namazein parhein.',
     urdu: '۱۹ رمضان کی رات (شبِ ضربتِ امیر المؤمنینؑ): ۱۰۰ بار استغفر اللہ ربی و اتوب الیہ، ۱۰۰ بار قاتلانِ امیر المؤمنینؑ پر لعنت، اور ۱۰۰ رکعت (دو دو کر کے) نماز پڑھنا مستحب ہے۔',
     words: makeWords('أَسْتَغْفِرُ اللَّهَ رَبِّي وَأَتُوبُ إِلَيْهِ اللَّهُمَّ الْعَنْ قَتَلَةَ أَمِيرِ الْمُؤْمِنِينَ'),
-    audioUrl: QADR_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
   },
   {
     id: 'qadr-night-21',
@@ -120,8 +117,8 @@ export const SHABE_QADR_DUAS: DuaItem[] = [
     roman: '21 Ramzan (Shab-e-Shahadat Imam Ali AS): Upar ke tamam aamaal (Ghusl, 2 rakat namaz, Quran sar par amal, Jawshan Kabir, 100 rakat namaz) aur Dua-e-Iftitah parhein. Sath hi yeh dua parhein: "Allahumma innee amsaitu laka ‘abdan daakhiraa, laa amliku li-nafsee naf‘an wa laa darraa, wa laa asrifu ‘anhaa soo-aa."',
     urdu: '۲۱ رمضان کی رات کو شبِ قدر کے تمام مشترک اعمال کے علاوہ دعائے افتتاح، دعائے جوشن کبیر اور حضرت امام علیؑ کی شہادت کی نسبت سے خاص دعا و استغفار پڑھیں۔',
     words: makeWords('اللَّهُمَّ إِنِّي أَمْسَيْتُ لَكَ عَبْدًا دَاخِرًا لَا أَمْلِكُ لِنَفْسِي نَفْعًا وَلَا ضَرًّا وَلَا أَصْرِفُ عَنْهَا سُوءًا'),
-    audioUrl: QADR_AUDIO,
-    reciter: 'Authentic Arabic Recitation',
+    audioUrl: 'https://mp3.duas.org/Ramdhan%20Special/DuaAmsaytuShaikhHussain.mp3',
+    reciter: RECITER_HUSSAIN,
   },
   {
     id: 'qadr-night-23',
@@ -136,7 +133,7 @@ export const SHABE_QADR_DUAS: DuaItem[] = [
     roman: '23 Ramzan (Sab se zyada imkaan wali Shab-e-Qadr): (1) Surah Al-Ankabut (29), Surah Ar-Rum (30), aur Surah Ad-Dukhan (44) ki tilawat karein. (2) 1000 martaba Surah Al-Qadr (Innaa anzalnaahu...) parhein. (3) Baar-baar Dua-e-Imam-e-Zamana (Dua-e-Faraj) parhein. (4) Ghusl, Quran sar par rakhne ka amal aur 100 rakat namaz bajaa laayein.',
     urdu: '۲۳ رمضان کی رات میں سورۃ العنکبوت، سورۃ الروم اور سورۃ الدخان کی تلاوت، ۱۰۰۰ مرتبہ سورۃ القدر، بار بار دعائے فرج (اللّٰھم کن لولیک الحجۃ ابن الحسن)، غسل، قرآن سر پر رکھنے کا عمل اور ۱۰۰ رکعت نماز پڑھیں۔',
     words: makeWords('اللَّهُمَّ كُنْ لِوَلِيِّكَ الْحُجَّةِ بْنِ الْحَسَنِ صَلَوَاتُكَ عَلَيْهِ وَعَلَى آبَائِهِ فِي هَذِهِ السَّاعَةِ وَفِي كُلِّ سَاعَةٍ وَلِيًّا وَحَافِظًا وَقَائِدًا وَنَاصِرًا وَدَلِيلًا وَعَيْنًا حَتَّى تُسْكِنَهُ أَرْضَكَ طَوْعًا وَتُمَتِّعَهُ فِيهَا طَوِيلًا'),
-    audioUrl: 'https://archive.org/download/duas_arabic_audio_mp3/Dua_e_Faraj.mp3',
-    reciter: 'Authentic Arabic Recitation',
+    audioUrl: '/audio/ramzan/qadr-night-23.mp3',
+    reciter: RECITER_DUAS_ORG,
   },
 ];

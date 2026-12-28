@@ -879,16 +879,18 @@ export default function App() {
 
   return (
     <div
-      className={`min-h-screen transition-colors ${
-        activeTab === 'home'
-          ? 'islamic-cream-pattern text-[#073323] dark:text-[#eaf3ee]'
-          : 'bg-[#f6f9f7] text-[#0f2419] dark:bg-[#07130e] dark:text-[#eaf3ee]'
+      className={`transition-colors ${
+        activeTab === 'tasbeeh'
+          ? 'h-dvh overflow-hidden islamic-cream-pattern text-[#073323] dark:text-[#eaf3ee]'
+          : activeTab === 'home'
+            ? 'min-h-screen islamic-cream-pattern text-[#073323] dark:text-[#eaf3ee]'
+            : 'min-h-screen bg-[#f6f9f7] text-[#0f2419] dark:bg-[#07130e] dark:text-[#eaf3ee]'
       }`}
     >
       {/* Compact Sticky Top Bar */}
       <header
         className={`sticky top-0 z-30 backdrop-blur-md transition-colors ${
-          activeTab === 'home'
+          activeTab === 'home' || activeTab === 'tasbeeh'
             ? 'border-b border-[#d4af37]/65 bg-gradient-to-r from-[#042016] via-[#083324] to-[#042016] shadow-[0_4px_16px_rgba(4,32,22,0.22)]'
             : 'border-b border-emerald-900/10 bg-white/95 dark:border-emerald-400/15 dark:bg-[#0a1b14]/95'
         }`}
@@ -904,13 +906,13 @@ export default function App() {
               src="/favicon.png"
               alt=""
               className={`h-7 w-7 rounded-lg object-cover ${
-                activeTab === 'home' ? 'ring-1 ring-[#d4af37]/70' : ''
+                activeTab === 'home' || activeTab === 'tasbeeh' ? 'ring-1 ring-[#d4af37]/70' : ''
               }`}
               referrerPolicy="no-referrer"
             />
             <span
               className={`text-lg font-bold tracking-tight ${
-                activeTab === 'home'
+                activeTab === 'home' || activeTab === 'tasbeeh'
                   ? 'text-[#f4d474]'
                   : 'text-emerald-950 dark:text-[#eaf3ee]'
               }`}
@@ -926,7 +928,7 @@ export default function App() {
               onClick={() => setSettingsOpen(true)}
               aria-label="Open Setting"
               className={`flex h-10 w-10 items-center justify-center rounded-lg cursor-pointer transition-colors ${
-                activeTab === 'home'
+                activeTab === 'home' || activeTab === 'tasbeeh'
                   ? 'border border-[#d4af37]/65 bg-[#0c3f2d] text-[#f4d474] hover:bg-[#12523c]'
                   : 'border border-emerald-900/12 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-400/20 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60'
               }`}
@@ -961,7 +963,13 @@ export default function App() {
       )}
 
       {/* Main Content Container */}
-      <main className="mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 sm:pt-6">
+      <main
+        className={
+          activeTab === 'tasbeeh'
+            ? 'mx-auto flex h-[calc(100dvh-3.5rem-1px)] max-w-6xl flex-col overflow-hidden px-3 pt-2 pb-[calc(68px+env(safe-area-inset-bottom,0px))] sm:px-6'
+            : 'mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 sm:pt-6'
+        }
+      >
         {activeTab === 'home' && (
           <HomeView
             now={now}
@@ -990,6 +998,7 @@ export default function App() {
 
         {activeTab === 'duas' && (
           <DuasView
+            qariId={qariId}
             favoriteDuas={favoriteDuas}
             onToggleFavoriteDua={handleToggleFavoriteDua}
             backHandlerRef={duasBackRef}

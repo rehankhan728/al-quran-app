@@ -12,7 +12,7 @@ import {
   getCachedAudioObjectUrl,
   isAudioCached,
   isWordAudioPlaying,
-  playSelectedQariWord,
+  playWordWithTeacher,
   QURAN_AUDIO_CACHE,
   stopWordAudio,
 } from '../services/audioEngine';
@@ -27,8 +27,13 @@ import type {
   SurahMeta,
   SurahSegments,
   TarjumaMode,
+  WordRepeatCount,
+  WordTeacherId,
 } from '../types';
 import { getWordAudioUrl, tokenizeAyahWords } from '../utils/arabicRomanUrdu';
+
+const KEY_WORD_TEACHER = 'aqk_word_teacher_v1';
+const KEY_WORD_REPEAT = 'aqk_word_repeat_v1';
 
 interface QuranViewProps {
   lastRead: LastRead | null;
@@ -72,6 +77,57 @@ export function QuranView({
     arabic: string;
     roman: string;
   } | null>(null);
+  const lastWordParamsRef = useRef<{
+    surahNumber: number;
+    ayahNumber: number;
+    rawIndex1: number;
+    wordOrdinal1: number;
+    arabicRaw: string;
+    roman: string;
+  } | null>(null);
+
+  // "Lafz Sikhane Wala Qari" (word-by-word teacher) — independent from full Surah qariId
+  const [wordTeacherId, setWordTeacherId] = useState<WordTeacherId>(() => {
+    try {
+      const saved = localStorage.getItem(KEY_WORD_TEACHER) as WordTeacherId | null;
+      if (
+        saved === 'husary-muallim' ||
+        saved === 'alafasy-teacher' ||
+        saved === 'minshawi-teacher' ||
+        saved === 'basit-teacher'
+      ) {
+        return saved;
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 'husary-muallim';
+  });
+  const [wordRepeatCount, setWordRepeatCount] = useState<WordRepeatCount>(() => {
+    try {
+      const v = Number(localStorage.getItem(KEY_WORD_REPEAT));
+      if (v === 1 || v === 2 || v === 3) return v;
+    } catch {
+      // ignore storage errors
+    }
+    return 1;
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY_WORD_TEACHER, wordTeacherId);
+    } catch {
+      // ignore storage errors
+    }
+  }, [wordTeacherId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(KEY_WORD_REPEAT, String(wordRepeatCount));
+    } catch {
+      // ignore storage errors
+    }
+  }, [wordRepeatCount]);
 
   // Audio playback state (100% real Qari Mishary Rashid Alafasy — ZERO AI voice)
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -80,6 +136,19 @@ export function QuranView({
   const [playingAyah, setPlayingAyah] = useState<number | null>(null);
   const [isAudioPaused, setIsAudioPaused] = useState(false);
   const [isPlayingFullSurah, setIsPlayingFullSurah] = useState(false);
+  const [audioCurrentTime, setAudioCurrentTime] = useState(0);
+  const [audioDuration, setAudioDuration] = useState(0);
+  const [repeatMode, setRepeatMode] = useState<'off' | 'ayah' | 'surah'>(() => {
+    try {
+      const saved = localStorage.getItem('aqk_audio_repeat_v1');
+      if (saved === 'off' || saved === 'ayah' || saved === 'surah') return saved;
+    } catch {
+      // ignore storage errors
+    }
+    return 'off';
+  });
+  const repeatModeRef = useRef<'off' | 'ayah' | 'surah'>(repeatMode);
+  const [reciterGender, setReciterGender] = useState<'male' | 'female'>('male');
   const [audioStatusNote, setAudioStatusNote] = useState<string | null>(null);
   const [cachedAyahs, setCachedAyahs] = useState<Record<number, boolean>>({});
   const [savingSurahProgress, setSavingSurahProgress] = useState<{ done: number; total: number } | null>(null);
@@ -89,6 +158,15 @@ export function QuranView({
   const [romanTranslitMap, setRomanTranslitMap] = useState<Record<number, string> | null>(null);
   const [jalandhryUrduMap, setJalandhryUrduMap] = useState<Record<number, string> | null>(null);
   const [initialVerseNum, setInitialVerseNum] = useState<number>(1);
+
+  useEffect(() => {
+    repeatModeRef.current = repeatMode;
+    try {
+      localStorage.setItem('aqk_audio_repeat_v1', repeatMode);
+    } catch {
+      // ignore storage errors
+    }
+  }, [repeatMode]);
 
   const activeQari = useMemo(() => getQariById(qariId), [qariId]);
 
@@ -102,6 +180,8 @@ export function QuranView({
     setIsPlayingFullSurah(false);
     setPlayingAyah(null);
     setIsAudioPaused(false);
+    setAudioCurrentTime(0);
+    setAudioDuration(0);
     setAudioStatusNote(null);
     if (audioRef.current) {
       audioRef.current.pause();
@@ -309,6 +389,8 @@ export function QuranView({
       setIsPlayingFullSurah(continueChain);
       setPlayingAyah(ayahNumber);
       setIsAudioPaused(false);
+      setAudioCurrentTime(0);
+      setAudioDuration(0);
       setAudioStatusNote(null);
 
       onUpdateLastRead({
@@ -330,10 +412,20 @@ export function QuranView({
       if (cachedUrl) objUrlRef.current = cachedUrl;
 
       const handleNextOrEnd = () => {
-        if (playFullSurahRef.current && activeSurahRef.current) {
+        if (audioRef.current !== audio) return;
+        const currentSurah = activeSurahRef.current;
+        if (repeatModeRef.current === 'ayah' && currentSurah) {
+          void playAyahAudio(currentSurah, ayahNumber, playFullSurahRef.current);
+          return;
+        }
+        if (playFullSurahRef.current && currentSurah) {
           const nextNum = ayahNumber + 1;
-          if (nextNum <= activeSurahRef.current.numberOfAyahs) {
-            void playAyahAudio(activeSurahRef.current, nextNum, true);
+          if (nextNum <= currentSurah.numberOfAyahs) {
+            void playAyahAudio(currentSurah, nextNum, true);
+            return;
+          }
+          if (repeatModeRef.current === 'surah') {
+            void playAyahAudio(currentSurah, 1, true);
             return;
           }
         }
@@ -343,17 +435,35 @@ export function QuranView({
       const audio = new Audio(src);
       audioRef.current = audio;
 
+      const syncDuration = () => {
+        if (audioRef.current !== audio) return;
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          setAudioDuration(audio.duration);
+        }
+      };
+
+      audio.onloadedmetadata = syncDuration;
+      audio.ondurationchange = syncDuration;
+      audio.ontimeupdate = () => {
+        if (audioRef.current !== audio) return;
+        setAudioCurrentTime(audio.currentTime || 0);
+        if (Number.isFinite(audio.duration) && audio.duration > 0) {
+          setAudioDuration(audio.duration);
+        }
+      };
       audio.onended = handleNextOrEnd;
       audio.onerror = () => {
+        if (audioRef.current !== audio) return;
         setPlayingAyah(null);
         setIsPlayingFullSurah(false);
         setAudioStatusNote(
-          `${activeQari.name} ki yeh Ayat offline save nahi hai — ek dafa internet se Play ya Save Audio karein.`
+          `${activeQari.name} ki yeh Ayat offline save nahi hai — ek dafa internet se Play ya Offline Save karein.`
         );
       };
 
       try {
         await audio.play();
+        if (audioRef.current !== audio) return;
         if (!cachedUrl) {
           void cacheAudioUrl(url, QURAN_AUDIO_CACHE).then((saved) => {
             if (saved) {
@@ -362,10 +472,11 @@ export function QuranView({
           });
         }
       } catch {
+        if (audioRef.current !== audio) return;
         setPlayingAyah(null);
         setIsPlayingFullSurah(false);
         setAudioStatusNote(
-          `${activeQari.name} ki recording chalane ke liye internet check karein ya pehle Save Audio dabayein.`
+          `${activeQari.name} ki recording chalane ke liye internet check karein ya pehle Offline Save dabayein.`
         );
       }
     },
@@ -382,6 +493,63 @@ export function QuranView({
       setIsAudioPaused(true);
     }
   };
+
+  const handleSeekAudio = useCallback((seconds: number) => {
+    const audio = audioRef.current;
+    if (!audio || !Number.isFinite(seconds)) return;
+    const maxTime = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : seconds;
+    const clamped = Math.max(0, Math.min(seconds, maxTime));
+    audio.currentTime = clamped;
+    setAudioCurrentTime(clamped);
+  }, []);
+
+  const handlePrevAyah = useCallback(
+    (fromAyah: number) => {
+      if (!activeSurah) return;
+      const target =
+        fromAyah > 1
+          ? fromAyah - 1
+          : repeatModeRef.current === 'surah'
+            ? activeSurah.numberOfAyahs
+            : 1;
+      void playAyahAudio(activeSurah, target, true);
+    },
+    [activeSurah, playAyahAudio]
+  );
+
+  const handleNextAyah = useCallback(
+    (fromAyah: number) => {
+      if (!activeSurah) return;
+      const target =
+        fromAyah < activeSurah.numberOfAyahs
+          ? fromAyah + 1
+          : repeatModeRef.current === 'surah'
+            ? 1
+            : activeSurah.numberOfAyahs;
+      void playAyahAudio(activeSurah, target, true);
+    },
+    [activeSurah, playAyahAudio]
+  );
+
+  const handleCycleRepeat = useCallback(() => {
+    setRepeatMode((prev) => {
+      const next: 'off' | 'ayah' | 'surah' =
+        prev === 'off' ? 'ayah' : prev === 'ayah' ? 'surah' : 'off';
+      repeatModeRef.current = next;
+      return next;
+    });
+  }, []);
+
+  const handleSelectReciterGender = useCallback((gender: 'male' | 'female') => {
+    setReciterGender(gender);
+    if (gender === 'female') {
+      setAudioStatusNote(
+        "Female Qari'ah ki poori 114 Surah recording online available nahi hai — abhi real Male Qari chal raha hai."
+      );
+    } else {
+      setAudioStatusNote(null);
+    }
+  }, []);
 
   const handleSaveSurahOffline = async () => {
     if (!activeSurah || savingSurahProgress) return;
@@ -417,14 +585,24 @@ export function QuranView({
     const key = `${surahNumber}:${ayahNumber}:${rawIndex1}`;
     setSelectedWordKey(key);
     setSelectedWordInfo({ ayahNumber, arabic: arabicRaw, roman });
+    lastWordParamsRef.current = {
+      surahNumber,
+      ayahNumber,
+      rawIndex1,
+      wordOrdinal1,
+      arabicRaw,
+      roman,
+    };
 
     const ayahObj = activeSurah?.ayahs.find((a) => a.n === ayahNumber);
-    const totalWordsInAyah = ayahObj
-      ? tokenizeAyahWords(ayahObj.ar).filter((w) => w.isClickable).length
+    const displayArabic = indoPakArabicMap?.[ayahNumber] ?? ayahObj?.ar ?? '';
+    const totalWordsInAyah = displayArabic
+      ? tokenizeAyahWords(displayArabic).filter((w) => w.isClickable).length
       : 6;
 
-    void playSelectedQariWord({
-      qariId,
+    void playWordWithTeacher({
+      teacherId: wordTeacherId,
+      repeatCount: wordRepeatCount,
       surahNumber,
       ayahNumber,
       surahSegments,
@@ -433,6 +611,12 @@ export function QuranView({
       fallbackWbwUrl: getWordAudioUrl(surahNumber, ayahNumber, rawIndex1),
       onStatus: (msg) => setAudioStatusNote(msg),
     });
+  };
+
+  const handleReplaySelectedWord = () => {
+    const p = lastWordParamsRef.current;
+    if (!p) return;
+    handleWordClick(p.surahNumber, p.ayahNumber, p.rawIndex1, p.wordOrdinal1, p.arabicRaw, p.roman);
   };
 
   const filteredSurahs = useMemo(() => {
@@ -467,11 +651,23 @@ export function QuranView({
         playingAyah={playingAyah}
         isAudioPaused={isAudioPaused}
         isPlayingFullSurah={isPlayingFullSurah}
+        audioCurrentTime={audioCurrentTime}
+        audioDuration={audioDuration}
+        repeatMode={repeatMode}
+        reciterGender={reciterGender}
         audioStatusNote={audioStatusNote}
         cachedAyahs={cachedAyahs}
         savingSurahProgress={savingSurahProgress}
         selectedWordKey={selectedWordKey}
         selectedWordInfo={selectedWordInfo}
+        wordTeacherId={wordTeacherId}
+        onChangeWordTeacher={(id) => {
+          stopWordAudio();
+          setWordTeacherId(id);
+        }}
+        wordRepeatCount={wordRepeatCount}
+        onChangeWordRepeat={setWordRepeatCount}
+        onReplaySelectedWord={handleReplaySelectedWord}
         isBookmarked={favoriteSurahs.includes(activeSurah.number)}
         onToggleBookmark={() => onToggleFavoriteSurah?.(activeSurah.number)}
         onBack={() => {
@@ -481,6 +677,7 @@ export function QuranView({
           setSurahError(null);
           setSelectedWordKey(null);
           setSelectedWordInfo(null);
+          lastWordParamsRef.current = null;
           setIndoPakArabicMap(null);
           setRomanTranslitMap(null);
           setJalandhryUrduMap(null);
@@ -488,11 +685,18 @@ export function QuranView({
         onPlayAyah={(ayahNum, continueChain) => void playAyahAudio(activeSurah, ayahNum, continueChain)}
         onTogglePause={togglePauseTilawat}
         onStopTilawat={stopTilawat}
+        onSeekAudio={handleSeekAudio}
+        onPrevAyah={handlePrevAyah}
+        onNextAyah={handleNextAyah}
+        onCycleRepeat={handleCycleRepeat}
+        onSelectReciterGender={handleSelectReciterGender}
         onSaveOffline={() => void handleSaveSurahOffline()}
         onWordClick={handleWordClick}
         onClearSelectedWord={() => {
+          stopWordAudio();
           setSelectedWordKey(null);
           setSelectedWordInfo(null);
+          lastWordParamsRef.current = null;
         }}
         initialVerseNumber={initialVerseNum}
       />
