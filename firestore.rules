@@ -8,36 +8,181 @@ service cloud.firestore {
 
     // Reusable Hardened Helpers
     function isValidId(id) {
-      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+      return id is string && id.size() >= 4 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
     function incoming() {
       return request.resource.data;
     }
 
-    // Synchronized strictly with firebase-blueprint.json FeedbackReview entity
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidGmail(email) {
+      return email is string
+        && email.size() >= 11
+        && email.size() <= 120
+        && email.matches('^[a-zA-Z0-9._%+\\-]+@[gG][mM][aA][iI][lL]\\.[cC][oO][mM]$');
+    }
+
+    function isValidEditToken(token) {
+      return token is string
+        && token.size() >= 16
+        && token.size() <= 128
+        && token.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Public review validation (synchronized strictly with firebase-blueprint.json FeedbackReview)
     function isValidFeedback(data) {
-      return data.keys().hasAll(['name', 'rating', 'comment', 'createdAt'])
-        && data.keys().hasOnly(['name', 'rating', 'comment', 'createdAt'])
+      return data.keys().hasAll(['name', 'rating', 'comment', 'helpfulCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'rating', 'comment', 'helpfulCount', 'createdAt', 'updatedAt'])
         && data.name is string
-        && data.name.size() >= 1
+        && data.name.size() >= 2
         && data.name.size() <= 60
         && data.rating is int
         && data.rating >= 1
         && data.rating <= 5
         && data.comment is string
-        && data.comment.size() >= 1
+        && data.comment.size() >= 5
         && data.comment.size() <= 500
+        && data.helpfulCount is int
+        && data.helpfulCount >= 0
+        && data.helpfulCount <= 1000000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Private PII + diagnostics validation (synchronized strictly with FeedbackPrivate)
+    function isValidFeedbackPrivate(data) {
+      return data.keys().hasAll(['email', 'phone', 'appVersion', 'deviceModel', 'editToken', 'deleted', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['email', 'phone', 'appVersion', 'deviceModel', 'editToken', 'deleted', 'createdAt', 'updatedAt'])
+        && isValidGmail(data.email)
+        && data.phone is string
+        && data.phone.size() <= 25
+        && data.appVersion is string
+        && data.appVersion.size() >= 1
+        && data.appVersion.size() <= 32
+        && data.deviceModel is string
+        && data.deviceModel.size() >= 1
+        && data.deviceModel.size() <= 100
+        && isValidEditToken(data.editToken)
+        && data.deleted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidHelpfulVote(data, voterId) {
+      return data.keys().hasAll(['voterId', 'createdAt'])
+        && data.keys().hasOnly(['voterId', 'createdAt'])
+        && data.voterId == voterId
         && data.createdAt == request.time;
     }
 
-    // Public Ratings & Feedback (contains zero PII: no email, phone, or address)
-    // Every created document is strictly validated to have name (1-60), rating (int 1-5), comment (1-500), and server createdAt.
+    function isValidReport(data, reporterId) {
+      return data.keys().hasAll(['reporterId', 'reason', 'createdAt'])
+        && data.keys().hasOnly(['reporterId', 'reason', 'createdAt'])
+        && data.reporterId == reporterId
+        && data.reason == 'inappropriate'
+        && data.createdAt == request.time;
+    }
+
+    // Atomic proof that the writer also atomically updated the matching private record with the exact secret editToken
+    function hasPrivateOwnerProof(feedbackId) {
+      let privPath = /databases/$(database)/documents/feedback_private/$(feedbackId);
+      return exists(privPath)
+        && existsAfter(privPath)
+        && getAfter(privPath).data.editToken == get(privPath).data.editToken
+        && getAfter(privPath).data.updatedAt == request.time;
+    }
+
+    function hasNewPrivateRecord(feedbackId) {
+      let privPath = /databases/$(database)/documents/feedback_private/$(feedbackId);
+      return existsAfter(privPath)
+        && getAfter(privPath).data.deleted == false
+        && getAfter(privPath).data.updatedAt == request.time;
+    }
+
+    // Public Ratings & Feedback (ZERO PII: no Gmail, no phone, no diagnostics)
+    // One document per deviceId. Editing/deleting requires atomic matching proof in feedback_private.
     match /feedback/{feedbackId} {
       allow get: if isValidId(feedbackId);
       allow list: if request.query.limit != null && request.query.limit <= 100;
-      allow create: if isValidId(feedbackId) && isValidFeedback(incoming());
-      allow update, delete: if false;
+
+      allow create: if isValidId(feedbackId)
+        && isValidFeedback(incoming())
+        && incoming().helpfulCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && hasNewPrivateRecord(feedbackId);
+
+      allow update: if isValidId(feedbackId)
+        && isValidFeedback(incoming())
+        && (
+          // Action 1: Owner edits their own review (requires matching editToken proof in feedback_private)
+          (
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'rating', 'comment', 'updatedAt'])
+            && incoming().createdAt == existing().createdAt
+            && incoming().helpfulCount == existing().helpfulCount
+            && incoming().updatedAt == request.time
+            && hasPrivateOwnerProof(feedbackId)
+          )
+          // Action 2: Another device marks review as helpful (+1 only)
+          || (
+            incoming().diff(existing()).affectedKeys().hasOnly(['helpfulCount'])
+            && incoming().helpfulCount == existing().helpfulCount + 1
+          )
+        );
+
+      allow delete: if isValidId(feedbackId)
+        && hasPrivateOwnerProof(feedbackId)
+        && getAfter(/databases/$(database)/documents/feedback_private/$(feedbackId)).data.deleted == true;
+
+      // One helpful vote per device per review (atomically increments helpfulCount)
+      match /helpful/{voterId} {
+        allow get: if isValidId(feedbackId) && isValidId(voterId);
+        allow list: if false;
+        allow create: if isValidId(feedbackId)
+          && isValidId(voterId)
+          && isValidHelpfulVote(incoming(), voterId)
+          && exists(/databases/$(database)/documents/feedback/$(feedbackId))
+          && !exists(/databases/$(database)/documents/feedback/$(feedbackId)/helpful/$(voterId))
+          && getAfter(/databases/$(database)/documents/feedback/$(feedbackId)).data.helpfulCount
+             == get(/databases/$(database)/documents/feedback/$(feedbackId)).data.helpfulCount + 1;
+        allow update, delete: if false;
+      }
+
+      // One moderation report per device per review (strictly write-only)
+      match /reports/{reporterId} {
+        allow read: if false;
+        allow create: if isValidId(feedbackId)
+          && isValidId(reporterId)
+          && isValidReport(incoming(), reporterId)
+          && exists(/databases/$(database)/documents/feedback/$(feedbackId))
+          && !exists(/databases/$(database)/documents/feedback/$(feedbackId)/reports/$(reporterId));
+        allow update, delete: if false;
+      }
+    }
+
+    // Strictly private write-only PII & device metadata collection
+    // NO client can read or list anyone's Gmail, phone number, deviceModel, or editToken.
+    match /feedback_private/{feedbackId} {
+      allow read: if false;
+
+      allow create: if isValidId(feedbackId)
+        && isValidFeedbackPrivate(incoming())
+        && incoming().deleted == false
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidId(feedbackId)
+        && isValidFeedbackPrivate(incoming())
+        && incoming().editToken == existing().editToken
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['email', 'phone', 'appVersion', 'deviceModel', 'deleted', 'updatedAt']);
+
+      allow delete: if false;
     }
   }
 }

@@ -2,13 +2,13 @@
   "entities": {
     "FeedbackReview": {
       "title": "FeedbackReview",
-      "description": "Public user rating and feedback review visible to all Al-Quran Kareem users. Contains no PII (no email, phone, or address).",
+      "description": "Public user rating and feedback review visible to all Al-Quran Kareem users. Contains zero PII (no Gmail, email, or phone number).",
       "type": "object",
       "properties": {
         "name": {
           "type": "string",
-          "description": "Display name entered by the reviewer.",
-          "minLength": 1,
+          "description": "Display name entered by the reviewer (e.g. Khan, Toufiq Ahmed).",
+          "minLength": 2,
           "maxLength": 60
         },
         "rating": {
@@ -18,23 +18,143 @@
         },
         "comment": {
           "type": "string",
-          "description": "Public feedback comment in Roman Urdu, Urdu, or English.",
-          "minLength": 1,
+          "description": "Public feedback comment in Roman Urdu, Urdu, or English (minimum 3 words).",
+          "minLength": 5,
           "maxLength": 500
+        },
+        "helpfulCount": {
+          "type": "integer",
+          "description": "Total number of unique devices that marked this review helpful."
         },
         "createdAt": {
           "type": "string",
           "format": "date-time",
-          "description": "Server timestamp set by Firestore serverTimestamp() when the review is submitted."
+          "description": "Immutable server timestamp set by Firestore serverTimestamp() on creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set by Firestore serverTimestamp() on creation and updates."
         }
       },
-      "required": ["name", "rating", "comment", "createdAt"]
+      "required": ["name", "rating", "comment", "helpfulCount", "createdAt", "updatedAt"]
+    },
+    "FeedbackPrivate": {
+      "title": "FeedbackPrivate",
+      "description": "Strictly private write-only record holding reviewer PII (Gmail, optional phone), silent device/app diagnostics, and edit proof token. Never publicly readable.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Validated Gmail address kept strictly private.",
+          "minLength": 11,
+          "maxLength": 120,
+          "pattern": "^[a-zA-Z0-9._%+\\-]+@gmail\\.com$"
+        },
+        "phone": {
+          "type": "string",
+          "description": "Optional mobile number kept strictly private.",
+          "maxLength": 25
+        },
+        "appVersion": {
+          "type": "string",
+          "description": "App version collected automatically for troubleshooting.",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "deviceModel": {
+          "type": "string",
+          "description": "Device/browser model collected automatically for troubleshooting.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "editToken": {
+          "type": "string",
+          "description": "Random device-local secret token proving ownership for edit/delete operations.",
+          "minLength": 16,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deleted": {
+          "type": "boolean",
+          "description": "Whether the linked public review has been removed by its owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the private record was last updated."
+        }
+      },
+      "required": ["email", "phone", "appVersion", "deviceModel", "editToken", "deleted", "createdAt", "updatedAt"]
+    },
+    "FeedbackHelpfulVote": {
+      "title": "FeedbackHelpfulVote",
+      "description": "One-per-device vote record preventing duplicate helpful clicks on a review.",
+      "type": "object",
+      "properties": {
+        "voterId": {
+          "type": "string",
+          "description": "Anonymous device ID of the voter.",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when voted helpful."
+        }
+      },
+      "required": ["voterId", "createdAt"]
+    },
+    "FeedbackReport": {
+      "title": "FeedbackReport",
+      "description": "One-per-device moderation report against a review. Never publicly readable.",
+      "type": "object",
+      "properties": {
+        "reporterId": {
+          "type": "string",
+          "description": "Anonymous device ID of the reporter.",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "reason": {
+          "type": "string",
+          "description": "Report reason code.",
+          "enum": ["inappropriate"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when reported."
+        }
+      },
+      "required": ["reporterId", "reason", "createdAt"]
     }
   },
   "firestore": {
     "/feedback/{feedbackId}": {
       "schema": { "$ref": "#/entities/FeedbackReview" },
-      "description": "Public collection of user ratings and feedback reviews shared across all devices."
+      "description": "Public collection of unique per-device user ratings and feedback reviews (zero PII)."
+    },
+    "/feedback_private/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackPrivate" },
+      "description": "Strictly private write-only collection storing Gmail, optional phone, appVersion, deviceModel, and editToken."
+    },
+    "/feedback/{feedbackId}/helpful/{voterId}": {
+      "schema": { "$ref": "#/entities/FeedbackHelpfulVote" },
+      "description": "Unique helpful votes per device for each review."
+    },
+    "/feedback/{feedbackId}/reports/{reporterId}": {
+      "schema": { "$ref": "#/entities/FeedbackReport" },
+      "description": "Unique abuse reports per device for each review (write-only)."
     }
   }
 }
