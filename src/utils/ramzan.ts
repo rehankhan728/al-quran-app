@@ -49,13 +49,61 @@ export function parseTimeInputToDate(baseDate: Date, hhmm: string): Date | null 
   return d;
 }
 
+// Pakistan expected Ramadan 1448 AH start: 9 February 2027 (Tuesday) -> 30 Ramzan: 10 March 2027 (Wednesday)
+const PAKISTAN_RAMADAN_1448_START = { year: 2027, monthIndex: 1, day: 9 }; // Feb = 1
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
 export function findRamadanStartDate(now: Date = new Date()): {
   startDate: Date;
   isCurrentlyRamadan: boolean;
   currentRamadanDay: number;
   daysUntilRamadan: number;
+  ramadanYearAH: number;
 } {
   const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+  const ramadan1448Start = new Date(
+    PAKISTAN_RAMADAN_1448_START.year,
+    PAKISTAN_RAMADAN_1448_START.monthIndex,
+    PAKISTAN_RAMADAN_1448_START.day,
+    12,
+    0,
+    0
+  );
+  const ramadan1448End = new Date(
+    PAKISTAN_RAMADAN_1448_START.year,
+    PAKISTAN_RAMADAN_1448_START.monthIndex,
+    PAKISTAN_RAMADAN_1448_START.day + 29,
+    12,
+    0,
+    0
+  );
+
+  // Use Pakistan expected Ramadan 1448 AH window (until 30 Ramzan / 10 March 2027)
+  if (todayMidnight.getTime() <= ramadan1448End.getTime()) {
+    const utcToday = Date.UTC(todayMidnight.getFullYear(), todayMidnight.getMonth(), todayMidnight.getDate());
+    const utcStart = Date.UTC(ramadan1448Start.getFullYear(), ramadan1448Start.getMonth(), ramadan1448Start.getDate());
+    const diffDays = Math.round((utcToday - utcStart) / MS_PER_DAY);
+
+    if (diffDays >= 0 && diffDays < 30) {
+      return {
+        startDate: ramadan1448Start,
+        isCurrentlyRamadan: true,
+        currentRamadanDay: diffDays + 1,
+        daysUntilRamadan: 0,
+        ramadanYearAH: 1448,
+      };
+    }
+
+    return {
+      startDate: ramadan1448Start,
+      isCurrentlyRamadan: false,
+      currentRamadanDay: 1,
+      daysUntilRamadan: Math.max(0, -diffDays),
+      ramadanYearAH: 1448,
+    };
+  }
+
+  // Dynamic fallback for years after Ramadan 1448 AH
   const todayHijri = getHijriDateParts(todayMidnight);
 
   if (todayHijri.month === 9) {
@@ -66,6 +114,7 @@ export function findRamadanStartDate(now: Date = new Date()): {
       isCurrentlyRamadan: true,
       currentRamadanDay: todayHijri.day,
       daysUntilRamadan: 0,
+      ramadanYearAH: todayHijri.year,
     };
   }
 
@@ -78,8 +127,9 @@ export function findRamadanStartDate(now: Date = new Date()): {
       return {
         startDate: candidate,
         isCurrentlyRamadan: false,
-        currentRamadanDay: Math.min(30, Math.max(1, todayHijri.day)),
+        currentRamadanDay: 1,
         daysUntilRamadan: offset,
+        ramadanYearAH: parts.year,
       };
     }
   }
@@ -89,6 +139,7 @@ export function findRamadanStartDate(now: Date = new Date()): {
     isCurrentlyRamadan: false,
     currentRamadanDay: Math.min(30, Math.max(1, todayHijri.day)),
     daysUntilRamadan: 0,
+    ramadanYearAH: todayHijri.year,
   };
 }
 
@@ -103,9 +154,8 @@ export function buildRamadanTimetable(
   daysUntilRamadan: number;
   ramadanYearAH: number;
 } {
-  const { startDate, isCurrentlyRamadan, currentRamadanDay, daysUntilRamadan } =
+  const { startDate, isCurrentlyRamadan, currentRamadanDay, daysUntilRamadan, ramadanYearAH } =
     findRamadanStartDate(now);
-  const ramadanYearAH = getHijriDateParts(startDate).year;
 
   const dateFmt = new Intl.DateTimeFormat('en-GB', {
     day: 'numeric',
@@ -119,8 +169,14 @@ export function buildRamadanTimetable(
 
   const rows: RamadanTimetableRow[] = [];
   for (let day = 1; day <= 30; day++) {
-    const date = new Date(startDate);
-    date.setDate(startDate.getDate() + (day - 1));
+    const date = new Date(
+      startDate.getFullYear(),
+      startDate.getMonth(),
+      startDate.getDate() + (day - 1),
+      12,
+      0,
+      0
+    );
     const times = computePrayerTimes(location, namazMethod, date);
 
     const isToday =

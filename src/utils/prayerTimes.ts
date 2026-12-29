@@ -18,6 +18,8 @@ export interface ComputedPrayerSchedule {
   nextPrayer: PrayerKey;
   nextPrayerTime: Date;
   countdownText: string;
+  countdownHM: string;
+  progressRatio: number; // 0..1 progress elapsed between current prayer and next prayer
 }
 
 export function computePrayerTimes(
@@ -56,8 +58,9 @@ export function computePrayerTimes(
     { key: 'isha', time: todayTimes.isha },
   ];
 
-  // Determine current active prayer and next upcoming prayer
+  // Determine current active prayer, previous start time, and next upcoming prayer
   let currentPrayer: PrayerKey | null = null;
+  let currentPrayerTime: Date;
   let nextPrayer: PrayerKey = 'fajr';
   let nextPrayerTime: Date;
 
@@ -68,10 +71,20 @@ export function computePrayerTimes(
     nextPrayer = upcoming.key;
     nextPrayerTime = upcoming.time;
     const idx = ordered.findIndex((p) => p.key === upcoming.key);
-    currentPrayer = idx > 0 ? ordered[idx - 1].key : 'isha';
+    if (idx > 0) {
+      currentPrayer = ordered[idx - 1].key;
+      currentPrayerTime = ordered[idx - 1].time;
+    } else {
+      currentPrayer = 'isha';
+      const yesterday = new Date(now);
+      yesterday.setDate(yesterday.getDate() - 1);
+      const yesterdayTimes = new PrayerTimes(coordinates, yesterday, params);
+      currentPrayerTime = yesterdayTimes.isha;
+    }
   } else {
     // Past Isha -> next is tomorrow's Fajr
     currentPrayer = 'isha';
+    currentPrayerTime = todayTimes.isha;
     const tomorrow = new Date(now);
     tomorrow.setDate(tomorrow.getDate() + 1);
     const tomorrowTimes = new PrayerTimes(coordinates, tomorrow, params);
@@ -79,11 +92,16 @@ export function computePrayerTimes(
     nextPrayerTime = tomorrowTimes.fajr;
   }
 
+  const totalSpan = Math.max(1, nextPrayerTime.getTime() - currentPrayerTime.getTime());
+  const elapsed = Math.min(totalSpan, Math.max(0, nowMs - currentPrayerTime.getTime()));
+  const progressRatio = Math.min(1, Math.max(0, elapsed / totalSpan));
+
   const diffSec = Math.max(0, Math.floor((nextPrayerTime.getTime() - nowMs) / 1000));
   const hrs = Math.floor(diffSec / 3600);
   const mins = Math.floor((diffSec % 3600) / 60);
   const secs = diffSec % 60;
   const countdownText = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  const countdownHM = `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}`;
 
   return {
     fajr: todayTimes.fajr,
@@ -97,6 +115,8 @@ export function computePrayerTimes(
     nextPrayer,
     nextPrayerTime,
     countdownText,
+    countdownHM,
+    progressRatio,
   };
 }
 

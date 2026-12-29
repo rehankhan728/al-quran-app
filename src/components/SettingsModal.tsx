@@ -1,4 +1,4 @@
-import { type MutableRefObject, useEffect, useMemo, useRef, useState } from 'react';
+import { type MutableRefObject, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
@@ -16,9 +16,9 @@ import {
   Moon,
   Pause,
   Play,
-  Search,
   Share2,
   Square,
+  Star,
   Trash2,
   Type,
   Vibrate,
@@ -26,11 +26,13 @@ import {
   X,
 } from 'lucide-react';
 import { PRAYER_RAKATS } from '../data/azanTexts';
-import { CITIES_LIST } from '../data/cities';
+import { getHomeLocationLabel } from '../data/cities';
+import type { DesignCardId } from '../data/designThemes';
 import { DUAS_LIST } from '../data/duas';
 import { getMoazanById, MOAZANS_LIST } from '../data/moazans';
 import { getQariById, QARIS_LIST } from '../data/qaris';
 import { SURAH_URDU_NAMES } from '../data/surahUrduNames';
+import { DesignPaletteIcon, DesignThemeView } from './DesignThemeView';
 import {
   azanPlayer,
   downloadAzanVariant,
@@ -51,16 +53,6 @@ import type {
 } from '../types';
 import { PRAYER_ORDER } from '../utils/prayerTimes';
 
-const PRIORITY_CITIES = [
-  'Lahore',
-  'Karachi',
-  'Islamabad',
-  'Rawalpindi',
-  'Faisalabad',
-  'Multan',
-  'Peshawar',
-  'Quetta',
-];
 
 const TARJUMA_LABELS: Record<TarjumaMode, string> = {
   roman: 'Roman Urdu',
@@ -71,8 +63,11 @@ const TARJUMA_LABELS: Record<TarjumaMode, string> = {
 interface SettingsModalProps {
   open: boolean;
   onClose: () => void;
+  designCardId: DesignCardId;
+  onSelectDesignCard: (cardId: DesignCardId) => void;
   location: CityLocation;
-  onChangeLocation: (city: CityLocation) => void;
+  onChangeLocation?: (city: CityLocation) => void;
+  onOpenLocationPicker: () => void;
   namazMethod: AzanTradition;
   onChangeNamazMethod: (m: AzanTradition) => void;
   azanAlarmEnabled: boolean;
@@ -118,12 +113,13 @@ interface SettingsModalProps {
   onScheduleTestAlarm2Min: () => void;
   testAlarmRemainingSec: number | null;
   onCancelTestAlarm: () => void;
+  onOpenFeedback: () => void;
   backHandlerRef?: MutableRefObject<(() => boolean) | null>;
 }
 
 type SubPanel =
   | 'none'
-  | 'city'
+  | 'design'
   | 'qari'
   | 'reminder'
   | 'favorites'
@@ -167,8 +163,10 @@ function GoldSwitch({
 export function SettingsModal({
   open,
   onClose,
+  designCardId,
+  onSelectDesignCard,
   location,
-  onChangeLocation,
+  onOpenLocationPicker,
   namazMethod,
   onChangeNamazMethod,
   azanAlarmEnabled,
@@ -214,10 +212,10 @@ export function SettingsModal({
   onScheduleTestAlarm2Min,
   testAlarmRemainingSec,
   onCancelTestAlarm,
+  onOpenFeedback,
   backHandlerRef,
 }: SettingsModalProps) {
   const [panel, setPanel] = useState<SubPanel>('none');
-  const [citySearch, setCitySearch] = useState('');
   const [surahsMeta, setSurahsMeta] = useState<SurahMeta[]>([]);
 
   // Dual Azan download progress state
@@ -318,21 +316,6 @@ export function SettingsModal({
       backHandlerRef.current = null;
     };
   }, [backHandlerRef, onClose, open, panel]);
-
-  const orderedCities = useMemo(() => {
-    const priority = PRIORITY_CITIES.map((name) =>
-      CITIES_LIST.find((c) => c.name.toLowerCase() === name.toLowerCase())
-    ).filter(Boolean) as CityLocation[];
-    const rest = CITIES_LIST.filter(
-      (c) => !PRIORITY_CITIES.some((p) => p.toLowerCase() === c.name.toLowerCase())
-    );
-    const all = [...priority, ...rest];
-    const q = citySearch.trim().toLowerCase();
-    if (!q) return all;
-    return all.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
-    );
-  }, [citySearch]);
 
   if (!open) return null;
 
@@ -454,10 +437,10 @@ export function SettingsModal({
   const whatsappUrl = `https://wa.me/?text=${shareText}`;
 
   const rowCls =
-    'flex w-full items-center justify-between gap-3 rounded-2xl border border-[#e5c158]/18 bg-[#0b3124] px-4 py-3.5 text-left transition-colors hover:border-[#e5c158]/40 hover:bg-[#0e3a2b]';
+    'flex w-full items-center justify-between gap-3 rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-card)] px-4 py-3.5 text-left transition-colors hover:border-[var(--dt-accent-border)] hover:bg-[var(--dt-card-elevated)]';
 
   const iconBoxCls =
-    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#07241a] text-[#e5c158] border border-[#e5c158]/20';
+    'flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--dt-card-alt)] text-[var(--dt-accent-bright)] border border-[var(--dt-border)]';
 
   const favSurahItems = favoriteSurahs
     .map((n) => surahsMeta.find((s) => s.number === n))
@@ -466,12 +449,22 @@ export function SettingsModal({
     .map((id) => DUAS_LIST.find((d) => d.id === id))
     .filter(Boolean) as typeof DUAS_LIST;
 
+  if (panel === 'design') {
+    return (
+      <DesignThemeView
+        selectedCardId={designCardId}
+        onSelectCard={onSelectDesignCard}
+        onBack={() => setPanel('none')}
+      />
+    );
+  }
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Setting"
-      className="fixed inset-0 z-50 overflow-y-auto bg-[#062319] text-[#f3f6f4]"
+      className="fixed inset-0 z-50 overflow-y-auto dt-page text-[var(--dt-text)] transition-colors"
     >
       <div className="mx-auto flex min-h-screen max-w-lg flex-col px-4 py-6 pb-12">
         {/* Big Top Header */}
@@ -513,13 +506,31 @@ export function SettingsModal({
           </button>
         </header>
 
-        {/* ---------- MAIN 13-ITEM LIST ---------- */}
+        {/* ---------- MAIN SETTINGS LIST ---------- */}
         {panel === 'none' && (
           <div className="space-y-3 flex-1">
+            {/* 0. Design (very top, before Sheher Select Karo) */}
+            <button
+              type="button"
+              onClick={() => setPanel('design')}
+              className={`${rowCls} cursor-pointer`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className={iconBoxCls}>
+                  <DesignPaletteIcon className="h-7 w-7" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[15px] font-bold text-white">Design</div>
+                  <div className="text-xs font-medium text-[#e5c158]">Apna Rang Chunein</div>
+                </div>
+              </div>
+              <ChevronRight className="h-5 w-5 shrink-0 text-[#e5c158]/70" />
+            </button>
+
             {/* 1. Sheher Select Karo */}
             <button
               type="button"
-              onClick={() => setPanel('city')}
+              onClick={onOpenLocationPicker}
               className={`${rowCls} cursor-pointer`}
             >
               <div className="flex items-center gap-3.5 min-w-0">
@@ -528,7 +539,7 @@ export function SettingsModal({
                 </span>
                 <div className="min-w-0">
                   <div className="text-[15px] font-bold text-white">Sheher Select Karo</div>
-                  <div className="text-xs font-medium text-[#e5c158] truncate">{location.name}</div>
+                  <div className="text-xs font-medium text-[#e5c158] truncate">{getHomeLocationLabel(location)}</div>
                 </div>
               </div>
               <ChevronRight className="h-5 w-5 shrink-0 text-[#e5c158]/70" />
@@ -921,6 +932,24 @@ export function SettingsModal({
               <ChevronRight className="h-5 w-5 shrink-0 text-[#e5c158]/70" />
             </button>
 
+            {/* 12B. Rating aur Feedback */}
+            <button
+              type="button"
+              onClick={onOpenFeedback}
+              className={`${rowCls} cursor-pointer`}
+            >
+              <div className="flex items-center gap-3.5 min-w-0">
+                <span className={iconBoxCls}>
+                  <Star className="h-5 w-5 fill-[#e5c158]" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <div className="text-[15px] font-bold text-white">Rating aur Feedback</div>
+                  <div className="text-xs font-medium text-[#e5c158]">Apni raaye dein</div>
+                </div>
+              </div>
+              <ChevronRight className="h-5 w-5 shrink-0 text-[#e5c158]/70" />
+            </button>
+
             {/* 13. App Share Karo (WhatsApp) */}
             <a
               href={whatsappUrl}
@@ -987,50 +1016,7 @@ export function SettingsModal({
           </div>
         )}
 
-        {/* ---------- SUB PANEL: 1. SHEHER SELECT KARO ---------- */}
-        {panel === 'city' && (
-          <div className="flex-1 space-y-3">
-            <div className="relative">
-              <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#e5c158]" />
-              <input
-                type="search"
-                value={citySearch}
-                onChange={(e) => setCitySearch(e.target.value)}
-                placeholder="Sheher search karein (Lahore, Karachi...)"
-                autoFocus
-                className="h-12 w-full rounded-2xl border border-[#e5c158]/30 bg-[#0b3124] pl-10 pr-4 text-sm text-white placeholder:text-emerald-200/50 focus:border-[#e5c158] focus:outline-none"
-              />
-            </div>
-
-            <div className="space-y-2">
-              {orderedCities.map((city) => {
-                const selected = city.id === location.id;
-                return (
-                  <button
-                    key={city.id}
-                    type="button"
-                    onClick={() => {
-                      onChangeLocation(city);
-                      setCitySearch('');
-                      setPanel('none');
-                    }}
-                    className={`flex w-full items-center justify-between rounded-2xl border px-4 py-3.5 text-left cursor-pointer transition-colors ${
-                      selected
-                        ? 'border-[#e5c158] bg-[#124534]'
-                        : 'border-[#e5c158]/15 bg-[#0b3124] hover:border-[#e5c158]/40'
-                    }`}
-                  >
-                    <div>
-                      <div className="text-sm font-bold text-white">{city.name}</div>
-                      <div className="text-xs text-emerald-200/75">{city.country}</div>
-                    </div>
-                    {selected && <Check className="h-5 w-5 text-[#e5c158]" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        )}
+        {/* Location selection uses the shared Kala + Sunehra LocationSelectorScreen */}
 
         {/* ---------- SUB PANEL: 2. NAMAZ KA TAREEQA ---------- */}
         {panel === 'method' && (

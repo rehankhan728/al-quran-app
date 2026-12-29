@@ -1,0 +1,43 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: default-deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Helpers
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Synchronized strictly with firebase-blueprint.json FeedbackReview entity
+    function isValidFeedback(data) {
+      return data.keys().hasAll(['name', 'rating', 'comment', 'createdAt'])
+        && data.keys().hasOnly(['name', 'rating', 'comment', 'createdAt'])
+        && data.name is string
+        && data.name.size() >= 1
+        && data.name.size() <= 60
+        && data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.comment is string
+        && data.comment.size() >= 1
+        && data.comment.size() <= 500
+        && data.createdAt == request.time;
+    }
+
+    // Public Ratings & Feedback (contains zero PII: no email, phone, or address)
+    // Every created document is strictly validated to have name (1-60), rating (int 1-5), comment (1-500), and server createdAt.
+    match /feedback/{feedbackId} {
+      allow get: if isValidId(feedbackId);
+      allow list: if request.query.limit != null && request.query.limit <= 100;
+      allow create: if isValidId(feedbackId) && isValidFeedback(incoming());
+      allow update, delete: if false;
+    }
+  }
+}

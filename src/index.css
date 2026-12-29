@@ -1,34 +1,295 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-arabic: "Amiri", "Traditional Arabic", "Scheherazade New", serif;
-  --font-indopak: "Scheherazade New", "Amiri", "Traditional Arabic", serif;
-  --font-urdu: "Noto Nastaliq Urdu", "Jameel Noori Nastaleeq", "Amiri", serif;
+/* Offline bundled Quran & Urdu fonts (zero internet required inside APK) */
+@font-face {
+  font-family: "UthmanicHafs";
+  src: url("/fonts/uthmanic-hafs.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
 }
 
-:root {
+@font-face {
+  font-family: "IndoPakNastaleeq";
+  src: url("/fonts/indopak-nastaleeq.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoNaskhLocal";
+  src: url("/fonts/noto-naskh.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "NotoNastaliqLocal";
+  src: url("/fonts/noto-nastaliq.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ScheherazadeLocal";
+  src: url("/fonts/scheherazade-400.woff2") format("woff2");
+  font-weight: 400 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "ScheherazadeLocal";
+  src: url("/fonts/scheherazade-700.woff2") format("woff2");
+  font-weight: 600 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "AmiriQuranLocal";
+  src: url("/fonts/amiri-quran.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "JameelNoori";
+  src: url("/fonts/jameel-noori.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-arabic: "AmiriQuranLocal", "Amiri", "Traditional Arabic", "ScheherazadeLocal", serif;
+  --font-indopak: "IndoPakNastaleeq", "ScheherazadeLocal", "AmiriQuranLocal", serif;
+  --font-urdu: "JameelNoori", "NotoNastaliqLocal", "Noto Nastaliq Urdu", serif;
+}
+
+:root,
+html[data-design-theme="maroon-makhmal"] {
   --aqk-scale: 1;
+  --dt-bg: #35060d;
+  --dt-bg-deep: #240308;
+  --dt-bg-mid: #480912;
+  --dt-bg-gradient: radial-gradient(circle at 50% 0%, #640f1b 0%, #3a060e 45%, #230308 100%);
+  --dt-card: #4a0c15;
+  --dt-card-alt: #3c0810;
+  --dt-card-elevated: #5c101b;
+  --dt-card-soft: #430a12;
+  --dt-input-bg: #2c050b;
+  --dt-hero-from: #590c17;
+  --dt-hero-via: #3e070f;
+  --dt-hero-to: #270309;
+  --dt-header-from: #2a040a;
+  --dt-header-via: #460a13;
+  --dt-header-to: #260308;
+  --dt-nav-from: #400810;
+  --dt-nav-via: #2d040a;
+  --dt-nav-to: #1f0207;
+  --dt-player-from: #6d121f;
+  --dt-player-via: #4d0a13;
+  --dt-player-to: #31050b;
+  --dt-accent: #e5b84b;
+  --dt-accent-bright: #fae298;
+  --dt-accent-deep: #b88a24;
+  --dt-accent-soft: rgba(229, 184, 75, 0.16);
+  --dt-accent-border: rgba(229, 184, 75, 0.42);
+  --dt-border: rgba(229, 184, 75, 0.24);
+  --dt-border-strong: rgba(242, 206, 108, 0.72);
+  --dt-text: #fdf4e3;
+  --dt-text-strong: #fffaf0;
+  --dt-text-muted: #e6cbb8;
+  --dt-text-on-accent: #2d050b;
+  --dt-glow: rgba(244, 198, 88, 0.42);
+  --dt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e5b84b' stroke-opacity='0.09' stroke-width='0.9'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --dt-selection-bg: rgba(229, 184, 75, 0.35);
+  --dt-selection-text: #fff9eb;
+}
+
+html[data-design-theme="hara-shahi"] {
+  --dt-bg: #05261b;
+  --dt-bg-deep: #031911;
+  --dt-bg-mid: #083828;
+  --dt-bg-gradient: radial-gradient(circle at 50% 0%, #0d4b36 0%, #062b1f 48%, #031710 100%);
+  --dt-card: #0a3526;
+  --dt-card-alt: #07281d;
+  --dt-card-elevated: #104533;
+  --dt-card-soft: #082e21;
+  --dt-input-bg: #051f16;
+  --dt-hero-from: #0a422f;
+  --dt-hero-via: #062d20;
+  --dt-hero-to: #031b13;
+  --dt-header-from: #042016;
+  --dt-header-via: #093929;
+  --dt-header-to: #041d14;
+  --dt-nav-from: #083022;
+  --dt-nav-via: #052318;
+  --dt-nav-to: #031710;
+  --dt-player-from: #0d5e42;
+  --dt-player-via: #08432e;
+  --dt-player-to: #042a1d;
+  --dt-accent: #e5c158;
+  --dt-accent-bright: #fae69d;
+  --dt-accent-deep: #b89124;
+  --dt-accent-soft: rgba(229, 193, 88, 0.16);
+  --dt-accent-border: rgba(229, 193, 88, 0.42);
+  --dt-border: rgba(229, 193, 88, 0.24);
+  --dt-border-strong: rgba(242, 212, 118, 0.72);
+  --dt-text: #f6f2e4;
+  --dt-text-strong: #fffdf5;
+  --dt-text-muted: #c6ded1;
+  --dt-text-on-accent: #052419;
+  --dt-glow: rgba(235, 198, 92, 0.38);
+  --dt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.09' stroke-width='0.9'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --dt-selection-bg: rgba(229, 193, 88, 0.32);
+  --dt-selection-text: #fff9eb;
+}
+
+html[data-design-theme="kala-sunehra"] {
+  --dt-bg: #0a0907;
+  --dt-bg-deep: #040403;
+  --dt-bg-mid: #14120d;
+  --dt-bg-gradient: radial-gradient(circle at 50% 0%, #241e12 0%, #0d0b08 46%, #040403 100%);
+  --dt-card: #16140f;
+  --dt-card-alt: #100e0a;
+  --dt-card-elevated: #211d15;
+  --dt-card-soft: #13110d;
+  --dt-input-bg: #090806;
+  --dt-hero-from: #221c10;
+  --dt-hero-via: #120f0a;
+  --dt-hero-to: #060504;
+  --dt-header-from: #090806;
+  --dt-header-via: #1a160e;
+  --dt-header-to: #070604;
+  --dt-nav-from: #14110b;
+  --dt-nav-via: #0b0907;
+  --dt-nav-to: #050403;
+  --dt-player-from: #2d2515;
+  --dt-player-via: #1a160d;
+  --dt-player-to: #0c0a06;
+  --dt-accent: #e8c154;
+  --dt-accent-bright: #ffe699;
+  --dt-accent-deep: #b58d22;
+  --dt-accent-soft: rgba(232, 193, 84, 0.16);
+  --dt-accent-border: rgba(232, 193, 84, 0.44);
+  --dt-border: rgba(232, 193, 84, 0.26);
+  --dt-border-strong: rgba(248, 214, 114, 0.78);
+  --dt-text: #f7f1de;
+  --dt-text-strong: #fffcf0;
+  --dt-text-muted: #d8c89e;
+  --dt-text-on-accent: #141008;
+  --dt-glow: rgba(238, 198, 86, 0.42);
+  --dt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23e8c154' stroke-opacity='0.08' stroke-width='0.9'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --dt-selection-bg: rgba(232, 193, 84, 0.35);
+  --dt-selection-text: #fffcf0;
+}
+
+html[data-design-theme="suraj-doobna"] {
+  --dt-bg: #261033;
+  --dt-bg-deep: #180922;
+  --dt-bg-mid: #471d40;
+  --dt-bg-gradient: linear-gradient(180deg, #270f38 0%, #4e1c42 46%, #8f3b2e 82%, #b85624 100%);
+  --dt-card: #3b173c;
+  --dt-card-alt: #2e1231;
+  --dt-card-elevated: #522048;
+  --dt-card-soft: #351537;
+  --dt-input-bg: #230c2a;
+  --dt-hero-from: #481a4b;
+  --dt-hero-via: #782b3b;
+  --dt-hero-to: #b85624;
+  --dt-header-from: #220d31;
+  --dt-header-via: #3d1840;
+  --dt-header-to: #2b1035;
+  --dt-nav-from: #35153a;
+  --dt-nav-via: #260d2d;
+  --dt-nav-to: #1b0820;
+  --dt-player-from: #8d3430;
+  --dt-player-via: #541d42;
+  --dt-player-to: #2d0e34;
+  --dt-accent: #f4a34c;
+  --dt-accent-bright: #ffd99c;
+  --dt-accent-deep: #c96b20;
+  --dt-accent-soft: rgba(244, 163, 76, 0.18);
+  --dt-accent-border: rgba(244, 163, 76, 0.45);
+  --dt-border: rgba(244, 173, 94, 0.28);
+  --dt-border-strong: rgba(255, 206, 132, 0.78);
+  --dt-text: #fff3e4;
+  --dt-text-strong: #fffbf4;
+  --dt-text-muted: #ebd0bc;
+  --dt-text-on-accent: #2c1028;
+  --dt-glow: rgba(244, 163, 76, 0.45);
+  --dt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23f4b36c' stroke-opacity='0.09' stroke-width='0.9'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --dt-selection-bg: rgba(244, 163, 76, 0.35);
+  --dt-selection-text: #fffaf2;
+}
+
+html[data-design-theme="neeli-tiles"] {
+  --dt-bg: #071e42;
+  --dt-bg-deep: #041229;
+  --dt-bg-mid: #0a2b5c;
+  --dt-bg-gradient: radial-gradient(circle at 50% 0%, #104178 0%, #07224b 48%, #041229 100%);
+  --dt-card: #0c2b59;
+  --dt-card-alt: #082147;
+  --dt-card-elevated: #113870;
+  --dt-card-soft: #0a254e;
+  --dt-input-bg: #051836;
+  --dt-hero-from: #0d3a70;
+  --dt-hero-via: #082652;
+  --dt-hero-to: #051735;
+  --dt-header-from: #051735;
+  --dt-header-via: #0c3163;
+  --dt-header-to: #051632;
+  --dt-nav-from: #0a2752;
+  --dt-nav-via: #061b3c;
+  --dt-nav-to: #041128;
+  --dt-player-from: #0e5a78;
+  --dt-player-via: #0a3864;
+  --dt-player-to: #062145;
+  --dt-accent: #4dd0c4;
+  --dt-accent-bright: #a8f5ee;
+  --dt-accent-deep: #249ca3;
+  --dt-accent-soft: rgba(77, 208, 196, 0.16);
+  --dt-accent-border: rgba(77, 208, 196, 0.46);
+  --dt-border: rgba(77, 208, 196, 0.25);
+  --dt-border-strong: rgba(126, 232, 222, 0.75);
+  --dt-text: #eef9ff;
+  --dt-text-strong: #ffffff;
+  --dt-text-muted: #b7d7eb;
+  --dt-text-on-accent: #042038;
+  --dt-glow: rgba(77, 208, 196, 0.42);
+  --dt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%234dd0c4' stroke-opacity='0.10' stroke-width='0.9'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --dt-selection-bg: rgba(77, 208, 196, 0.35);
+  --dt-selection-text: #f5fdff;
 }
 
 @layer base {
   html {
     font-family: var(--font-sans);
-    background-color: #f6f9f7;
-    color: #0f2419;
+    background-color: var(--dt-bg);
+    color: var(--dt-text);
     -webkit-tap-highlight-color: transparent;
   }
 
-  html.dark {
-    background-color: #07130e;
-    color: #eaf3ee;
-  }
-
   body {
+    background-color: var(--dt-bg);
+    color: var(--dt-text);
     overscroll-behavior-y: contain;
     min-height: 100vh;
     min-height: 100dvh;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  ::selection {
+    background: var(--dt-selection-bg);
+    color: var(--dt-selection-text);
   }
 }
 
@@ -90,16 +351,182 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle Islamic 8-point star geometric background strictly for Home screen */
+/* Theme-aware geometric Islamic pattern background */
 .islamic-cream-pattern {
-  background-color: #faf3e1;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c59b2d' stroke-opacity='0.14' stroke-width='0.9'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 64px 64px;
+  background-color: var(--dt-bg);
+  background-image: var(--dt-pattern), var(--dt-bg-gradient);
+  background-size: 64px 64px, cover;
+  background-attachment: fixed;
 }
 
-html.dark .islamic-cream-pattern {
-  background-color: #051a13;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23d4af37' stroke-opacity='0.09' stroke-width='0.9'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+/* Theme-aware global utility helpers */
+.dt-page {
+  background-color: var(--dt-bg);
+  background-image: var(--dt-bg-gradient);
+  color: var(--dt-text);
+}
+
+.dt-header-bar {
+  background: linear-gradient(90deg, var(--dt-header-from), var(--dt-header-via), var(--dt-header-to));
+  border-color: var(--dt-accent-border);
+  color: var(--dt-text-strong);
+}
+
+.dt-nav-bar {
+  background: linear-gradient(180deg, var(--dt-nav-from), var(--dt-nav-via), var(--dt-nav-to));
+  border-top-color: var(--dt-border-strong);
+}
+
+.dt-card {
+  background-color: var(--dt-card);
+  border-color: var(--dt-border);
+  color: var(--dt-text);
+}
+
+.dt-card-alt {
+  background-color: var(--dt-card-alt);
+  border-color: var(--dt-border);
+  color: var(--dt-text);
+}
+
+.dt-player-bar {
+  background: linear-gradient(135deg, var(--dt-player-from), var(--dt-player-via), var(--dt-player-to));
+  border-color: var(--dt-accent-border);
+  color: var(--dt-text-strong);
+}
+
+.dt-hero-surface {
+  background: linear-gradient(180deg, var(--dt-hero-from), var(--dt-hero-via), var(--dt-hero-to));
+  border-color: var(--dt-border-strong);
+  color: var(--dt-text-strong);
+}
+
+.dt-serif {
+  font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+}
+
+/* Theme-selected card glowing gold frame */
+.design-card-selected {
+  border-color: #f6d574 !important;
+  box-shadow:
+    0 0 0 1.5px rgba(255, 232, 148, 0.9),
+    0 0 18px rgba(240, 184, 68, 0.65),
+    0 0 36px rgba(224, 152, 42, 0.42);
+}
+
+/* Cohesive Design-Theme remapping for emerald/cream surfaces inside secondary views so every screen matches instantly */
+html[data-design-theme] .bg-\[\#062319\],
+html[data-design-theme] .bg-\[\#07130e\],
+html[data-design-theme] .bg-\[\#f6f9f7\] {
+  background-color: var(--dt-bg);
+}
+
+html[data-design-theme] .bg-\[\#0b3124\],
+html[data-design-theme] .bg-\[\#0a2f22\],
+html[data-design-theme] .bg-\[\#0b3325\] {
+  background-color: var(--dt-card);
+}
+
+html[data-design-theme] .bg-\[\#07241a\],
+html[data-design-theme] .bg-\[\#062017\],
+html[data-design-theme] .bg-\[\#08291e\],
+html[data-design-theme] .bg-\[\#07261b\],
+html[data-design-theme] .bg-\[\#042016\] {
+  background-color: var(--dt-card-alt);
+}
+
+html[data-design-theme] .bg-\[\#124534\],
+html[data-design-theme] .bg-\[\#114231\],
+html[data-design-theme] .bg-\[\#0f3d2c\],
+html[data-design-theme] .bg-\[\#0d3829\],
+html[data-design-theme] .bg-\[\#114c37\] {
+  background-color: var(--dt-card-elevated);
+}
+
+html[data-design-theme] .bg-\[\#0a5a3f\],
+html[data-design-theme] .bg-\[\#064a33\],
+html[data-design-theme] .bg-\[\#035135\],
+html[data-design-theme] .bg-\[\#0c563b\] {
+  background-color: var(--dt-accent);
+  color: var(--dt-text-on-accent);
+}
+
+html[data-design-theme] .bg-\[\#e5c158\],
+html[data-design-theme] .bg-\[\#d4af37\] {
+  background-color: var(--dt-accent);
+}
+
+html[data-design-theme] .text-\[\#e5c158\],
+html[data-design-theme] .text-\[\#d4af37\],
+html[data-design-theme] .text-\[\#f0cf6e\],
+html[data-design-theme] .text-\[\#f4d474\],
+html[data-design-theme] .text-\[\#f2cf66\],
+html[data-design-theme] .text-\[\#f0cd6e\],
+html[data-design-theme] .text-\[\#f4d674\],
+html[data-design-theme] .text-\[\#efd070\],
+html[data-design-theme] .text-\[\#f5dc82\] {
+  color: var(--dt-accent-bright);
+}
+
+html[data-design-theme] .text-\[\#062319\],
+html[data-design-theme] .text-\[\#062118\],
+html[data-design-theme] .text-\[\#052419\],
+html[data-design-theme] .text-\[\#062d1f\],
+html[data-design-theme] .text-\[\#035135\],
+html[data-design-theme] .text-\[\#05583a\] {
+  color: var(--dt-text-on-accent);
+}
+
+html[data-design-theme] .text-\[\#073323\],
+html[data-design-theme] .text-\[\#0b2a1e\],
+html[data-design-theme] .text-\[\#0a2d1f\],
+html[data-design-theme] .text-\[\#0f2419\],
+html[data-design-theme] .text-\[\#0a2a1e\],
+html[data-design-theme] .text-\[\#123325\],
+html[data-design-theme] .text-\[\#163125\],
+html[data-design-theme] .text-\[\#06261a\] {
+  color: var(--dt-text-strong);
+}
+
+html[data-design-theme] .text-\[\#4d6157\],
+html[data-design-theme] .text-\[\#4b6657\],
+html[data-design-theme] .text-\[\#4c6152\],
+html[data-design-theme] .text-\[\#223c2f\],
+html[data-design-theme] .text-\[\#5c5338\],
+html[data-design-theme] .text-\[\#7b6226\],
+html[data-design-theme] .text-\[\#7c7b6f\],
+html[data-design-theme] .text-emerald-200\/75,
+html[data-design-theme] .text-emerald-200\/80,
+html[data-design-theme] .text-emerald-200\/65,
+html[data-design-theme] .text-emerald-100\/85,
+html[data-design-theme] .text-emerald-100\/80,
+html[data-design-theme] .text-emerald-100\/75,
+html[data-design-theme] .text-emerald-100\/90,
+html[data-design-theme] .text-emerald-50\/90 {
+  color: var(--dt-text-muted);
+}
+
+html[data-design-theme] .border-\[\#e5c158\]\/18,
+html[data-design-theme] .border-\[\#e5c158\]\/15,
+html[data-design-theme] .border-\[\#e5c158\]\/20,
+html[data-design-theme] .border-\[\#d4af37\]\/30,
+html[data-design-theme] .border-\[\#d4af37\]\/40,
+html[data-design-theme] .border-\[\#e3cf99\],
+html[data-design-theme] .border-\[\#dfca8e\],
+html[data-design-theme] .border-\[\#dfc88b\],
+html[data-design-theme] .border-\[\#c99e2e\]\/60,
+html[data-design-theme] .border-\[\#c99e2e\]\/65 {
+  border-color: var(--dt-border);
+}
+
+html[data-design-theme] .border-\[\#e5c158\],
+html[data-design-theme] .border-\[\#d4af37\],
+html[data-design-theme] .border-\[\#d4af37\]\/65,
+html[data-design-theme] .border-\[\#d4af37\]\/75,
+html[data-design-theme] .border-\[\#d4af37\]\/80,
+html[data-design-theme] .border-\[\#d3ae4c\],
+html[data-design-theme] .border-\[\#d2ab4e\] {
+  border-color: var(--dt-accent-border);
 }
 
 @media (prefers-reduced-motion: reduce) {

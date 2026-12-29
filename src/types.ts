@@ -80,7 +80,8 @@ export type DuaSection =
   | 'Dua-e-Kumayl'
   | 'Dua-e-Tawassul'
   | 'Ramzan'
-  | 'Shab-e-Qadr';
+  | 'Shab-e-Qadr'
+  | 'Ziyarat';
 
 export interface DuaItem {
   id: string;
@@ -103,6 +104,8 @@ export interface DuaItem {
 export interface CityLocation {
   id: string;
   name: string;
+  province?: string;
+  parentRegion?: string;
   country: string;
   lat: number;
   lng: number;
@@ -117,6 +120,8 @@ export interface PrayerAlarmSettings {
   maghrib: boolean;
   isha: boolean;
 }
+
+export type PrayerAlertMode = 'both' | 'notification' | 'azan';
 
 export interface RamzanAlarmSettings {
   sehriEnabled: boolean;

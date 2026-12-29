@@ -437,13 +437,13 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
                 !item.fullWidth && (isLongLabel ? 'text-[9.5px] sm:text-[10.5px] font-semibold' : 'text-[11px] font-semibold')
               } ${
                 isSelected
-                  ? 'border-[#d4af37] bg-gradient-to-b from-[#0b4b34] via-[#073625] to-[#042419] text-[#fae7a2] shadow-[0_2px_10px_rgba(4,36,25,0.28)]'
-                  : 'border-[#d4af37]/50 bg-[#fffdf6]/95 text-[#083424] hover:bg-[#f6ecd2] dark:border-[#d4af37]/35 dark:bg-[#0a261c] dark:text-[#efe3c2] dark:hover:bg-[#10382a]'
+                  ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] shadow-[0_2px_10px_rgba(0,0,0,0.28)]'
+                  : 'border-[var(--dt-border)] bg-[var(--dt-card)] text-[var(--dt-text)] hover:bg-[var(--dt-card-elevated)]'
               }`}
             >
               {isSelected && (
                 <Check
-                  className={`shrink-0 text-[#f4d474] ${item.fullWidth ? 'h-4 w-4 stroke-[2.6]' : 'h-3 w-3 stroke-[2.6]'}`}
+                  className={`shrink-0 text-[var(--dt-text-on-accent)] ${item.fullWidth ? 'h-4 w-4 stroke-[2.6]' : 'h-3 w-3 stroke-[2.6]'}`}
                   aria-hidden="true"
                 />
               )}
@@ -468,19 +468,19 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
                 onClick={() => handleSelectFatimaStep(idx as 0 | 1 | 2)}
                 className={`flex min-h-[38px] items-center justify-center gap-1 rounded-xl border px-1.5 py-1 transition-all cursor-pointer ${
                   isStepActive
-                    ? 'border-[#d4af37] bg-gradient-to-b from-[#0b4b34] to-[#052a1d] text-[#fae7a2] shadow-sm'
+                    ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-card-elevated)] text-[var(--dt-accent-bright)] shadow-sm'
                     : isStepDone
-                      ? 'border-[#0f5c40]/60 bg-[#e4f0e8] text-[#083625] dark:border-[#d4af37]/45 dark:bg-[#0f3829] dark:text-[#f0cf6e]'
-                      : 'border-[#d4af37]/40 bg-[#fffdf6]/90 text-[#123d2d] hover:bg-[#f6ecd2] dark:border-[#d4af37]/25 dark:bg-[#082018] dark:text-emerald-100/80'
+                      ? 'border-[var(--dt-accent-border)] bg-[var(--dt-accent-soft)] text-[var(--dt-accent-bright)]'
+                      : 'border-[var(--dt-border)] bg-[var(--dt-card)] text-[var(--dt-text-muted)] hover:bg-[var(--dt-card-elevated)]'
                 }`}
               >
                 <span
                   className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-full text-[9px] font-bold tabular-nums ${
                     isStepActive
-                      ? 'bg-[#d4af37] text-[#052218]'
+                      ? 'bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)]'
                       : isStepDone
-                        ? 'bg-[#0b4b34] text-[#fae7a2]'
-                        : 'bg-[#d4af37]/20 text-[#083424] dark:text-[#f0cf6e]'
+                        ? 'bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)]'
+                        : 'bg-[var(--dt-accent-soft)] text-[var(--dt-accent-bright)]'
                   }`}
                 >
                   {isStepDone && !isStepActive ? <Check className="h-2.5 w-2.5 stroke-[3]" aria-hidden="true" /> : step.step}
@@ -489,7 +489,7 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
                   <div className="truncate text-[9.5px] sm:text-[10px] font-bold">{step.label}</div>
                   <div
                     className={`text-[9px] font-semibold tabular-nums ${
-                      isStepActive ? 'text-[#f4d474]' : 'text-[#5b6a58] dark:text-emerald-200/75'
+                      isStepActive ? 'text-[var(--dt-accent-bright)]' : 'text-[var(--dt-text-muted)]'
                     }`}
                   >
                     {step.target}
@@ -502,10 +502,10 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
       )}
 
       {/* Arabic, Urdu Translation & Step/Target Pill Card */}
-      <div className="flex min-h-0 flex-1 flex-col items-center justify-center rounded-2xl border border-[#d4af37]/55 bg-[#fffdf6]/95 px-3 py-2 text-center shadow-[0_3px_14px_rgba(7,51,35,0.08)] dark:border-[#d4af37]/40 dark:bg-[#08241a]/95">
+      <div className="flex min-h-0 flex-1 flex-col items-center justify-center rounded-2xl border border-[var(--dt-accent-border)] bg-[var(--dt-card)] px-3 py-2 text-center shadow-[0_3px_14px_rgba(0,0,0,0.22)]">
         <p
           dir="rtl"
-          className={`font-arabic font-bold text-[#053322] dark:text-[#fae7a2] ${
+          className={`font-arabic font-bold text-[var(--dt-accent-bright)] ${
             longTextArabic
               ? 'text-[clamp(1.35rem,3.4dvh,1.9rem)] leading-[1.65]'
               : 'text-[clamp(1.85rem,4.6dvh,2.55rem)] leading-[1.45]'
@@ -516,7 +516,7 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
 
         <p
           dir="rtl"
-          className="font-urdu mt-0.5 text-[clamp(0.88rem,2dvh,1.08rem)] leading-[1.8] text-[#465b4f] dark:text-emerald-100/85"
+          className="font-urdu mt-0.5 text-[clamp(0.88rem,2dvh,1.08rem)] leading-[1.8] text-[var(--dt-text-muted)]"
         >
           {displayUrdu}
         </p>
@@ -524,13 +524,13 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
         {/* Pill Row */}
         <div className="mt-1.5 flex items-center justify-center gap-2">
           {isFatima ? (
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#d4af37]/70 bg-gradient-to-r from-[#073726] to-[#0a4630] px-3.5 py-1 text-[11px] font-bold text-[#f8e196] tabular-nums shadow-xs">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--dt-accent-border)] bg-[var(--dt-card-alt)] px-3.5 py-1 text-[11px] font-bold text-[var(--dt-accent-bright)] tabular-nums shadow-xs">
               <span>Step {activeStep.step} of 3</span>
-              <span className="h-3 w-px bg-[#d4af37]/50" aria-hidden="true" />
+              <span className="h-3 w-px bg-[var(--dt-accent-border)]" aria-hidden="true" />
               <span>Target {currentTarget}</span>
             </div>
           ) : (
-            <div className="inline-flex items-center gap-1 rounded-full border border-[#d4af37]/60 bg-[#f6efd9] p-0.5 dark:bg-[#041b13]">
+            <div className="inline-flex items-center gap-1 rounded-full border border-[var(--dt-border)] bg-[var(--dt-card-alt)] p-0.5">
               {([33, 100] as const).map((t) => {
                 const active = duaProgress.target === t;
                 return (
@@ -540,8 +540,8 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
                     onClick={() => handleSelectTarget(t)}
                     className={`rounded-full px-3 py-0.5 text-[11px] font-bold tabular-nums transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#073726] text-[#fae7a2] shadow-xs'
-                        : 'text-[#3c5749] hover:text-[#073726] dark:text-emerald-200/75'
+                        ? 'bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] shadow-xs'
+                        : 'text-[var(--dt-text-muted)] hover:text-[var(--dt-text-strong)]'
                     }`}
                   >
                     Target {t}
@@ -554,7 +554,7 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
 
         {/* Dynamic Feedback / Completion Line */}
         {feedbackMsg && (
-          <p className="mt-1 text-[11px] font-bold text-[#0a5238] dark:text-[#f4d474]">
+          <p className="mt-1 text-[11px] font-bold text-[var(--dt-accent-bright)]">
             {feedbackMsg}
           </p>
         )}
@@ -568,10 +568,10 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
           onClick={handleDecrement}
           disabled={currentCount <= 0}
           aria-label="Decrement count by 1"
-          className="flex aspect-square h-[clamp(62px,8.5dvh,74px)] w-[clamp(62px,8.5dvh,74px)] shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#d4af37]/80 bg-[#fffdf6] text-[#073524] shadow-[0_3px_10px_rgba(7,51,35,0.12)] transition-transform hover:bg-[#f6ecd2] active:scale-95 disabled:opacity-45 dark:bg-[#0b2b1f] dark:text-[#fae7a2] dark:hover:bg-[#113d2d] cursor-pointer"
+          className="flex aspect-square h-[clamp(62px,8.5dvh,74px)] w-[clamp(62px,8.5dvh,74px)] shrink-0 flex-col items-center justify-center rounded-full border-2 border-[var(--dt-accent-border)] bg-[var(--dt-card)] text-[var(--dt-accent-bright)] shadow-[0_3px_10px_rgba(0,0,0,0.28)] transition-transform hover:bg-[var(--dt-card-elevated)] active:scale-95 disabled:opacity-45 cursor-pointer"
         >
           <span className="text-[16px] font-extrabold leading-none tabular-nums">-1</span>
-          <span className="mt-0.5 text-[10px] font-bold leading-none text-[#4c6154] dark:text-[#f0cf6e]/85">
+          <span className="mt-0.5 text-[10px] font-bold leading-none text-[var(--dt-text-muted)]">
             Peeche
           </span>
         </button>
@@ -589,7 +589,7 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
               cy="120"
               r="116"
               fill="none"
-              stroke="#d4af37"
+              style={{ stroke: 'var(--dt-accent)' }}
               strokeOpacity="0.45"
               strokeWidth="2"
             />
@@ -599,7 +599,7 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
               cy="120"
               r={radius}
               fill="none"
-              className="stroke-[#e2d6b4] dark:stroke-[#10382a]"
+              style={{ stroke: 'var(--dt-card-elevated)' }}
               strokeWidth="11"
             />
             {/* Progress ring */}
@@ -617,9 +617,9 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
             />
             <defs>
               <linearGradient id="tasbeehGoldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#b8891d" />
-                <stop offset="50%" stopColor="#f8df89" />
-                <stop offset="100%" stopColor="#d4af37" />
+                <stop offset="0%" style={{ stopColor: 'var(--dt-accent-deep)' }} />
+                <stop offset="50%" style={{ stopColor: 'var(--dt-accent-bright)' }} />
+                <stop offset="100%" style={{ stopColor: 'var(--dt-accent)' }} />
               </linearGradient>
             </defs>
           </svg>
@@ -628,14 +628,14 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
             type="button"
             onClick={handleTap}
             aria-label={`Tap to count ${isFatima ? activeStep.label : selectedZikr.label}. Current count ${currentCount} of ${currentTarget}`}
-            className={`flex aspect-square h-[76%] w-[76%] flex-col items-center justify-center rounded-full border-[3px] border-[#d4af37] bg-[radial-gradient(circle_at_35%_28%,#116346_0%,#083b29_58%,#042116_100%)] text-center text-white shadow-[0_10px_24px_rgba(4,33,22,0.42),inset_0_2px_10px_rgba(248,223,137,0.22)] transition-transform duration-100 hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#f0cf6e]/60 ${
+            className={`dt-player-bar flex aspect-square h-[76%] w-[76%] flex-col items-center justify-center rounded-full border-[3px] border-[var(--dt-accent)] text-center text-[var(--dt-text-strong)] shadow-[0_10px_24px_rgba(0,0,0,0.42),inset_0_2px_10px_rgba(255,255,255,0.14)] transition-transform duration-100 hover:brightness-105 cursor-pointer focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--dt-accent)]/50 ${
               pulse ? 'scale-95' : 'scale-100'
             }`}
           >
-            <span className="block text-[clamp(2.4rem,6.6dvh,3.4rem)] font-extrabold leading-none tracking-tight text-[#fff9e8] tabular-nums">
+            <span className="block text-[clamp(2.4rem,6.6dvh,3.4rem)] font-extrabold leading-none tracking-tight text-[var(--dt-text-strong)] tabular-nums">
               {currentCount}
             </span>
-            <span className="mt-1.5 block text-[11px] font-bold uppercase tracking-[0.22em] text-[#f4d474]">
+            <span className="mt-1.5 block text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--dt-accent-bright)]">
               {isFatimaComplete ? 'DONE' : 'TAP'}
             </span>
           </button>
@@ -646,10 +646,10 @@ export function TasbeehView({ vibrationEnabled = true }: TasbeehViewProps) {
           type="button"
           onClick={handleReset}
           aria-label="Reset count to 0"
-          className="flex aspect-square h-[clamp(62px,8.5dvh,74px)] w-[clamp(62px,8.5dvh,74px)] shrink-0 flex-col items-center justify-center rounded-full border-2 border-[#d4af37]/80 bg-[#fffdf6] text-[#073524] shadow-[0_3px_10px_rgba(7,51,35,0.12)] transition-transform hover:bg-[#f6ecd2] active:scale-95 dark:bg-[#0b2b1f] dark:text-[#fae7a2] dark:hover:bg-[#113d2d] cursor-pointer"
+          className="flex aspect-square h-[clamp(62px,8.5dvh,74px)] w-[clamp(62px,8.5dvh,74px)] shrink-0 flex-col items-center justify-center rounded-full border-2 border-[var(--dt-accent-border)] bg-[var(--dt-card)] text-[var(--dt-accent-bright)] shadow-[0_3px_10px_rgba(0,0,0,0.28)] transition-transform hover:bg-[var(--dt-card-elevated)] active:scale-95 cursor-pointer"
         >
           <RotateCcw className="h-4 w-4 stroke-[2.4]" aria-hidden="true" />
-          <span className="mt-1 text-[10px] font-bold leading-none text-[#4c6154] dark:text-[#f0cf6e]/85">
+          <span className="mt-1 text-[10px] font-bold leading-none text-[var(--dt-text-muted)]">
             Reset
           </span>
         </button>

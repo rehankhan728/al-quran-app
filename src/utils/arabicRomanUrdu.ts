@@ -98,10 +98,10 @@ const EXACT_ROMAN_DICT: Record<string, string> = {
   'اكبر': 'Akbar',
 };
 
-// Normalize Arabic string for dictionary lookup (remove tashkeel & tatweel)
+// Normalize Arabic string for dictionary lookup (remove tashkeel, tatweel & invisible joiners)
 export function stripDiacritics(str: string): string {
   return str
-    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u0653-\u0655\u0671\u06DF-\u06E8\u06EA-\u06EC]/g, (ch) => {
+    .replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640\u0653-\u0655\u0671\u06DF-\u06E8\u06EA-\u06EC\u200A\u2009\u2006\u2005\u2004\u2002\u2003\u202F\u2060\uFEFF]/g, (ch) => {
       if (ch === '\u0671') return 'ا'; // Alif wasla -> plain Alif
       return '';
     })
@@ -111,10 +111,10 @@ export function stripDiacritics(str: string): string {
     .trim();
 }
 
-// Keep word clean for speech synthesis (strip trailing waqf marks & ayah numbers)
+// Keep word clean for speech/lookup (strip trailing waqf marks, ayah numbers & invisible joiners)
 export function cleanForSpeech(rawWord: string): string {
   return rawWord
-    .replace(/[\u06D6-\u06ED\u0600-\u0605\u06DD\u06DE\u06E9\u0660-\u06690-9۞۩]/g, '')
+    .replace(/[\u06D6-\u06ED\u0600-\u0605\u06DD\u06DE\u06E9\u0660-\u06690-9۞۩\u200A\u2009\u2006\u2005\u2004\u2002\u2003\u202F\u2060\uFEFF]/g, '')
     .trim();
 }
 
@@ -317,7 +317,9 @@ export interface QuranWordToken {
  * - wordOrdinal1 (for QDC Mishary Alafasy word-by-word timestamp segments)
  */
 export function tokenizeAyahWords(ayahArabic: string): QuranWordToken[] {
-  const parts = ayahArabic.trim().split(/\s+/);
+  // Split ONLY on regular whitespace so Unicode hair spaces (\u200A) and word joiners (\u2060)
+  // inside IndoPak words like ذَ ٰ⁠لِكَ never split a single word into two tokens.
+  const parts = ayahArabic.trim().split(/[ \t\r\n]+/);
   const tokens: QuranWordToken[] = [];
   let clickableCount = 0;
 
@@ -341,11 +343,11 @@ export function tokenizeAyahWords(ayahArabic: string): QuranWordToken[] {
 }
 
 /**
- * Builds deterministic QuranCDN word-by-word MP3 URL.
+ * Builds deterministic QuranCDN single-word teacher MP3 URL using the 1-based spoken word position.
  */
-export function getWordAudioUrl(surahNumber: number, ayahNumber: number, rawWordIndex1: number): string {
+export function getWordAudioUrl(surahNumber: number, ayahNumber: number, wordPosition1: number): string {
   const s = String(surahNumber).padStart(3, '0');
   const a = String(ayahNumber).padStart(3, '0');
-  const w = String(rawWordIndex1).padStart(3, '0');
+  const w = String(wordPosition1).padStart(3, '0');
   return `https://audio.qurancdn.com/wbw/${s}_${a}_${w}.mp3`;
 }

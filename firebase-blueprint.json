@@ -1,0 +1,40 @@
+{
+  "entities": {
+    "FeedbackReview": {
+      "title": "FeedbackReview",
+      "description": "Public user rating and feedback review visible to all Al-Quran Kareem users. Contains no PII (no email, phone, or address).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Display name entered by the reviewer.",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Star rating from 1 to 5.",
+          "enum": [1, 2, 3, 4, 5]
+        },
+        "comment": {
+          "type": "string",
+          "description": "Public feedback comment in Roman Urdu, Urdu, or English.",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp set by Firestore serverTimestamp() when the review is submitted."
+        }
+      },
+      "required": ["name", "rating", "comment", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/feedback/{feedbackId}": {
+      "schema": { "$ref": "#/entities/FeedbackReview" },
+      "description": "Public collection of user ratings and feedback reviews shared across all devices."
+    }
+  }
+}

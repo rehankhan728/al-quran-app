@@ -55,7 +55,22 @@ export default defineConfig(() => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg,jpg,woff,woff2}'],
+          globIgnores: ['**/jameel-noori.woff2'],
           runtimeCaching: [
+            {
+              urlPattern: /\/fonts\/.*\.woff2$/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'quran-fonts-offline-v1',
+                expiration: {
+                  maxEntries: 20,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
             {
               urlPattern: /\/data\/.*\.json$/i,
               handler: 'CacheFirst',
@@ -143,7 +158,7 @@ export default defineConfig(() => {
           ],
         },
         devOptions: {
-          enabled: true,
+          enabled: false,
           type: 'module',
         },
       }),

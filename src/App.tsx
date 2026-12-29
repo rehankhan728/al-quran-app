@@ -4,15 +4,24 @@ import { AzanAlarmOverlay } from './components/AzanAlarmOverlay';
 import { BottomNav } from './components/BottomNav';
 import { DuasView } from './components/DuasView';
 import { HomeView } from './components/HomeView';
+import { LocationSelectorScreen } from './components/LocationSelectorScreen';
 import { PrayerView } from './components/PrayerView';
-import { OfflineBanner, PWAInstallButton } from './components/PWAInstallButton';
+import { PWAInstallButton } from './components/PWAInstallButton';
 import { QiblaView } from './components/QiblaView';
 import { QuranView } from './components/QuranView';
 import { RamzanView } from './components/RamzanView';
+import { RatingFeedbackView } from './components/RatingFeedbackView';
 import { SettingsModal } from './components/SettingsModal';
+import { SplashScreen } from './components/SplashScreen';
 import { TasbeehView } from './components/TasbeehView';
 import { PRAYER_RAKATS } from './data/azanTexts';
-import { CITIES_LIST } from './data/cities';
+import { CITIES_LIST, findCityById } from './data/cities';
+import {
+  applyDesignTheme,
+  type DesignCardId,
+  loadSavedDesignCardId,
+  saveDesignCardId,
+} from './data/designThemes';
 import { getDefaultMoazanForTradition, getMoazanById } from './data/moazans';
 import {
   deleteAllSavedQuranDuaAudio,
@@ -24,6 +33,10 @@ import {
   getAllAzanCacheStatus,
   type AzanVariant,
 } from './services/azanAudio';
+import {
+  dismissFeedbackCardForever,
+  isFeedbackCardDismissed,
+} from './services/feedbackService';
 import { stopAnyActiveAudio } from './services/globalBack';
 import {
   getNativeAlarmStatus,
@@ -42,6 +55,7 @@ import type {
   LastRead,
   MoazanId,
   PrayerAlarmSettings,
+  PrayerAlertMode,
   PrayerKey,
   QariId,
   RamzanAlarmSettings,
@@ -63,7 +77,9 @@ const KEY_LOCATION = 'aqk_location_v1';
 const KEY_TRADITION = 'aqk_azan_tradition_v1';
 const KEY_MOAZAN = 'aqk_moazan_id_v1';
 const KEY_NAMAZ_METHOD = 'aqk_namaz_method_v1';
-const KEY_ALARMS = 'aqk_alarms_v1';
+const KEY_ALARMS = 'aqk_alarms_v2';
+const KEY_JUMA_ALARM = 'aqk_juma_alarm_v1';
+const KEY_ALERT_MODE = 'aqk_prayer_alert_mode_v1';
 const KEY_RAMZAN_ALARMS = 'aqk_ramzan_alarms_v1';
 const KEY_ALARM_MASTER = 'aqk_azan_alarm_enabled_v1';
 const KEY_LAST_READ = 'aqk_last_read_v1';
@@ -90,10 +106,16 @@ function loadJSON<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [now, setNow] = useState(() => new Date());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [qiblaOpen, setQiblaOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
+  const [feedbackCardDismissed, setFeedbackCardDismissed] = useState<boolean>(() =>
+    isFeedbackCardDismissed()
+  );
   const [exitConfirmOpen, setExitConfirmOpen] = useState(false);
 
   const [notifPermission, setNotifPermission] = useState<
@@ -117,8 +139,12 @@ export default function App() {
   const quranBackRef = useRef<(() => boolean) | null>(null);
   const duasBackRef = useRef<(() => boolean) | null>(null);
   const settingsBackRef = useRef<(() => boolean) | null>(null);
+  const locationBackRef = useRef<(() => boolean) | null>(null);
   const allowExitRef = useRef(false);
 
+  const [designCardId, setDesignCardId] = useState<DesignCardId>(() =>
+    loadSavedDesignCardId()
+  );
   const [theme, setTheme] = useState<ThemeMode>(() =>
     loadJSON<ThemeMode>(KEY_THEME, 'light')
   );
@@ -126,9 +152,12 @@ export default function App() {
     loadJSON<number>(KEY_TEXT_SCALE, 1)
   );
 
-  const [location, setLocation] = useState<CityLocation>(() =>
-    loadJSON<CityLocation>(KEY_LOCATION, DEFAULT_CITY)
-  );
+  const [location, setLocation] = useState<CityLocation>(() => {
+    const saved = loadJSON<CityLocation>(KEY_LOCATION, DEFAULT_CITY);
+    const matched = findCityById(saved?.id);
+    if (matched) return matched;
+    return saved?.name ? saved : DEFAULT_CITY;
+  });
   const [tradition, setTradition] = useState<AzanTradition>(() =>
     loadJSON<AzanTradition>(KEY_TRADITION, 'sunni')
   );
@@ -144,12 +173,18 @@ export default function App() {
   );
   const [alarms, setAlarms] = useState<PrayerAlarmSettings>(() =>
     loadJSON<PrayerAlarmSettings>(KEY_ALARMS, {
-      fajr: false,
-      dhuhr: false,
-      asr: false,
-      maghrib: false,
-      isha: false,
+      fajr: true,
+      dhuhr: true,
+      asr: true,
+      maghrib: true,
+      isha: true,
     })
+  );
+  const [jumaAlarmEnabled, setJumaAlarmEnabled] = useState<boolean>(() =>
+    loadJSON<boolean>(KEY_JUMA_ALARM, true)
+  );
+  const [alertMode, setAlertMode] = useState<PrayerAlertMode>(() =>
+    loadJSON<PrayerAlertMode>(KEY_ALERT_MODE, 'both')
   );
   const [ramzanAlarms, setRamzanAlarms] = useState<RamzanAlarmSettings>(() =>
     loadJSON<RamzanAlarmSettings>(KEY_RAMZAN_ALARMS, {
@@ -264,6 +299,12 @@ export default function App() {
     [azanCacheStatus]
   );
 
+  // Apply Design Chunein theme immediately and persist in localStorage
+  useEffect(() => {
+    applyDesignTheme(designCardId);
+    saveDesignCardId(designCardId);
+  }, [designCardId]);
+
   // Sync theme class on <html> and CSS text scale variable
   useEffect(() => {
     const root = document.documentElement;
@@ -303,6 +344,14 @@ export default function App() {
   useEffect(() => {
     try { localStorage.setItem(KEY_ALARMS, JSON.stringify(alarms)); } catch { /* ignore */ }
   }, [alarms]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_JUMA_ALARM, JSON.stringify(jumaAlarmEnabled)); } catch { /* ignore */ }
+  }, [jumaAlarmEnabled]);
+
+  useEffect(() => {
+    try { localStorage.setItem(KEY_ALERT_MODE, JSON.stringify(alertMode)); } catch { /* ignore */ }
+  }, [alertMode]);
 
   useEffect(() => {
     try { localStorage.setItem(KEY_RAMZAN_ALARMS, JSON.stringify(ramzanAlarms)); } catch { /* ignore */ }
@@ -463,14 +512,11 @@ export default function App() {
       setPreviewPaused(false);
       setAzanLoading(false);
       setAzanStatus(null);
-      setRingingPrayer(key);
-      setRingingCustomTitle(customTitle ?? null);
-      setRingingCustomUrdu(customUrdu ?? null);
-      setRingingLineIndex(0);
-      setAlarmLoading(true);
-      setAlarmStatus('Azan load ho rahi hai...');
 
-      if ('Notification' in window && Notification.permission === 'granted') {
+      const shouldNotify = alertMode === 'both' || alertMode === 'notification';
+      const shouldPlayAzan = alertMode === 'both' || alertMode === 'azan';
+
+      if (shouldNotify && 'Notification' in window && Notification.permission === 'granted') {
         try {
           new Notification(customTitle ?? `${PRAYER_RAKATS[key].name} ka waqt ho gaya`, {
             body: tradition === 'shia' ? 'Ahl-e-Tashayyu Azan' : 'Sunni Azan',
@@ -481,6 +527,17 @@ export default function App() {
           // ignore notification constructor errors in restricted webviews
         }
       }
+
+      if (!shouldPlayAzan) {
+        return;
+      }
+
+      setRingingPrayer(key);
+      setRingingCustomTitle(customTitle ?? null);
+      setRingingCustomUrdu(customUrdu ?? null);
+      setRingingLineIndex(0);
+      setAlarmLoading(true);
+      setAlarmStatus('Azan load ho rahi hai...');
 
       void azanPlayer.play(
         tradition,
@@ -501,7 +558,7 @@ export default function App() {
         moazanId
       );
     },
-    [moazanId, tradition]
+    [alertMode, moazanId, tradition]
   );
 
   const handleChangeMoazan = useCallback((id: MoazanId) => {
@@ -528,10 +585,11 @@ export default function App() {
   const scheduleDayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
   useEffect(() => {
     if (!isNativeAndroidApp()) return;
+    const nativeMasterEnabled = azanAlarmEnabled && alertMode !== 'notification';
     void syncNativePrayerAlarms({
       schedule,
       alarms,
-      masterEnabled: azanAlarmEnabled,
+      masterEnabled: nativeMasterEnabled,
       tradition,
       ramzanAlarms,
       moazanId,
@@ -540,9 +598,9 @@ export default function App() {
         setExactAlarmAllowed(res.canScheduleExactAlarms);
       }
     });
-    // Re-sync on city/method/day/toggle/tradition/moazan/ramzan changes (not every 1s tick)
+    // Re-sync on city/method/day/toggle/tradition/moazan/ramzan/alertMode changes (not every 1s tick)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [location, namazMethod, scheduleDayKey, alarms, azanAlarmEnabled, tradition, moazanId, ramzanAlarms]);
+  }, [location, namazMethod, scheduleDayKey, alarms, azanAlarmEnabled, alertMode, tradition, moazanId, ramzanAlarms]);
 
   const handleScheduleTestAlarm2Min = useCallback(() => {
     setTestAlarmTargetMs(Date.now() + 120_000);
@@ -619,7 +677,19 @@ export default function App() {
         break;
       }
     }
-  }, [alarms, azanAlarmEnabled, now, reminderMinutes, schedule, triggerAzanRinging]);
+
+    // Juma Special alert on Fridays at 1:30 PM when enabled
+    if (
+      jumaAlarmEnabled &&
+      now.getDay() === 5 &&
+      now.getHours() === 13 &&
+      now.getMinutes() === 30 &&
+      lastTriggeredRef.current !== `juma-${hhmm}`
+    ) {
+      lastTriggeredRef.current = `juma-${hhmm}`;
+      triggerAzanRinging('dhuhr', 'Jummah ki Namaz ka waqt ho gaya', 'جمعہ کی نماز کا وقت ہو گیا');
+    }
+  }, [alarms, azanAlarmEnabled, jumaAlarmEnabled, now, reminderMinutes, schedule, triggerAzanRinging]);
 
   // Trigger Ramzan Sehri & Iftari alarms (web/PWA fallback alongside native AlarmManager)
   useEffect(() => {
@@ -806,6 +876,17 @@ export default function App() {
     if (stopAnyActiveAudio()) {
       return true;
     }
+    if (feedbackOpen) {
+      setFeedbackOpen(false);
+      return true;
+    }
+    if (locationPickerOpen) {
+      if (locationBackRef.current?.()) {
+        return true;
+      }
+      setLocationPickerOpen(false);
+      return true;
+    }
     if (settingsOpen) {
       if (settingsBackRef.current?.()) {
         return true;
@@ -838,8 +919,10 @@ export default function App() {
   }, [
     activeTab,
     exitConfirmOpen,
+    feedbackOpen,
     handlePreviewStop,
     handleStopAlarm,
+    locationPickerOpen,
     previewTradition,
     qiblaOpen,
     ringingPrayer,
@@ -877,25 +960,37 @@ export default function App() {
     window.history.go(-2);
   }, []);
 
+  const handleOpenFeedback = useCallback(() => {
+    setSettingsOpen(false);
+    setFeedbackOpen(true);
+  }, []);
+
+  const handleDismissFeedbackCard = useCallback(() => {
+    dismissFeedbackCardForever();
+    setFeedbackCardDismissed(true);
+  }, []);
+
+  const handleSplashFinish = useCallback(() => {
+    setShowSplash(false);
+  }, []);
+
   return (
     <div
       className={`transition-colors ${
         activeTab === 'tasbeeh'
-          ? 'h-dvh overflow-hidden islamic-cream-pattern text-[#073323] dark:text-[#eaf3ee]'
+          ? 'h-dvh overflow-hidden islamic-cream-pattern text-[var(--dt-text)]'
           : activeTab === 'home'
-            ? 'min-h-screen islamic-cream-pattern text-[#073323] dark:text-[#eaf3ee]'
-            : 'min-h-screen bg-[#f6f9f7] text-[#0f2419] dark:bg-[#07130e] dark:text-[#eaf3ee]'
+            ? 'min-h-screen islamic-cream-pattern text-[var(--dt-text)]'
+            : 'min-h-screen dt-page text-[var(--dt-text)]'
       }`}
     >
-      {/* Compact Sticky Top Bar */}
+      {showSplash && <SplashScreen onFinish={handleSplashFinish} />}
+
+      {/* Compact Sticky Top Bar (hidden on Prayer, Duas & Quran tabs which use their own custom hero headers) */}
+      {activeTab !== 'prayer' && activeTab !== 'duas' && activeTab !== 'quran' && (
       <header
-        className={`sticky top-0 z-30 backdrop-blur-md transition-colors ${
-          activeTab === 'home' || activeTab === 'tasbeeh'
-            ? 'border-b border-[#d4af37]/65 bg-gradient-to-r from-[#042016] via-[#083324] to-[#042016] shadow-[0_4px_16px_rgba(4,32,22,0.22)]'
-            : 'border-b border-emerald-900/10 bg-white/95 dark:border-emerald-400/15 dark:bg-[#0a1b14]/95'
-        }`}
+        className="sticky top-0 z-30 border-b dt-header-bar shadow-[0_4px_16px_rgba(0,0,0,0.28)] backdrop-blur-md transition-colors"
       >
-        <OfflineBanner />
         <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <button
             type="button"
@@ -905,18 +1000,10 @@ export default function App() {
             <img
               src="/favicon.png"
               alt=""
-              className={`h-7 w-7 rounded-lg object-cover ${
-                activeTab === 'home' || activeTab === 'tasbeeh' ? 'ring-1 ring-[#d4af37]/70' : ''
-              }`}
+              className="h-7 w-7 rounded-lg object-cover ring-1 ring-[var(--dt-accent-border)]"
               referrerPolicy="no-referrer"
             />
-            <span
-              className={`text-lg font-bold tracking-tight ${
-                activeTab === 'home' || activeTab === 'tasbeeh'
-                  ? 'text-[#f4d474]'
-                  : 'text-emerald-950 dark:text-[#eaf3ee]'
-              }`}
-            >
+            <span className="text-lg font-bold tracking-tight text-[var(--dt-accent-bright)]">
               Al-Quran Kareem
             </span>
           </button>
@@ -927,17 +1014,14 @@ export default function App() {
               type="button"
               onClick={() => setSettingsOpen(true)}
               aria-label="Open Setting"
-              className={`flex h-10 w-10 items-center justify-center rounded-lg cursor-pointer transition-colors ${
-                activeTab === 'home' || activeTab === 'tasbeeh'
-                  ? 'border border-[#d4af37]/65 bg-[#0c3f2d] text-[#f4d474] hover:bg-[#12523c]'
-                  : 'border border-emerald-900/12 bg-emerald-50/70 text-emerald-900 hover:bg-emerald-100 dark:border-emerald-400/20 dark:bg-emerald-950/60 dark:text-emerald-200 dark:hover:bg-emerald-900/60'
-              }`}
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--dt-accent-border)] bg-[var(--dt-card-alt)] text-[var(--dt-accent-bright)] cursor-pointer transition-colors hover:bg-[var(--dt-card-elevated)]"
             >
               <Settings className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
         </div>
       </header>
+      )}
 
       {/* Pre-Alarm Reminder Toast (5, 10, or 15 min) */}
       {preReminder && (
@@ -967,7 +1051,9 @@ export default function App() {
         className={
           activeTab === 'tasbeeh'
             ? 'mx-auto flex h-[calc(100dvh-3.5rem-1px)] max-w-6xl flex-col overflow-hidden px-3 pt-2 pb-[calc(68px+env(safe-area-inset-bottom,0px))] sm:px-6'
-            : 'mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 sm:pt-6'
+            : activeTab === 'prayer' || activeTab === 'duas' || activeTab === 'quran'
+              ? 'w-full p-0'
+              : 'mx-auto max-w-6xl px-4 pt-5 pb-24 sm:px-6 sm:pt-6'
         }
       >
         {activeTab === 'home' && (
@@ -978,6 +1064,9 @@ export default function App() {
             lastRead={lastRead}
             onNavigate={handleNavigate}
             onContinueReading={handleContinueReading}
+            showFeedbackCard={!feedbackCardDismissed}
+            onOpenFeedback={handleOpenFeedback}
+            onDismissFeedbackCard={handleDismissFeedbackCard}
           />
         )}
 
@@ -992,6 +1081,9 @@ export default function App() {
             onChangeTextScale={setTextScale}
             favoriteSurahs={favoriteSurahs}
             onToggleFavoriteSurah={handleToggleFavoriteSurah}
+            theme={theme}
+            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            onOpenSettings={() => setSettingsOpen(true)}
             backHandlerRef={quranBackRef}
           />
         )}
@@ -1001,6 +1093,7 @@ export default function App() {
             qariId={qariId}
             favoriteDuas={favoriteDuas}
             onToggleFavoriteDua={handleToggleFavoriteDua}
+            onOpenSettings={() => setSettingsOpen(true)}
             backHandlerRef={duasBackRef}
           />
         )}
@@ -1011,8 +1104,9 @@ export default function App() {
 
         {activeTab === 'prayer' && (
           <PrayerView
+            now={now}
             location={location}
-            onChangeLocation={setLocation}
+            onOpenLocationPicker={() => setLocationPickerOpen(true)}
             schedule={schedule}
             tradition={tradition}
             onChangeTradition={(t) => {
@@ -1024,6 +1118,11 @@ export default function App() {
             onOpenQibla={() => setQiblaOpen(true)}
             alarms={alarms}
             onToggleAlarm={handleToggleAlarm}
+            jumaAlarmEnabled={jumaAlarmEnabled}
+            onToggleJumaAlarm={() => setJumaAlarmEnabled((prev) => !prev)}
+            alertMode={alertMode}
+            onChangeAlertMode={setAlertMode}
+            onTestAzanNow={handleTestAzanNow}
             previewTradition={previewTradition}
             previewSunniMode={previewSunniMode}
             onChangePreviewSunniMode={setPreviewSunniMode}
@@ -1051,6 +1150,7 @@ export default function App() {
             exactAlarmAllowed={exactAlarmAllowed}
             onRequestPermission={handleRequestNotifPermission}
             onOpenSettings={() => setSettingsOpen(true)}
+            onOpenLocationPicker={() => setLocationPickerOpen(true)}
           />
         )}
       </main>
@@ -1065,8 +1165,10 @@ export default function App() {
       <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
+        designCardId={designCardId}
+        onSelectDesignCard={setDesignCardId}
         location={location}
-        onChangeLocation={setLocation}
+        onOpenLocationPicker={() => setLocationPickerOpen(true)}
         namazMethod={namazMethod}
         onChangeNamazMethod={handleChangeNamazMethod}
         azanAlarmEnabled={azanAlarmEnabled}
@@ -1112,8 +1214,33 @@ export default function App() {
         onScheduleTestAlarm2Min={handleScheduleTestAlarm2Min}
         testAlarmRemainingSec={testAlarmRemainingSec}
         onCancelTestAlarm={handleCancelTestAlarm}
+        onOpenFeedback={handleOpenFeedback}
         backHandlerRef={settingsBackRef}
       />
+
+      {/* Shared Kala + Sunehra Location Selector (used by BOTH Settings & Prayer) */}
+      <LocationSelectorScreen
+        open={locationPickerOpen}
+        location={location}
+        activeTab={activeTab}
+        tradition={tradition}
+        onSelectLocation={setLocation}
+        onClose={() => setLocationPickerOpen(false)}
+        onNavigateTab={(tab) => {
+          setLocationPickerOpen(false);
+          setSettingsOpen(false);
+          handleNavigate(tab);
+        }}
+        backHandlerRef={locationBackRef}
+      />
+
+      {/* Rating aur Feedback Full-Screen Page */}
+      {feedbackOpen && (
+        <RatingFeedbackView
+          onClose={() => setFeedbackOpen(false)}
+          onReviewSubmitted={handleDismissFeedbackCard}
+        />
+      )}
 
       {/* Full-Screen Alarm Ringing Overlay with BIG STOP Button */}
       {ringingPrayer && (

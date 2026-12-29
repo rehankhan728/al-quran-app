@@ -47,6 +47,7 @@ interface RamzanViewProps {
   exactAlarmAllowed: boolean;
   onRequestPermission: () => Promise<void>;
   onOpenSettings: () => void;
+  onOpenLocationPicker: () => void;
 }
 
 type AudioSlot = 'daily' | 'sehri' | 'iftari';
@@ -122,15 +123,29 @@ export function RamzanView({
   notifPermission,
   exactAlarmAllowed,
   onRequestPermission,
-  onOpenSettings,
+  onOpenLocationPicker,
 }: RamzanViewProps) {
   const dayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
 
   const timetable = useMemo(
     () => buildRamadanTimetable(location, namazMethod, now),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [location, namazMethod, dayKey]
+    [location.id, location.lat, location.lng, location.name, namazMethod, dayKey]
   );
+
+  const fullLocationLabel = useMemo(() => {
+    const parts: string[] = [location.name];
+    if (location.parentRegion) parts.push(location.parentRegion);
+    if (
+      location.province &&
+      location.province.toLowerCase() !== location.name.toLowerCase()
+    ) {
+      parts.push(location.province);
+    } else if (!location.province && location.country) {
+      parts.push(location.country);
+    }
+    return parts.join(', ');
+  }, [location.name, location.parentRegion, location.province, location.country]);
 
   const countdown = useMemo(
     () => computeRamadanCountdown(location, namazMethod, now),
@@ -583,7 +598,7 @@ export function RamzanView({
   return (
     <div className="space-y-5 pb-10">
       {/* HERO: Dark Green & Gold Islamic Ramzan Dashboard */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#d4af37]/45 bg-gradient-to-b from-[#0b3526] via-[#08281d] to-[#051b13] p-5 text-[#f7f4eb] shadow-xl sm:p-6">
+      <section className="relative overflow-hidden rounded-2xl border border-[var(--dt-border)] dt-hero-surface p-5 text-[var(--dt-text)] shadow-xl sm:p-6">
         {/* Decorative Islamic Hanging Lanterns & Crescent SVG */}
         <svg
           aria-hidden="true"
@@ -629,7 +644,7 @@ export function RamzanView({
 
             <button
               type="button"
-              onClick={onOpenSettings}
+              onClick={onOpenLocationPicker}
               className="inline-flex items-center gap-1.5 rounded-xl border border-[#d4af37]/40 bg-[#0d3829] px-3 py-2 text-xs font-semibold text-[#f0cf6e] hover:bg-[#144d39] cursor-pointer"
             >
               <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
@@ -689,7 +704,7 @@ export function RamzanView({
       {/* AAJ KI DUA (DUA OF THE DAY) */}
       <section
         aria-label="Aaj Ki Dua"
-        className="rounded-2xl border border-[#d4af37]/40 bg-gradient-to-b from-[#0b3325] to-[#062118] p-5 text-[#f7f4eb] shadow-lg sm:p-6"
+        className="rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-card)] p-5 text-[var(--dt-text)] shadow-lg sm:p-6"
       >
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#d4af37]/25 pb-3.5">
           <div>
@@ -816,13 +831,16 @@ export function RamzanView({
                 30 Days Ramadan Timetable
               </h3>
               <p className="text-[11px] text-emerald-100/75">
-                {location.name}, {location.country} • Ramadan {timetable.ramadanYearAH} AH
+                {fullLocationLabel}, Ramadan {timetable.ramadanYearAH} AH
+              </p>
+              <p className="mt-0.5 text-[10px] text-[#f0cf6e]/80">
+                Chand par munhasir hai
               </p>
             </div>
           </div>
           <button
             type="button"
-            onClick={onOpenSettings}
+            onClick={onOpenLocationPicker}
             className="rounded-lg border border-[#d4af37]/35 bg-[#0f3d2c] px-3 py-1.5 text-[11px] font-semibold text-[#f0cf6e] hover:bg-[#15513b] cursor-pointer"
           >
             City Badlein

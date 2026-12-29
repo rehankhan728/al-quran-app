@@ -1,41 +1,38 @@
-import { useMemo, useState } from 'react';
+import { useRef } from 'react';
 import {
   Bell,
   BellOff,
-  Check,
-  CheckCircle2,
-  ChevronRight,
+  Calendar,
+  Clock,
+  CloudSun,
   Compass,
-  Download,
-  Loader2,
-  LocateFixed,
+  Landmark,
   MapPin,
-  Pause,
-  Play,
-  Search,
-  Square,
-  WifiOff,
-  X,
+  Moon,
+  Settings,
+  Sun,
+  Sunrise,
+  Sunset,
+  Volume2,
 } from 'lucide-react';
-import { getAzanLines, PRAYER_RAKATS } from '../data/azanTexts';
-import { CITIES_LIST } from '../data/cities';
-import {
-  AZAN_SAVED_TEXT,
-  downloadAzanVariant,
-  type AzanVariant,
-} from '../services/azanAudio';
+import { PRAYER_RAKATS } from '../data/azanTexts';
+import { getHomeLocationLabel } from '../data/cities';
+import type { AzanVariant } from '../services/azanAudio';
 import type {
   AzanTradition,
   CityLocation,
   PrayerAlarmSettings,
+  PrayerAlertMode,
   PrayerKey,
 } from '../types';
+import { formatEnglishDate, formatHijriDate } from '../utils/hijri';
 import { formatPrayerTime, PRAYER_ORDER, type ComputedPrayerSchedule } from '../utils/prayerTimes';
-import { calculateQiblaBearing, getDirectionName } from '../utils/qibla';
+import { calculateQiblaBearing } from '../utils/qibla';
 
 interface PrayerViewProps {
+  now: Date;
   location: CityLocation;
-  onChangeLocation: (city: CityLocation) => void;
+  onOpenLocationPicker: () => void;
   schedule: ComputedPrayerSchedule;
   tradition: AzanTradition;
   onChangeTradition: (t: AzanTradition) => void;
@@ -44,6 +41,11 @@ interface PrayerViewProps {
   onOpenQibla: () => void;
   alarms: PrayerAlarmSettings;
   onToggleAlarm: (prayer: PrayerKey) => void;
+  jumaAlarmEnabled: boolean;
+  onToggleJumaAlarm: () => void;
+  alertMode: PrayerAlertMode;
+  onChangeAlertMode: (mode: PrayerAlertMode) => void;
+  onTestAzanNow?: () => void;
   previewTradition: AzanTradition | null;
   previewSunniMode: 'regular' | 'fajr';
   onChangePreviewSunniMode: (mode: 'regular' | 'fajr') => void;
@@ -58,650 +60,732 @@ interface PrayerViewProps {
   onPreviewStop: () => void;
 }
 
-export function PrayerView({
-  location,
-  onChangeLocation,
+const JUMA_DISPLAY_TIME = '1:30 PM';
+
+const PRAYER_VISUAL_META: Record<
+  PrayerKey,
+  {
+    arabic: string;
+    rakatLine: string;
+    iconBg: string;
+    iconColor: string;
+    Icon: typeof Sunrise;
+  }
+> = {
+  fajr: {
+    arabic: 'فجر',
+    rakatLine: '2 Sunnat (Muakkadah), phir 2 Farz',
+    iconBg: 'bg-gradient-to-br from-[#d9f4e4] to-[#bce7cf] ring-1 ring-[#6bc194]/45',
+    iconColor: 'text-[#0b5c3c]',
+    Icon: Sunrise,
+  },
+  dhuhr: {
+    arabic: 'ظهر',
+    rakatLine: '4 Sunnat · 4 Farz · 2 Sunnat · 2 Nafl',
+    iconBg: 'bg-gradient-to-br from-[#fff3c2] to-[#ffe17e] ring-1 ring-[#e8b92e]/50',
+    iconColor: 'text-[#c98400]',
+    Icon: Sun,
+  },
+  asr: {
+    arabic: 'عصر',
+    rakatLine: '4 Sunnat (Ghair Muakkadah), phir 4 Farz',
+    iconBg: 'bg-gradient-to-br from-[#ffecd1] to-[#ffd296] ring-1 ring-[#e59238]/45',
+    iconColor: 'text-[#c7640e]',
+    Icon: CloudSun,
+  },
+  maghrib: {
+    arabic: 'مغرب',
+    rakatLine: '3 Farz · 2 Sunnat · 2 Nafl',
+    iconBg: 'bg-gradient-to-br from-[#ffe2e8] to-[#ffc2cf] ring-1 ring-[#e17b96]/45',
+    iconColor: 'text-[#be3e62]',
+    Icon: Sunset,
+  },
+  isha: {
+    arabic: 'عشاء',
+    rakatLine: '4 Sunnat · 4 Farz · 2 Sunnat · 2 Nafl · 3 Witr · 2 Nafl',
+    iconBg: 'bg-gradient-to-br from-[#e7e8ff] to-[#cbcefc] ring-1 ring-[#7d84e0]/45',
+    iconColor: 'text-[#3942a8]',
+    Icon: Moon,
+  },
+};
+
+function MosqueSilhouette({ mirrored = false }: { mirrored?: boolean }) {
+  return (
+    <svg
+      viewBox="0 0 220 110"
+      fill="none"
+      aria-hidden="true"
+      className={`pointer-events-none h-[94px] w-[165px] sm:h-[112px] sm:w-[205px] ${
+        mirrored ? '-scale-x-100' : ''
+      }`}
+    >
+      <defs>
+        <linearGradient id="aqk-mosque-gold" x1="0" y1="0" x2="0" y2="110" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stopColor="#f8df89" stopOpacity="0.92" />
+          <stop offset="55%" stopColor="#c79a30" stopOpacity="0.82" />
+          <stop offset="100%" stopColor="#093827" stopOpacity="0.95" />
+        </linearGradient>
+      </defs>
+      {/* Distant left palm */}
+      <path d="M18 110 Q20 82 22 66" stroke="#0c3f2d" strokeWidth="3" strokeLinecap="round" />
+      <path d="M22 66 Q10 56 3 62 M22 66 Q12 49 20 44 M22 66 Q31 50 40 58 M22 66 Q33 64 38 72" stroke="#114b36" strokeWidth="2.2" strokeLinecap="round" />
+      {/* Minaret */}
+      <path d="M42 110 V40 L45 20 L48 40 V110 Z" fill="url(#aqk-mosque-gold)" />
+      <rect x="40" y="54" width="10" height="3" rx="1" fill="#fae295" />
+      <circle cx="45" cy="18" r="2.2" fill="#ffeaa2" />
+      {/* Main Dome */}
+      <path
+        d="M66 110 V72 C66 48 92 40 100 28 C108 40 134 48 134 72 V110 Z"
+        fill="url(#aqk-mosque-gold)"
+      />
+      <path d="M100 18 V28" stroke="#ffeaa2" strokeWidth="1.6" />
+      <circle cx="100" cy="17" r="2" fill="#ffeaa2" />
+      {/* Secondary Dome */}
+      <path
+        d="M132 110 V80 C132 65 148 60 154 52 C160 60 176 65 176 80 V110 Z"
+        fill="url(#aqk-mosque-gold)"
+      />
+      {/* Right Minaret */}
+      <path d="M184 110 V52 L187 36 L190 52 V110 Z" fill="url(#aqk-mosque-gold)" />
+      <rect x="182" y="64" width="10" height="3" rx="1" fill="#fae295" />
+      {/* Glowing windows */}
+      <path d="M84 96 A5 6 0 0 1 94 96 V108 H84 Z" fill="#ffe694" fillOpacity="0.55" />
+      <path d="M97 94 A6 8 0 0 1 109 94 V108 H97 Z" fill="#ffe694" fillOpacity="0.7" />
+      <path d="M112 96 A5 6 0 0 1 122 96 V108 H112 Z" fill="#ffe694" fillOpacity="0.55" />
+      <path d="M148 98 A4.5 6 0 0 1 157 98 V108 H148 Z" fill="#ffe694" fillOpacity="0.5" />
+      {/* Soft warm base haze */}
+      <ellipse cx="110" cy="108" rx="95" ry="7" fill="#f3c95b" fillOpacity="0.18" />
+    </svg>
+  );
+}
+
+function SunArcTimeline({
   schedule,
-  tradition,
-  onChangeTradition,
+}: {
+  schedule: ComputedPrayerSchedule;
+}) {
+  const activeIdx = schedule.currentPrayer
+    ? PRAYER_ORDER.indexOf(schedule.currentPrayer)
+    : 0;
+  // Five evenly positioned x points across viewBox width 360
+  const points = [
+    { key: 'fajr' as const, x: 36, y: 38 },
+    { key: 'dhuhr' as const, x: 108, y: 18 },
+    { key: 'asr' as const, x: 180, y: 12 },
+    { key: 'maghrib' as const, x: 252, y: 18 },
+    { key: 'isha' as const, x: 324, y: 38 },
+  ];
+
+  // Progress along arc (0..1 between Fajr and Isha based on activeIdx + progressRatio)
+  const clampedIdx = Math.max(0, activeIdx);
+  const arcFraction = Math.min(
+    1,
+    Math.max(0, (clampedIdx + schedule.progressRatio * 0.85) / 4)
+  );
+  const totalLen = 305;
+  const dashOffset = totalLen * (1 - arcFraction);
+  const activePoint = points[Math.min(4, Math.max(0, clampedIdx))];
+
+  return (
+    <div className="relative z-10 px-2 pb-4 pt-1">
+      <svg
+        viewBox="0 0 360 48"
+        fill="none"
+        aria-hidden="true"
+        className="mx-auto h-10 w-full max-w-md overflow-visible"
+      >
+        <defs>
+          <linearGradient id="aqk-arc-gold" x1="20" y1="40" x2="340" y2="40" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#d4af37" stopOpacity="0.35" />
+            <stop offset="40%" stopColor="#fff0ad" />
+            <stop offset="70%" stopColor="#f0ca5d" />
+            <stop offset="100%" stopColor="#d4af37" stopOpacity="0.3" />
+          </linearGradient>
+        </defs>
+        {/* Subtle full curve */}
+        <path
+          d="M 18 43 Q 180 -10 342 43"
+          stroke="#d4af37"
+          strokeOpacity="0.32"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        />
+        {/* Illuminated progress curve */}
+        <path
+          d="M 18 43 Q 180 -10 342 43"
+          stroke="url(#aqk-arc-gold)"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeDasharray={totalLen}
+          strokeDashoffset={dashOffset}
+        />
+        {/* 5 Prayer nodes */}
+        {points.map((pt, idx) => {
+          const isReached = idx <= clampedIdx;
+          const isActive = pt.key === activePoint.key;
+          return (
+            <g key={pt.key}>
+              {isActive && (
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r="8"
+                  fill="#fae291"
+                  fillOpacity="0.28"
+                />
+              )}
+              <circle
+                cx={pt.x}
+                cy={pt.y}
+                r={isActive ? '4.5' : '3'}
+                fill={isReached ? '#fff3bd' : '#85a594'}
+                stroke={isActive ? '#e3b842' : 'none'}
+                strokeWidth="1.5"
+              />
+            </g>
+          );
+        })}
+      </svg>
+
+      {/* 5 Prayer Icons & Times Row */}
+      <div className="mx-auto mt-1 grid max-w-md grid-cols-5 gap-1 text-center">
+        {PRAYER_ORDER.map((key) => {
+          const info = PRAYER_RAKATS[key];
+          const meta = PRAYER_VISUAL_META[key];
+          const Icon = meta.Icon;
+          const isCurrent = schedule.currentPrayer === key;
+          return (
+            <div key={key} className="flex flex-col items-center">
+              <span
+                className={`mb-1 flex h-6 w-6 items-center justify-center rounded-full ${
+                  isCurrent
+                    ? 'bg-[#f4d474]/25 text-[#fae291] ring-1 ring-[#f4d474]/70'
+                    : 'text-[#e8d294]/85'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+              </span>
+              <span
+                className={`text-[11px] font-bold leading-tight ${
+                  isCurrent ? 'text-[#fff3bd]' : 'text-white/95'
+                }`}
+              >
+                {info.name}
+              </span>
+              <span className="mt-0.5 whitespace-nowrap text-[10px] font-medium text-[#e8d59a]/90 tabular-nums">
+                {formatPrayerTime(schedule[key])}
+              </span>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function PrayerView({
+  now,
+  location,
+  onOpenLocationPicker,
+  schedule,
   azanAlarmEnabled,
   onOpenSettings,
   onOpenQibla,
   alarms,
   onToggleAlarm,
-  previewTradition,
-  previewSunniMode,
-  onChangePreviewSunniMode,
-  previewPaused,
-  previewLineIndex,
-  azanLoading,
-  azanStatus,
-  azanCacheStatus,
-  onAzanCachedChange,
-  onPreviewPlay,
-  onPreviewPause,
-  onPreviewStop,
+  jumaAlarmEnabled,
+  onToggleJumaAlarm,
+  alertMode,
+  onChangeAlertMode,
+  onTestAzanNow,
 }: PrayerViewProps) {
-  const [cityPickerOpen, setCityPickerOpen] = useState(false);
-  const [citySearch, setCitySearch] = useState('');
-  const [gpsLoading, setGpsLoading] = useState(false);
-  const [gpsMessage, setGpsMessage] = useState<string | null>(null);
+  const cardsSectionRef = useRef<HTMLElement | null>(null);
 
-  // Explicit offline MP3 download progress state per variant
-  const [downloadProgress, setDownloadProgress] = useState<Partial<Record<AzanVariant, number>>>({});
-  const [downloadError, setDownloadError] = useState<Partial<Record<AzanVariant, string>>>({});
-  const [downloadingVariant, setDownloadingVariant] = useState<AzanVariant | null>(null);
+  const hijriDate = formatHijriDate(now);
+  const englishDate = formatEnglishDate(now);
+  const nextInfo = PRAYER_RAKATS[schedule.nextPrayer];
+  const nextMeta = PRAYER_VISUAL_META[schedule.nextPrayer];
 
-  const handleDownloadAzan = async (variant: AzanVariant) => {
-    if (downloadingVariant) return;
-    setDownloadError((prev) => ({ ...prev, [variant]: undefined }));
-    setDownloadingVariant(variant);
-    setDownloadProgress((prev) => ({ ...prev, [variant]: 5 }));
+  // Progress circle geometry
+  const radius = 88;
+  const circumference = 2 * Math.PI * radius;
+  const strokeOffset = circumference * (1 - schedule.progressRatio);
+  const angleRad = (schedule.progressRatio * 360 - 90) * (Math.PI / 180);
+  const knobX = 100 + radius * Math.cos(angleRad);
+  const knobY = 100 + radius * Math.sin(angleRad);
 
-    const result = await downloadAzanVariant(variant, (pct) => {
-      setDownloadProgress((prev) => ({ ...prev, [variant]: pct }));
-    });
-
-    setDownloadingVariant(null);
-    if (result.ok) {
-      onAzanCachedChange(variant, true);
-      setDownloadProgress((prev) => ({ ...prev, [variant]: 100 }));
-    } else {
-      setDownloadProgress((prev) => ({ ...prev, [variant]: undefined }));
-      setDownloadError((prev) => ({ ...prev, [variant]: result.message }));
-    }
+  const scrollToTimings = () => {
+    cardsSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
-
-  const filteredCities = useMemo(() => {
-    const q = citySearch.trim().toLowerCase();
-    if (!q) return CITIES_LIST;
-    return CITIES_LIST.filter(
-      (c) => c.name.toLowerCase().includes(q) || c.country.toLowerCase().includes(q)
-    );
-  }, [citySearch]);
-
-  const handleUseGPS = () => {
-    if (!('geolocation' in navigator)) {
-      setGpsMessage('Is device par GPS available nahi hai. List se city select karein.');
-      return;
-    }
-    setGpsLoading(true);
-    setGpsMessage(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const lat = Number(pos.coords.latitude.toFixed(4));
-        const lng = Number(pos.coords.longitude.toFixed(4));
-        onChangeLocation({
-          id: 'gps-current',
-          name: `GPS (${lat.toFixed(2)}, ${lng.toFixed(2)})`,
-          country: 'Current Location',
-          lat,
-          lng,
-          defaultMethod: tradition === 'shia' ? 'Tehran' : 'Karachi',
-        });
-        setGpsLoading(false);
-        setGpsMessage('Aapki maujooda location set ho gayi — offline calculations active.');
-      },
-      () => {
-        setGpsLoading(false);
-        setGpsMessage('Location permission nahi mili. Neeche se apna shehar select karein.');
-      },
-      { enableHighAccuracy: false, timeout: 10000 }
-    );
-  };
-
-  // Azan lines shown below the selector (follows selected tradition)
-  const displayedAzanLines = useMemo(
-    () => getAzanLines(tradition, tradition === 'sunni' && previewSunniMode === 'fajr' ? 'fajr' : undefined),
-    [tradition, previewSunniMode]
-  );
-
-  const prayerRows: { key: PrayerKey | 'juma'; time: Date; isCurrent: boolean }[] = [
-    ...PRAYER_ORDER.map((key) => ({
-      key,
-      time: schedule[key],
-      isCurrent: schedule.currentPrayer === key,
-    })),
-    {
-      key: 'juma' as const,
-      time: schedule.juma,
-      isCurrent: false,
-    },
-  ];
-
-  const isOfflineStatus =
-    azanStatus?.toLowerCase().includes('internet') ||
-    azanStatus?.toLowerCase().includes('download');
 
   return (
-    <div className="space-y-6 pb-10">
-      {/* Header & Location Controls */}
-      <div className="flex flex-col gap-4 rounded-2xl border border-emerald-900/10 bg-white p-5 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-400/15 dark:bg-[#0d2219]">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0f2419] dark:text-[#eaf3ee]">Namaz ke Auqaat</h1>
-          <div className="mt-1 flex flex-wrap items-center gap-x-2 text-sm text-[#4b6657] dark:text-emerald-200/75">
-            <MapPin className="h-4 w-4 text-emerald-800 dark:text-emerald-300" aria-hidden="true" />
-            <span className="font-semibold text-[#0f2419] dark:text-[#eaf3ee]">{location.name}</span>
-            <span aria-hidden="true">·</span>
-            <span>{location.country}</span>
-          </div>
-          {gpsMessage && <p className="mt-1.5 text-xs text-emerald-800 dark:text-emerald-300">{gpsMessage}</p>}
+    <div className="min-h-dvh islamic-cream-pattern pb-24">
+      {/* ---------- TOP DARK GREEN NIGHT SKY HERO ---------- */}
+      <section className="relative overflow-hidden rounded-b-[28px] bg-[radial-gradient(ellipse_at_55%_28%,#0e5c42_0%,#053224_52%,#021b12_100%)] text-white shadow-[0_10px_28px_rgba(3,28,19,0.34)]">
+        {/* Subtle night-sky stars */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_18%,rgba(255,244,196,0.75)_0,transparent_1.5px),radial-gradient(circle_at_24%_36%,rgba(255,244,196,0.5)_0,transparent_1px),radial-gradient(circle_at_38%_14%,rgba(255,244,196,0.65)_0,transparent_1.4px),radial-gradient(circle_at_68%_12%,rgba(255,244,196,0.7)_0,transparent_1.5px),radial-gradient(circle_at_76%_28%,rgba(255,244,196,0.55)_0,transparent_1.2px),radial-gradient(circle_at_92%_16%,rgba(255,244,196,0.65)_0,transparent_1.5px),radial-gradient(circle_at_88%_42%,rgba(255,244,196,0.45)_0,transparent_1px),radial-gradient(circle_at_6%_48%,rgba(255,244,196,0.45)_0,transparent_1.2px),radial-gradient(circle_at_56%_8%,rgba(255,244,196,0.55)_0,transparent_1px)]"
+        />
+
+        {/* Gold Crescent Moon (Right side) */}
+        <svg
+          viewBox="0 0 80 80"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute right-5 top-16 h-16 w-16 sm:right-10 sm:h-20 sm:w-20 drop-shadow-[0_0_16px_rgba(250,226,145,0.55)]"
+        >
+          <defs>
+            <linearGradient id="aqk-sky-moon" x1="10" y1="8" x2="66" y2="70" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stopColor="#fff7cc" />
+              <stop offset="55%" stopColor="#f0ca5d" />
+              <stop offset="100%" stopColor="#be8e24" />
+            </linearGradient>
+          </defs>
+          <path
+            d="M44 10 C25 14 14 31 18 49 C22 65 38 74 55 70 C61 68 66 65 69 61 C56 66 40 60 34 47 C29 34 34 19 46 11 Z"
+            fill="url(#aqk-sky-moon)"
+          />
+          <path
+            d="M54 21 L55.4 24.4 L58.8 25.8 L55.4 27.2 L54 30.6 L52.6 27.2 L49.2 25.8 L52.6 24.4 Z"
+            fill="#fff7cc"
+          />
+        </svg>
+
+        {/* Subtle Islamic geometric circle watermark behind progress ring */}
+        <svg
+          viewBox="0 0 220 220"
+          fill="none"
+          aria-hidden="true"
+          className="pointer-events-none absolute left-1/2 top-[44%] h-64 w-64 -translate-x-1/2 -translate-y-1/2 opacity-[0.14]"
+        >
+          <g stroke="#e5c158" strokeWidth="1">
+            <circle cx="110" cy="110" r="102" />
+            <circle cx="110" cy="110" r="82" />
+            <rect x="48" y="48" width="124" height="124" />
+            <rect x="48" y="48" width="124" height="124" transform="rotate(45 110 110)" />
+          </g>
+        </svg>
+
+        {/* Gold Mosque Silhouettes on Both Sides */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-[68px] left-0 right-0 flex items-end justify-between opacity-95"
+        >
+          <MosqueSilhouette />
+          <MosqueSilhouette mirrored />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setCityPickerOpen(true)}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-emerald-900/15 bg-white px-4 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 dark:hover:bg-emerald-900/40 cursor-pointer whitespace-nowrap"
-          >
-            <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-            City Select Karein
-          </button>
+        {/* Soft bottom horizon band for Sun Arc contrast */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-[92px] bg-gradient-to-t from-[#021b12] via-[#042b1e]/92 to-transparent"
+        />
 
-          <button
-            type="button"
-            onClick={handleUseGPS}
-            disabled={gpsLoading}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-emerald-800 px-4 text-xs font-semibold text-white hover:bg-emerald-900 disabled:opacity-60 dark:bg-emerald-700 dark:hover:bg-emerald-600 cursor-pointer whitespace-nowrap"
-          >
-            <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
-            {gpsLoading ? 'Dhoond raha hai...' : 'Meri Location Use Karo'}
-          </button>
-        </div>
-      </div>
-
-      {/* Qibla Direction Quick Card */}
-      <button
-        type="button"
-        onClick={onOpenQibla}
-        className="flex w-full items-center justify-between gap-4 rounded-2xl border border-[#e5c158]/55 bg-gradient-to-r from-[#062017] via-[#0b3124] to-[#08291e] px-5 py-4 text-left text-white shadow-sm transition-all hover:border-[#f0cd6e] active:scale-[0.99] cursor-pointer"
-      >
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#e5c158]/50 bg-[#062017] text-[#f0cd6e]">
-            <Compass className="h-6 w-6" aria-hidden="true" />
-          </div>
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-baseline gap-x-2">
-              <span className="text-lg font-bold text-white">Qibla Direction</span>
-              <span className="font-urdu text-base text-[#f0cd6e]">قبلہ کی سمت</span>
-            </div>
-            <p className="text-xs font-medium text-[#f0cd6e]/90 tabular-nums">
-              {location.name}: {Math.round(calculateQiblaBearing(location.lat, location.lng))}° (
-              {getDirectionName(calculateQiblaBearing(location.lat, location.lng))})
-            </p>
-          </div>
-        </div>
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#e5c158]/45 bg-[#062017]/80 text-[#f0cd6e]">
-          <ChevronRight className="h-5 w-5" aria-hidden="true" />
-        </span>
-      </button>
-
-      {/* Main 2-Column Split on Desktop */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 items-start">
-        {/* Left: Prayer Times Schedule */}
-        <section className="space-y-3 lg:col-span-6">
-          <div className="flex items-baseline justify-between px-1">
-            <h2 className="text-base font-bold text-[#0f2419] dark:text-[#eaf3ee]">Aaj ke Timings</h2>
-            <span className="text-xs text-[#4b6657] tabular-nums dark:text-emerald-200/75">
-              Agli: {PRAYER_RAKATS[schedule.nextPrayer].name} ({schedule.countdownText})
-            </span>
-          </div>
-
-          <div className="space-y-2.5">
-            {prayerRows.map(({ key, time, isCurrent }) => {
-              const info = PRAYER_RAKATS[key];
-              const hasAlarm = key !== 'juma' && azanAlarmEnabled && alarms[key];
-
-              return (
-                <div
-                  key={key}
-                  className={`rounded-2xl border p-4 transition-colors ${
-                    isCurrent
-                      ? 'border-emerald-800 bg-emerald-800 text-white dark:border-emerald-400 dark:bg-emerald-700'
-                      : 'border-emerald-900/10 bg-white text-[#0f2419] dark:border-emerald-400/15 dark:bg-[#0d2219] dark:text-[#eaf3ee]'
-                  }`}
-                >
-                  <div className="flex items-center justify-between gap-4">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-baseline gap-x-2">
-                        <span className="text-lg font-bold">{info.name}</span>
-                        <span
-                          className={`font-urdu text-base ${
-                            isCurrent ? 'text-emerald-100' : 'text-emerald-800 dark:text-emerald-300'
-                          }`}
-                        >
-                          {info.urduName}
-                        </span>
-                        {isCurrent && (
-                          <span className="text-xs font-semibold text-emerald-100">
-                            · Abhi Chal Rahi Hai
-                          </span>
-                        )}
-                      </div>
-                      <p
-                        className={`mt-1 text-xs ${
-                          isCurrent ? 'text-emerald-100/90' : 'text-[#4b6657] dark:text-emerald-200/75'
-                        }`}
-                      >
-                        {info.sunnatNafl}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-3 shrink-0">
-                      <span className="text-lg font-bold tabular-nums">
-                        {formatPrayerTime(time)}
-                      </span>
-
-                      {key !== 'juma' && (
-                        <button
-                          type="button"
-                          onClick={() => onToggleAlarm(key)}
-                          aria-label={`${info.name} Azan Alarm ${hasAlarm ? 'ON' : 'OFF'}`}
-                          aria-pressed={hasAlarm}
-                          className={`flex min-h-[42px] min-w-[42px] items-center justify-center rounded-xl transition-colors cursor-pointer ${
-                            isCurrent
-                              ? hasAlarm
-                                ? 'bg-white text-emerald-900'
-                                : 'bg-white/15 text-emerald-100 hover:bg-white/25'
-                              : hasAlarm
-                                ? 'bg-emerald-800 text-white hover:bg-emerald-900 dark:bg-emerald-600'
-                                : 'border border-emerald-900/15 bg-emerald-50/50 text-[#556f61] hover:bg-emerald-50 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-200/70'
-                          }`}
-                        >
-                          {hasAlarm ? (
-                            <Bell className="h-4 w-4" aria-hidden="true" />
-                          ) : (
-                            <BellOff className="h-4 w-4" aria-hidden="true" />
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  </div>
+        {/* Hero Inner Content */}
+        <div className="relative z-10 mx-auto max-w-2xl px-3.5 pt-[max(env(safe-area-inset-top,0px),12px)] sm:px-5">
+          {/* Top Bar: App Icon + Title + Settings Gear */}
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <img
+                src="/favicon.png"
+                alt=""
+                className="h-9 w-9 shrink-0 rounded-xl object-cover ring-1 ring-[#e5c158]/75 shadow-sm"
+              />
+              <div className="min-w-0">
+                <div className="truncate font-serif text-lg font-bold leading-tight text-white sm:text-xl">
+                  Al-Quran Kareem
                 </div>
-              );
-            })}
-          </div>
-
-          <p className="px-1 text-xs text-[#4b6657] dark:text-emerald-200/70">
-            {azanAlarmEnabled ? (
-              'Ghanti ON karne par 5 minute pehle reminder aayegi aur Namaz ke waqt Stop dabane tak asli Muazzin ki Azan bajti rahegi.'
-            ) : (
-              <>
-                Azan Alarm abhi OFF hai.{' '}
-                <button
-                  type="button"
-                  onClick={onOpenSettings}
-                  className="font-semibold text-emerald-800 underline dark:text-emerald-300 cursor-pointer"
-                >
-                  Settings se ON karein
-                </button>
-                .
-              </>
-            )}
-          </p>
-        </section>
-
-        {/* Right: Azan Selection (Sunni & Ahl-e-Tashayyu) + Status + Exact Lyrics */}
-        <section className="space-y-4 lg:col-span-6">
-          <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 dark:border-emerald-400/15 dark:bg-[#0d2219]">
-            <h2 className="text-base font-bold text-[#0f2419] dark:text-[#eaf3ee]">Azan Select Karein</h2>
-            <p className="mt-0.5 text-xs text-[#4b6657] dark:text-emerald-200/75">
-              Asli Muazzin ki MP3 recording — ek dafa load hone par offline save ho jati hai.
-            </p>
-
-            {/* Honest Loading / Offline Status Banner */}
-            {(azanLoading || azanStatus) && (
-              <div
-                role="status"
-                className={`mt-3 flex items-center gap-2 rounded-xl border px-3.5 py-2.5 text-xs font-semibold ${
-                  isOfflineStatus
-                    ? 'border-amber-500/40 bg-amber-50 text-amber-900 dark:border-amber-400/30 dark:bg-amber-950/40 dark:text-amber-200'
-                    : azanLoading
-                      ? 'border-emerald-800/20 bg-emerald-50 text-emerald-900 dark:border-emerald-400/25 dark:bg-emerald-900/35 dark:text-emerald-100'
-                      : 'border-rose-500/30 bg-rose-50 text-rose-800 dark:border-rose-400/30 dark:bg-rose-950/40 dark:text-rose-200'
-                }`}
-              >
-                {azanLoading ? (
-                  <Loader2 className="h-4 w-4 shrink-0 animate-spin" aria-hidden="true" />
-                ) : isOfflineStatus ? (
-                  <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-                ) : null}
-                <span>{azanStatus || 'Azan load ho rahi hai...'}</span>
+                <div className="flex items-center gap-2">
+                  <span className="font-serif text-xs italic tracking-wide text-[#f0cf6e]">
+                    Prayer Timings
+                  </span>
+                  <span className="h-px w-10 bg-gradient-to-r from-[#e5c158]/75 to-transparent" />
+                </div>
               </div>
-            )}
-
-            <div className="mt-4 space-y-3">
-              {(['sunni', 'shia'] as const).map((opt) => {
-                const isSelected = tradition === opt;
-                const isThisPlaying = previewTradition === opt;
-                const isCached =
-                  opt === 'shia'
-                    ? azanCacheStatus.shia
-                    : previewSunniMode === 'fajr'
-                      ? azanCacheStatus['sunni-fajr']
-                      : azanCacheStatus['sunni-regular'];
-                const label = opt === 'sunni' ? 'Sunni Azan' : 'Ahl-e-Tashayyu Azan';
-                const sub =
-                  opt === 'sunni'
-                    ? previewSunniMode === 'fajr'
-                      ? 'Asli Fajr Azan — Mishary Alafasy (As-salaatu khayrun minan nawm)'
-                      : 'Asli Sunni Azan MP3 (Regular)'
-                    : 'Rahim Moazenzadeh Ardebili (Aliyyan Waliyyullah & Khayril Amal)';
-
-                return (
-                  <div
-                    key={opt}
-                    className={`rounded-xl border p-4 transition-colors ${
-                      isSelected
-                        ? 'border-emerald-800 bg-emerald-50/70 dark:border-emerald-400 dark:bg-emerald-900/30'
-                        : 'border-emerald-900/10 bg-white dark:border-emerald-400/15 dark:bg-[#0a1b14]'
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => onChangeTradition(opt)}
-                        className="flex flex-1 items-start gap-3 text-left cursor-pointer"
-                      >
-                        <span
-                          className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
-                            isSelected
-                              ? 'border-emerald-800 bg-emerald-800 text-white dark:border-emerald-400 dark:bg-emerald-500 dark:text-emerald-950'
-                              : 'border-emerald-900/30 bg-white dark:border-emerald-400/40 dark:bg-transparent'
-                          }`}
-                        >
-                          {isSelected && <Check className="h-3 w-3" aria-hidden="true" />}
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-bold text-[#0f2419] dark:text-[#eaf3ee]">{label}</span>
-                            {isCached && (
-                              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
-                                <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                                Saved
-                              </span>
-                            )}
-                          </div>
-                          <div className="mt-0.5 text-xs text-[#4b6657] dark:text-emerald-200/75">{sub}</div>
-                        </div>
-                      </button>
-                    </div>
-
-                    {/* Sunni Regular vs Fajr selector */}
-                    {opt === 'sunni' && (
-                      <div className="mt-3 flex items-center gap-1.5 pl-8">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onChangePreviewSunniMode('regular');
-                            if (previewTradition === 'sunni') onPreviewStop();
-                          }}
-                          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                            previewSunniMode === 'regular'
-                              ? 'bg-emerald-800 text-white dark:bg-emerald-600'
-                              : 'border border-emerald-900/15 bg-white text-[#4b6657] dark:border-emerald-400/20 dark:bg-[#0d2219] dark:text-emerald-200/80'
-                          }`}
-                        >
-                          Regular
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onChangePreviewSunniMode('fajr');
-                            if (previewTradition === 'sunni') onPreviewStop();
-                          }}
-                          className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-colors cursor-pointer ${
-                            previewSunniMode === 'fajr'
-                              ? 'bg-emerald-800 text-white dark:bg-emerald-600'
-                              : 'border border-emerald-900/15 bg-white text-[#4b6657] dark:border-emerald-400/20 dark:bg-[#0d2219] dark:text-emerald-200/80'
-                          }`}
-                        >
-                          Fajr (As-salaatu khayrun minan nawm)
-                        </button>
-                      </div>
-                    )}
-
-                    {/* Play / Pause / Stop & Download karo on BOTH options */}
-                    <div className="mt-3 flex flex-wrap items-center gap-2 pl-8">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onChangeTradition(opt);
-                          onPreviewPlay(opt, opt === 'sunni' ? previewSunniMode : undefined);
-                        }}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg bg-emerald-800 px-3.5 text-xs font-semibold text-white hover:bg-emerald-900 dark:bg-emerald-700 dark:hover:bg-emerald-600 cursor-pointer whitespace-nowrap"
-                      >
-                        {isThisPlaying && azanLoading ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Play className="h-3.5 w-3.5 fill-white" aria-hidden="true" />
-                        )}
-                        {isThisPlaying && previewPaused ? 'Resume' : 'Play'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={onPreviewPause}
-                        disabled={!isThisPlaying || previewPaused || azanLoading}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0d2219] dark:text-emerald-100 cursor-pointer whitespace-nowrap"
-                      >
-                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        Pause
-                      </button>
-                      <button
-                        type="button"
-                        onClick={onPreviewStop}
-                        disabled={!isThisPlaying}
-                        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0d2219] dark:text-emerald-100 cursor-pointer whitespace-nowrap"
-                      >
-                        <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                        Stop
-                      </button>
-
-                      {(() => {
-                        const targetVariant: AzanVariant =
-                          opt === 'shia'
-                            ? 'shia'
-                            : previewSunniMode === 'fajr'
-                              ? 'sunni-fajr'
-                              : 'sunni-regular';
-                        const isDownloadingThis = downloadingVariant === targetVariant;
-                        const pct = downloadProgress[targetVariant];
-                        const dlLabel =
-                          opt === 'shia'
-                            ? 'Ahl-e-Tashayyu Azan Download'
-                            : previewSunniMode === 'fajr'
-                              ? 'Sunni Fajr Download'
-                              : 'Sunni Azan Download';
-
-                        return (
-                          <button
-                            type="button"
-                            onClick={() => void handleDownloadAzan(targetVariant)}
-                            disabled={isDownloadingThis || Boolean(downloadingVariant)}
-                            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap disabled:opacity-70 ${
-                              isCached
-                                ? 'border border-emerald-700/30 bg-emerald-100/80 text-emerald-900 dark:border-emerald-400/40 dark:bg-emerald-900/50 dark:text-emerald-100'
-                                : 'border border-emerald-800 bg-white text-emerald-900 hover:bg-emerald-50 dark:border-emerald-400/50 dark:bg-[#0d2219] dark:text-emerald-200 dark:hover:bg-emerald-900/40'
-                            }`}
-                          >
-                            {isDownloadingThis ? (
-                              <>
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                                <span className="tabular-nums">{pct ?? 0}%</span>
-                              </>
-                            ) : isCached ? (
-                              <>
-                                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700 dark:text-emerald-300" aria-hidden="true" />
-                                <span>{dlLabel}</span>
-                              </>
-                            ) : (
-                              <>
-                                <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                                <span>{dlLabel}</span>
-                              </>
-                            )}
-                          </button>
-                        );
-                      })()}
-                    </div>
-
-                    {/* Live Download Progress Bar / Saved Confirmation / Error */}
-                    {(() => {
-                      const targetVariant: AzanVariant =
-                        opt === 'shia'
-                          ? 'shia'
-                          : previewSunniMode === 'fajr'
-                            ? 'sunni-fajr'
-                            : 'sunni-regular';
-                      const isDownloadingThis = downloadingVariant === targetVariant;
-                      const pct = downloadProgress[targetVariant] ?? 0;
-                      const err = downloadError[targetVariant];
-
-                      if (isDownloadingThis) {
-                        return (
-                          <div className="mt-2.5 pl-8">
-                            <div className="flex items-center justify-between text-[11px] font-semibold text-emerald-800 dark:text-emerald-300">
-                              <span>Download ho rahi hai...</span>
-                              <span className="tabular-nums">{pct}%</span>
-                            </div>
-                            <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-emerald-900/10 dark:bg-emerald-400/15">
-                              <div
-                                className="h-full rounded-full bg-emerald-700 transition-all duration-150 dark:bg-emerald-400"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      }
-
-                      if (isCached) {
-                        return (
-                          <p className="mt-2 flex items-center gap-1.5 pl-8 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
-                            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>{AZAN_SAVED_TEXT}</span>
-                          </p>
-                        );
-                      }
-
-                      if (err) {
-                        return (
-                          <p className="mt-2 flex items-center gap-1.5 pl-8 text-xs font-semibold text-amber-800 dark:text-amber-300">
-                            <WifiOff className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                            <span>{err}</span>
-                          </p>
-                        );
-                      }
-
-                      return null;
-                    })()}
-                  </div>
-                );
-              })}
             </div>
+
+            <button
+              type="button"
+              onClick={onOpenSettings}
+              aria-label="Open Settings"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e5c158]/65 bg-[#083828]/85 text-[#f4d474] shadow-sm transition-colors hover:bg-[#0e4d37] cursor-pointer"
+            >
+              <Settings className="h-5 w-5" aria-hidden="true" />
+            </button>
           </div>
 
-          {/* Azan Words in Arabic & Roman Urdu */}
-          <div className="rounded-2xl border border-emerald-900/10 bg-white p-5 dark:border-emerald-400/15 dark:bg-[#0d2219]">
-            <div className="flex items-baseline justify-between gap-2 border-b border-emerald-900/8 pb-3 dark:border-emerald-400/15">
-              <h3 className="text-base font-bold text-[#0f2419] dark:text-[#eaf3ee]">
-                {tradition === 'shia' ? 'Ahl-e-Tashayyu Azan Alfaaz' : 'Sunni Azan Alfaaz'}
-              </h3>
-              <span className="text-xs text-[#4b6657] dark:text-emerald-200/75">Arabic &amp; Roman Urdu</span>
-            </div>
-
-            <div className="mt-3 divide-y divide-emerald-900/8 dark:divide-emerald-400/15">
-              {displayedAzanLines.map((line, idx) => {
-                const isLineActive = previewTradition === tradition && previewLineIndex === idx;
-                return (
-                  <div
-                    key={line.id}
-                    className={`rounded-lg px-2 py-3 transition-colors ${
-                      isLineActive ? 'bg-emerald-800/10 dark:bg-emerald-500/20' : ''
-                    }`}
-                  >
-                    <div className="flex items-start justify-between gap-3">
-                      <div className="text-xs font-semibold text-emerald-800 tabular-nums shrink-0 pt-1 dark:text-emerald-300">
-                        {line.count}×
-                      </div>
-                      <div className="flex-1 text-right">
-                        <p className="font-arabic text-2xl leading-relaxed text-[#0f2419] dark:text-[#eaf3ee]">
-                          {line.arabic}
-                        </p>
-                      </div>
-                    </div>
-                    <div className="mt-1 pl-7">
-                      <p className="text-sm font-medium text-emerald-900 dark:text-emerald-300">{line.roman}</p>
-                      <p className="font-urdu text-sm text-[#4b6657] dark:text-emerald-200/80">{line.urduMeaning}</p>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        </section>
-      </div>
-
-      {/* City Picker Modal */}
-      {cityPickerOpen && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 sm:items-center sm:p-4 backdrop-blur-xs">
-          <div className="flex max-h-[82vh] w-full max-w-md flex-col rounded-t-3xl bg-white sm:rounded-2xl shadow-xl border border-emerald-900/10 dark:border-emerald-400/15 dark:bg-[#0d2219]">
-            <div className="flex items-center justify-between border-b border-emerald-900/8 px-5 py-4 dark:border-emerald-400/15">
-              <h3 className="text-base font-bold text-[#0f2419] dark:text-[#eaf3ee]">Location Select Karein</h3>
+          {/* Left Info Column + Center Big Gold Progress Circle */}
+          <div className="mt-3 flex items-center gap-2.5 sm:gap-5">
+            {/* Left Column: City + Real Auto Dates + Button */}
+            <div className="flex min-w-0 flex-1 flex-col items-start gap-2 pt-1">
               <button
                 type="button"
-                onClick={() => setCityPickerOpen(false)}
-                aria-label="Close"
-                className="flex h-9 w-9 items-center justify-center rounded-lg text-[#4b6657] hover:bg-emerald-50 dark:text-emerald-200/80 dark:hover:bg-emerald-900/40 cursor-pointer"
+                onClick={onOpenLocationPicker}
+                className="flex max-w-full items-center gap-1.5 text-left text-xs font-semibold text-white transition-colors hover:text-[#f4d474] cursor-pointer sm:text-sm"
               >
-                <X className="h-4 w-4" />
+                <MapPin className="h-3.5 w-3.5 shrink-0 text-[#f4d474]" aria-hidden="true" />
+                <span className="truncate">
+                  {getHomeLocationLabel(location)}
+                </span>
+              </button>
+
+              <div className="flex items-start gap-1.5 text-left">
+                <Calendar className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#f4d474]" aria-hidden="true" />
+                <div className="min-w-0">
+                  <div className="text-[11px] font-semibold leading-snug text-white sm:text-xs">
+                    {englishDate}
+                  </div>
+                  <div className="text-[10px] font-medium leading-snug text-[#f0cf6e]/95 sm:text-[11px]">
+                    {hijriDate}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={scrollToTimings}
+                className="mt-0.5 inline-flex items-center gap-1.5 rounded-full border border-[#e5c158]/60 bg-[#073324]/85 px-2.5 py-1 text-[10px] font-semibold text-[#f8e196] shadow-sm transition-colors hover:bg-[#0e4d37] cursor-pointer sm:px-3 sm:text-[11px]"
+              >
+                <Sun className="h-3 w-3 text-[#f4d474]" aria-hidden="true" />
+                Aaj Ke Timings
               </button>
             </div>
 
-            <div className="p-4 border-b border-emerald-900/8 dark:border-emerald-400/15">
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b7768] dark:text-emerald-300/70" aria-hidden="true" />
-                <input
-                  type="search"
-                  value={citySearch}
-                  onChange={(e) => setCitySearch(e.target.value)}
-                  placeholder="Shehar ya mulk search karein..."
-                  autoFocus
-                  className="h-11 w-full rounded-xl border border-emerald-900/15 bg-[#f6f9f7] pl-9 pr-4 text-sm text-[#0f2419] focus:border-emerald-700 focus:outline-none dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-[#eaf3ee]"
+            {/* Big Gold Progress Circle */}
+            <div className="relative flex h-[176px] w-[176px] shrink-0 items-center justify-center sm:h-[208px] sm:w-[208px]">
+              <svg
+                viewBox="0 0 200 200"
+                className="h-full w-full drop-shadow-[0_0_18px_rgba(240,202,93,0.3)]"
+                aria-hidden="true"
+              >
+                <defs>
+                  <linearGradient id="aqk-ring-grad" x1="0" y1="0" x2="200" y2="200" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="#fff4c4" />
+                    <stop offset="50%" stopColor="#ecc451" />
+                    <stop offset="100%" stopColor="#c49425" />
+                  </linearGradient>
+                  <radialGradient id="aqk-circle-fill" cx="50%" cy="40%" r="60%">
+                    <stop offset="0%" stopColor="#0e543d" stopOpacity="0.92" />
+                    <stop offset="100%" stopColor="#032116" stopOpacity="0.96" />
+                  </radialGradient>
+                </defs>
+
+                {/* Inner dark emerald circle */}
+                <circle
+                  cx="100"
+                  cy="100"
+                  r="82"
+                  fill="url(#aqk-circle-fill)"
+                  stroke="#e5c158"
+                  strokeOpacity="0.35"
+                  strokeWidth="1"
                 />
+
+                {/* Outer track ring */}
+                <circle
+                  cx="100"
+                  cy="100"
+                  r={radius}
+                  fill="none"
+                  stroke="#f4d474"
+                  strokeOpacity="0.22"
+                  strokeWidth="4.5"
+                />
+
+                {/* Dynamic progress ring */}
+                <circle
+                  cx="100"
+                  cy="100"
+                  r={radius}
+                  fill="none"
+                  stroke="url(#aqk-ring-grad)"
+                  strokeWidth="5.5"
+                  strokeLinecap="round"
+                  strokeDasharray={circumference}
+                  strokeDashoffset={strokeOffset}
+                  transform="rotate(-90 100 100)"
+                />
+
+                {/* Glowing active progress tip */}
+                <circle cx={knobX} cy={knobY} r="5.5" fill="#fff6cd" />
+              </svg>
+
+              {/* Center Circle Content */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center px-3 text-center">
+                <span className="text-[9px] font-bold tracking-[0.16em] text-[#f0cf6e] sm:text-[10px]">
+                  ◆ AGLI NAMAZ ◆
+                </span>
+
+                <div className="mt-0.5 flex items-baseline justify-center gap-1.5">
+                  <span className="font-serif text-xl font-bold leading-none text-white sm:text-2xl">
+                    {nextInfo.name}
+                  </span>
+                  <span
+                    dir="rtl"
+                    lang="ar"
+                    className="font-arabic text-base leading-none text-[#f4d474] sm:text-lg"
+                  >
+                    {nextMeta.arabic}
+                  </span>
+                </div>
+
+                <div className="mt-1 text-xs font-bold text-[#f4d474] tabular-nums sm:text-sm">
+                  {formatPrayerTime(schedule.nextPrayerTime)}
+                </div>
+
+                <div className="mt-1 h-px w-20 bg-gradient-to-r from-transparent via-[#e5c158]/55 to-transparent" />
+
+                <div className="mt-1 text-[9px] font-medium text-emerald-100/85 sm:text-[10px]">
+                  Baqi Waqt
+                </div>
+                <div className="whitespace-nowrap text-[19px] font-bold leading-none tracking-tight text-white tabular-nums sm:text-[22px]">
+                  {schedule.countdownText}
+                </div>
+                <div className="mt-0.5 text-[8px] font-medium text-[#e8d59a]/85 sm:text-[8.5px]">
+                  Hours : Mins : Secs
+                </div>
+
+                <div className="mt-1.5 inline-flex items-center gap-1 rounded-full border border-[#e5c158]/55 bg-[#073324]/90 px-2.5 py-0.5 text-[9px] font-semibold text-[#fae399] sm:text-[10px]">
+                  <Clock className="h-2.5 w-2.5 text-[#f4d474]" aria-hidden="true" />
+                  {nextInfo.name} Tak
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Below Circle: Curved Gold Sun Arc with 5 Prayer Points */}
+          <div className="mt-3">
+            <SunArcTimeline schedule={schedule} />
+          </div>
+        </div>
+      </section>
+
+      {/* ---------- CREAM BACKGROUND PRAYER CARDS ---------- */}
+      <section
+        ref={cardsSectionRef}
+        aria-label="Namaz Timings Cards"
+        className="mx-auto max-w-2xl space-y-2.5 px-3 pt-4 sm:px-4"
+      >
+        {PRAYER_ORDER.map((key) => {
+          const info = PRAYER_RAKATS[key];
+          const meta = PRAYER_VISUAL_META[key];
+          const Icon = meta.Icon;
+          const isCurrent = schedule.currentPrayer === key;
+          const bellOn = azanAlarmEnabled && alarms[key];
+
+          return (
+            <div
+              key={key}
+              className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-all sm:px-4 ${
+                isCurrent
+                  ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-card-elevated)] shadow-[0_6px_20px_var(--dt-glow)]'
+                  : 'border-[var(--dt-border)] bg-[var(--dt-card)] shadow-[0_3px_10px_rgba(0,0,0,0.2)]'
+              }`}
+            >
+              {/* Left Circular Colored Icon Badge */}
+              <div className="flex min-w-0 items-center gap-3">
+                <div
+                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full shadow-sm sm:h-13 sm:w-13 ${meta.iconBg}`}
+                >
+                  {key === 'fajr' ? (
+                    <img
+                      src="/favicon.png"
+                      alt=""
+                      className="h-9 w-9 rounded-full object-cover shadow-xs"
+                    />
+                  ) : (
+                    <Icon className={`h-6 w-6 ${meta.iconColor}`} aria-hidden="true" />
+                  )}
+                </div>
+
+                {/* Prayer Name, Arabic, Active Badge & Rakats */}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-lg font-bold leading-tight text-[var(--dt-text-strong)] sm:text-xl">
+                      {info.name}
+                    </span>
+                    <span
+                      dir="rtl"
+                      lang="ar"
+                      className="font-arabic text-base leading-none text-[var(--dt-accent-bright)] sm:text-lg"
+                    >
+                      {meta.arabic}
+                    </span>
+                  </div>
+
+                  {isCurrent && (
+                    <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--dt-accent)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--dt-text-on-accent)] shadow-xs">
+                      <Sun className="h-2.5 w-2.5" aria-hidden="true" />
+                      Abhi Chal Rahi Hai
+                    </div>
+                  )}
+
+                  <p className="mt-1 text-[11px] font-medium leading-snug text-[var(--dt-text-muted)] sm:text-xs">
+                    {meta.rakatLine}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right Time & Ghanti Toggle Button */}
+              <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+                <span className="whitespace-nowrap text-base font-bold text-[var(--dt-accent-bright)] tabular-nums sm:text-lg">
+                  {formatPrayerTime(schedule[key])}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => onToggleAlarm(key)}
+                  aria-label={`${info.name} Ghanti ${bellOn ? 'ON' : 'OFF'}`}
+                  aria-pressed={bellOn}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-all active:scale-95 cursor-pointer sm:h-11 sm:w-11 ${
+                    bellOn
+                      ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] shadow-[0_3px_10px_rgba(0,0,0,0.28)]'
+                      : 'border-[var(--dt-border)] bg-[var(--dt-card-alt)] text-[var(--dt-text-muted)] hover:bg-[var(--dt-card-elevated)]'
+                  }`}
+                >
+                  {bellOn ? (
+                    <Bell className="h-5 w-5" aria-hidden="true" />
+                  ) : (
+                    <BellOff className="h-5 w-5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* ---------- JUMA SPECIAL DARK GREEN & GOLD CARD ---------- */}
+        <div className="relative overflow-hidden rounded-2xl border border-[var(--dt-accent-border)] dt-player-bar px-3.5 py-3.5 text-[var(--dt-text-strong)] shadow-[0_8px_22px_rgba(0,0,0,0.3)] sm:px-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[var(--dt-accent-border)] bg-[var(--dt-card-alt)] text-[var(--dt-accent-bright)] shadow-inner sm:h-13 sm:w-13">
+                <Landmark className="h-6 w-6" aria-hidden="true" />
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex items-baseline gap-2">
+                  <span className="text-lg font-bold leading-tight text-[var(--dt-text-strong)] sm:text-xl">
+                    Juma
+                  </span>
+                  <span
+                    dir="rtl"
+                    lang="ar"
+                    className="font-arabic text-base leading-none text-[var(--dt-accent-bright)] sm:text-lg"
+                  >
+                    جمعة
+                  </span>
+                </div>
+                <div className="mt-0.5 text-xs font-semibold text-[var(--dt-text)]">
+                  Jummah Ki Namaz
+                </div>
+                <div className="text-[11px] font-medium text-[var(--dt-text-muted)] tabular-nums">
+                  {JUMA_DISPLAY_TIME} · After Dhuhr
+                </div>
               </div>
             </div>
 
-            <div className="overflow-y-auto divide-y divide-emerald-900/8 px-2 pb-4 dark:divide-emerald-400/15">
-              {filteredCities.map((city) => {
-                const isSelected = city.id === location.id;
-                return (
-                  <button
-                    key={city.id}
-                    type="button"
-                    onClick={() => {
-                      onChangeLocation(city);
-                      setCityPickerOpen(false);
-                      setCitySearch('');
-                      setGpsMessage(null);
-                    }}
-                    className={`flex w-full min-h-[52px] items-center justify-between px-3 py-2.5 text-left rounded-xl transition-colors cursor-pointer ${
-                      isSelected
-                        ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-900/45 dark:text-emerald-200'
-                        : 'hover:bg-emerald-50/60 dark:hover:bg-emerald-900/30'
-                    }`}
-                  >
-                    <div>
-                      <div className="text-sm font-semibold text-[#0f2419] dark:text-[#eaf3ee]">{city.name}</div>
-                      <div className="text-xs text-[#4b6657] dark:text-emerald-200/70">{city.country}</div>
-                    </div>
-                    {isSelected && <Check className="h-4 w-4 text-emerald-800 dark:text-emerald-300" aria-hidden="true" />}
-                  </button>
-                );
-              })}
+            <div className="flex shrink-0 flex-col items-end gap-1.5">
+              <span className="rounded-full border border-[var(--dt-accent-border)] bg-[var(--dt-accent-soft)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--dt-accent-bright)]">
+                Special
+              </span>
+              <div className="flex items-center gap-2.5">
+                <span className="whitespace-nowrap text-base font-bold text-[var(--dt-accent-bright)] tabular-nums sm:text-lg">
+                  {JUMA_DISPLAY_TIME}
+                </span>
+                <button
+                  type="button"
+                  onClick={onToggleJumaAlarm}
+                  aria-label={`Juma Ghanti ${jumaAlarmEnabled ? 'ON' : 'OFF'}`}
+                  aria-pressed={jumaAlarmEnabled}
+                  className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-all active:scale-95 cursor-pointer sm:h-11 sm:w-11 ${
+                    jumaAlarmEnabled
+                      ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] shadow-[0_3px_10px_rgba(0,0,0,0.28)]'
+                      : 'border-[var(--dt-border)] bg-[var(--dt-card-alt)] text-[var(--dt-text-muted)]'
+                  }`}
+                >
+                  {jumaAlarmEnabled ? (
+                    <Bell className="h-5 w-5" aria-hidden="true" />
+                  ) : (
+                    <BellOff className="h-5 w-5" aria-hidden="true" />
+                  )}
+                </button>
+              </div>
             </div>
           </div>
         </div>
-      )}
+
+        {/* ---------- ALERT MODE CHOICE (Azan+Notification / Sirf Notification / Sirf Azan) ---------- */}
+        <div className="rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-card)] p-3.5 shadow-sm">
+          <div className="mb-2 flex items-center justify-between gap-2">
+            <span className="text-xs font-bold text-[var(--dt-text-strong)]">
+              Namaz Alert Choice
+            </span>
+            <span className="text-[11px] font-medium text-[var(--dt-text-muted)]">
+              Offline Azan tayyar hai
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-1.5">
+            {(
+              [
+                { id: 'both' as const, label: 'Azan + Notification' },
+                { id: 'notification' as const, label: 'Sirf Notification' },
+                { id: 'azan' as const, label: 'Sirf Azan' },
+              ] as const
+            ).map((opt) => {
+              const selected = alertMode === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  onClick={() => onChangeAlertMode(opt.id)}
+                  className={`min-h-[38px] rounded-xl px-1.5 py-1.5 text-[11px] font-bold leading-tight transition-all cursor-pointer ${
+                    selected
+                      ? 'border border-[var(--dt-accent-bright)] bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] shadow-xs'
+                      : 'border border-[var(--dt-border)] bg-[var(--dt-card-alt)] text-[var(--dt-text-muted)] hover:bg-[var(--dt-card-elevated)]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* ---------- QUICK ACTIONS ROW (City / Qibla / Test Azan) ---------- */}
+        <div className="grid grid-cols-3 gap-2 pb-2">
+          <button
+            type="button"
+            onClick={onOpenLocationPicker}
+            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card)] px-2 text-[11px] font-bold text-[var(--dt-text-strong)] shadow-xs hover:bg-[var(--dt-card-elevated)] cursor-pointer"
+          >
+            <MapPin className="h-3.5 w-3.5 text-[var(--dt-accent-bright)]" aria-hidden="true" />
+            <span className="truncate">{location.name}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenQibla}
+            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card)] px-2 text-[11px] font-bold text-[var(--dt-text-strong)] shadow-xs hover:bg-[var(--dt-card-elevated)] cursor-pointer"
+          >
+            <Compass className="h-3.5 w-3.5 text-[var(--dt-accent-bright)]" aria-hidden="true" />
+            <span>
+              Qibla {Math.round(calculateQiblaBearing(location.lat, location.lng))}°
+            </span>
+          </button>
+
+          <button
+            type="button"
+            onClick={onTestAzanNow}
+            className="flex min-h-[42px] items-center justify-center gap-1.5 rounded-xl border border-[var(--dt-accent-bright)] bg-[var(--dt-accent)] px-2 text-[11px] font-bold text-[var(--dt-text-on-accent)] shadow-xs hover:brightness-105 cursor-pointer"
+          >
+            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Test Azan</span>
+          </button>
+        </div>
+
+      </section>
     </div>
   );
 }

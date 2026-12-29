@@ -1,15 +1,25 @@
 import { type MutableRefObject, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   CheckCircle2,
+  ChevronRight,
   Download,
   Heart,
+  Landmark,
   Loader2,
+  Moon,
+  MoonStar,
   Pause,
   Play,
   RotateCcw,
   Search,
+  Settings,
+  Share2,
+  Sparkles,
   Square,
+  Star,
+  Sun,
   Volume2,
   X,
 } from 'lucide-react';
@@ -34,6 +44,7 @@ interface DuasViewProps {
   qariId?: QariId;
   favoriteDuas?: string[];
   onToggleFavoriteDua?: (duaId: string) => void;
+  onOpenSettings?: () => void;
   backHandlerRef?: MutableRefObject<(() => boolean) | null>;
 }
 
@@ -46,6 +57,107 @@ interface DownloadState {
   percent: number;
   loadedBytes: number;
   totalBytes: number;
+}
+
+interface CategoryCardConfig {
+  section: DuaSection;
+  title: string;
+  subtitle: string;
+  image: string;
+  scrim: string;
+  badgeClass: string;
+  icon: 'sun' | 'moon' | 'hands' | 'ramzan' | 'qadr' | 'ziyarat';
+}
+
+const CATEGORY_CARDS: CategoryCardConfig[] = [
+  {
+    section: 'Roz ki Duayein',
+    title: 'Roz ki Duayein',
+    subtitle: 'Morning & Evening',
+    image: '/duas-cards/roz.jpg',
+    scrim: 'from-[#1f2920] via-[#4a4326]/90 to-transparent',
+    badgeClass: 'border-[#f3d485]/60 bg-[#9b7b38]/40 text-[#fff0c2]',
+    icon: 'sun',
+  },
+  {
+    section: 'Dua-e-Kumayl',
+    title: 'Dua-e-Kumayl',
+    subtitle: 'For Thursday Night',
+    image: '/duas-cards/kumayl.jpg',
+    scrim: 'from-[#06182c] via-[#0c2745]/88 to-transparent',
+    badgeClass: 'border-[#9ec2ec]/50 bg-[#173d66]/55 text-[#e4f0ff]',
+    icon: 'moon',
+  },
+  {
+    section: 'Dua-e-Tawassul',
+    title: 'Dua-e-Tawassul',
+    subtitle: 'Through Ahl-e-Bait',
+    image: '/duas-cards/tawassul.jpg',
+    scrim: 'from-[#28261e] via-[#4d422d]/88 to-transparent',
+    badgeClass: 'border-[#e5c98a]/55 bg-[#705e3a]/50 text-[#faecc7]',
+    icon: 'hands',
+  },
+  {
+    section: 'Ramzan',
+    title: 'Ramzan',
+    subtitle: 'Blessed Month',
+    image: '/duas-cards/ramzan.jpg',
+    scrim: 'from-[#0a1d28] via-[#122e3d]/88 to-transparent',
+    badgeClass: 'border-[#93cbd6]/50 bg-[#194554]/55 text-[#def5fa]',
+    icon: 'ramzan',
+  },
+  {
+    section: 'Shab-e-Qadr',
+    title: 'Shab-e-Qadr',
+    subtitle: 'Laylatul Qadr',
+    image: '/duas-cards/qadr.jpg',
+    scrim: 'from-[#051a3a] via-[#0b2a58]/88 to-transparent',
+    badgeClass: 'border-[#8cb5ef]/50 bg-[#163f78]/55 text-[#dfecff]',
+    icon: 'qadr',
+  },
+  {
+    section: 'Ziyarat',
+    title: 'Ziyarat',
+    subtitle: 'Holy Places',
+    image: '/duas-cards/ziyarat.jpg',
+    scrim: 'from-[#1f1c16] via-[#3c2f1b]/88 to-transparent',
+    badgeClass: 'border-[#dfc070]/55 bg-[#6a5223]/55 text-[#fceab8]',
+    icon: 'ziyarat',
+  },
+];
+
+function CategoryIcon({ icon }: { icon: CategoryCardConfig['icon'] }) {
+  switch (icon) {
+    case 'sun':
+      return <Sun className="h-3.5 w-3.5" aria-hidden="true" />;
+    case 'moon':
+      return <Moon className="h-3.5 w-3.5" aria-hidden="true" />;
+    case 'hands':
+      return <Heart className="h-3.5 w-3.5" aria-hidden="true" />;
+    case 'ramzan':
+      return <MoonStar className="h-3.5 w-3.5" aria-hidden="true" />;
+    case 'qadr':
+      return <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />;
+    case 'ziyarat':
+      return <Landmark className="h-3.5 w-3.5" aria-hidden="true" />;
+  }
+}
+
+function buildDuaShareHref(dua: DuaItem): string {
+  const text = [
+    dua.title,
+    dua.titleUrdu,
+    '',
+    dua.arabic,
+    '',
+    dua.roman,
+    '',
+    dua.urdu,
+    '',
+    `${dua.section} · ${dua.reference}`,
+    'Made by Rehan Ali Rush',
+  ].join('\n');
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
 
 function formatTime(seconds: number): string {
@@ -66,14 +178,32 @@ function formatBytesMb(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
+function GoldCornerOrnament({ className }: { className: string }) {
+  return (
+    <svg
+      viewBox="0 0 28 28"
+      className={`pointer-events-none absolute h-6 w-6 text-[#d2ab4e] ${className}`}
+      fill="none"
+      aria-hidden="true"
+    >
+      <path d="M2 26V8C2 4.686 4.686 2 8 2h18" stroke="currentColor" strokeWidth="1.2" opacity="0.85" />
+      <path d="M6 18V10c0-2.209 1.791-4 4-4h8" stroke="currentColor" strokeWidth="0.9" opacity="0.65" />
+      <path d="M4 4l4 4" stroke="currentColor" strokeWidth="1" opacity="0.7" />
+      <circle cx="8.5" cy="8.5" r="1.4" fill="currentColor" opacity="0.8" />
+    </svg>
+  );
+}
+
 export function DuasView({
   qariId = 'alafasy',
   favoriteDuas = [],
   onToggleFavoriteDua,
+  onOpenSettings,
   backHandlerRef,
 }: DuasViewProps) {
   const [search, setSearch] = useState('');
   const [activeSection, setActiveSection] = useState<'All' | DuaSection>('All');
+  const [openDuaId, setOpenDuaId] = useState<string | null>(null);
   const selectedQari = useMemo(() => getQariById(qariId), [qariId]);
 
   const resolvedDuas = useMemo(
@@ -88,6 +218,16 @@ export function DuasView({
           : d
       ),
     [qariId, selectedQari.name]
+  );
+
+  const featuredDua = useMemo(
+    () => resolvedDuas.find((d) => d.id === 'dua-e-faraj') ?? resolvedDuas[0],
+    [resolvedDuas]
+  );
+
+  const openDua = useMemo(
+    () => (openDuaId ? resolvedDuas.find((d) => d.id === openDuaId) ?? null : null),
+    [openDuaId, resolvedDuas]
   );
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -159,8 +299,7 @@ export function DuasView({
   useEffect(() => {
     const unregister = registerAudioStopHook(() => {
       const playing =
-        Boolean(audioRef.current && !audioRef.current.paused) ||
-        isWordAudioPlaying();
+        Boolean(audioRef.current && !audioRef.current.paused) || isWordAudioPlaying();
       if (playing) {
         stopDuaAudio();
         return true;
@@ -170,7 +309,6 @@ export function DuasView({
     return () => {
       unregister();
       stopDuaAudio();
-      // Abort any active downloads when leaving the view
       for (const ctrl of Object.values(downloadControllersRef.current)) {
         ctrl.abort();
       }
@@ -186,6 +324,14 @@ export function DuasView({
         setSelectedWord(null);
         return true;
       }
+      if (openDuaId) {
+        setOpenDuaId(null);
+        return true;
+      }
+      if (search.trim()) {
+        setSearch('');
+        return true;
+      }
       if (activeSection !== 'All') {
         setActiveSection('All');
         return true;
@@ -195,9 +341,8 @@ export function DuasView({
     return () => {
       backHandlerRef.current = null;
     };
-  }, [activeSection, backHandlerRef, selectedWord]);
+  }, [activeSection, backHandlerRef, openDuaId, search, selectedWord]);
 
-  // Clean up legacy opaque cache once, then verify genuinely saved MP3 files
   useEffect(() => {
     let active = true;
     const urls = Array.from(
@@ -244,7 +389,6 @@ export function DuasView({
   }, [activeSection, resolvedDuas, search]);
 
   const handlePlay = async (dua: DuaItem, forceNetworkFallback = false) => {
-    // Resume the same paused Dua from exact position
     if (
       !forceNetworkFallback &&
       playingDuaId === dua.id &&
@@ -268,7 +412,6 @@ export function DuasView({
       return;
     }
 
-    // Stop any other playing Dua immediately so two voices never play together
     stopDuaAudio();
     clearCardError(dua.id);
     setAudioNote(null);
@@ -287,7 +430,6 @@ export function DuasView({
     const sessionId = playSessionRef.current;
     const url = dua.audioUrl;
 
-    // Create audio element synchronously inside user gesture for reliable mobile playback
     const audio = new Audio();
     audio.preload = 'auto';
     audioRef.current = audio;
@@ -302,7 +444,6 @@ export function DuasView({
 
     const handleFailure = () => {
       if (playSessionRef.current !== sessionId) return;
-      // If a cached blob failed to play, remove corrupt entry and retry streaming once
       if (usedCachedBlob && !forceNetworkFallback) {
         void removeCachedAudio(url, DUA_AUDIO_CACHE).then(() => {
           setCachedDuas((prev) => {
@@ -422,14 +563,13 @@ export function DuasView({
       setCardErrors((prev) => ({
         ...prev,
         [dua.id]: {
-          message: 'Recording nahi chali, internet check karein',
+          message: 'Real human audio abhi available nahi — text padhein',
           action: 'download',
         },
       }));
       return;
     }
 
-    // Cancel if already downloading this URL
     const existingCtrl = downloadControllersRef.current[url];
     if (existingCtrl) {
       existingCtrl.abort();
@@ -463,7 +603,6 @@ export function DuasView({
         },
       });
 
-      // Double-check the saved file is genuinely present & valid before showing "Saved offline"
       const verified = await isAudioCached(url, DUA_AUDIO_CACHE);
       if (verified) {
         setCachedDuas((prev) => ({ ...prev, [url]: true }));
@@ -471,9 +610,7 @@ export function DuasView({
         throw new Error('Verification failed');
       }
     } catch (err) {
-      if ((err as Error)?.name === 'AbortError') {
-        return;
-      }
+      if ((err as Error)?.name === 'AbortError') return;
       setCachedDuas((prev) => {
         const next = { ...prev };
         delete next[url];
@@ -511,401 +648,792 @@ export function DuasView({
     });
   };
 
-  return (
-    <div className="space-y-5 pb-10">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0f2419] dark:text-[#eaf3ee]">
-            Duas &amp; Aamaal
-          </h1>
-          <p className="mt-0.5 text-sm text-[#4b6657] dark:text-emerald-200/75">
-            Roz ki Duayein, Dua-e-Faraj, Kumayl, Tawassul, Ramzan &amp; Shab-e-Qadr
+  const handleSelectSection = (sec: 'All' | DuaSection) => {
+    setOpenDuaId(null);
+    setActiveSection(sec);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const isLanding = activeSection === 'All' && !search.trim() && !openDuaId;
+
+  const renderAudioExtras = (dua: DuaItem) => {
+    const isThisPlaying = playingDuaId === dua.id;
+    const url = dua.audioUrl || '';
+    const isCached = Boolean(url && cachedDuas[url]);
+    const dlState = url ? downloadingMap[url] : undefined;
+    const isDownloading = Boolean(dlState);
+    const cardErr = cardErrors[dua.id];
+    const displayTime = isSeeking ? seekPreviewTime : currentTime;
+    const remaining = duration > 0 ? Math.max(0, duration - displayTime) : 0;
+    const progressPct = duration > 0 ? Math.min(100, (displayTime / duration) * 100) : 0;
+
+    return (
+      <>
+        {isDownloading && dlState && (
+          <div className="mt-3 space-y-1.5 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card-alt)] px-3.5 py-2.5">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--dt-accent-bright)]">
+              <span>
+                Offline download ho rahi hai... {dlState.percent}%
+                {dlState.totalBytes > 0
+                  ? ` (${formatBytesMb(dlState.loadedBytes)} / ${formatBytesMb(dlState.totalBytes)})`
+                  : dlState.loadedBytes > 0
+                    ? ` (${formatBytesMb(dlState.loadedBytes)})`
+                    : ''}
+              </span>
+              <button
+                type="button"
+                onClick={() => void handleDownload(dua)}
+                className="text-[11px] font-semibold underline cursor-pointer"
+              >
+                Cancel
+              </button>
+            </div>
+            <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--dt-card-elevated)]">
+              <div
+                className="h-full rounded-full bg-[var(--dt-accent)] transition-all duration-150"
+                style={{ width: `${dlState.percent}%` }}
+              />
+            </div>
+          </div>
+        )}
+
+        {isThisPlaying && (
+          <div className="mt-3 space-y-1.5">
+            <div className="relative flex h-5 w-full items-center">
+              <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--dt-card-elevated)]">
+                <div
+                  className="h-full rounded-full bg-[var(--dt-accent)] transition-[width] duration-75"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              {duration > 0 && (
+                <div
+                  className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-[#d4af37] shadow-sm"
+                  style={{ left: `${progressPct}%` }}
+                  aria-hidden="true"
+                />
+              )}
+              <input
+                type="range"
+                min={0}
+                max={duration > 0 ? duration : 0}
+                step={0.1}
+                value={duration > 0 ? Math.min(displayTime, duration) : 0}
+                disabled={duration <= 0}
+                aria-label={`Seek ${dua.title}`}
+                onPointerDown={() => handleSeekStart(displayTime)}
+                onChange={(e) => handleSeekChange(Number(e.target.value))}
+                onPointerUp={(e) =>
+                  handleSeekCommit(Number((e.target as HTMLInputElement).value))
+                }
+                onPointerCancel={() => setIsSeeking(false)}
+                onKeyUp={(e) =>
+                  handleSeekCommit(Number((e.target as HTMLInputElement).value))
+                }
+                onBlur={() => setIsSeeking(false)}
+                className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
+              />
+            </div>
+            <div className="flex items-center justify-between text-[11px] font-medium tabular-nums text-[#4b6657]">
+              <span>
+                {isBuffering && duration === 0
+                  ? 'Recording load ho rahi hai...'
+                  : `${formatTime(displayTime)} / ${duration > 0 ? formatTime(duration) : '--:--'}`}
+              </span>
+              <span>
+                {duration > 0
+                  ? `Baqi: -${formatTime(remaining)}`
+                  : isCached
+                    ? 'Offline file'
+                    : 'Online stream'}
+              </span>
+            </div>
+          </div>
+        )}
+
+        {cardErr && (
+          <div
+            role="alert"
+            className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-800"
+          >
+            <div className="flex items-center gap-2 font-semibold">
+              <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{cardErr.message}</span>
+            </div>
+            {dua.audioUrl && (
+              <button
+                type="button"
+                onClick={() =>
+                  cardErr.action === 'download'
+                    ? void handleDownload(dua)
+                    : void handlePlay(dua)
+                }
+                className="inline-flex min-h-[30px] items-center gap-1 rounded-lg bg-red-700 px-2.5 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer whitespace-nowrap"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                Dobara Try
+              </button>
+            )}
+          </div>
+        )}
+      </>
+    );
+  };
+
+  const renderPrimaryControls = (dua: DuaItem) => {
+    const isThisPlaying = playingDuaId === dua.id;
+    const url = dua.audioUrl || '';
+    const isCached = Boolean(url && cachedDuas[url]);
+    const dlState = url ? downloadingMap[url] : undefined;
+    const isDownloading = Boolean(dlState);
+    const isFav = favoriteDuas.includes(dua.id);
+
+    return (
+      <div className="mt-3.5 space-y-2.5">
+        {/* Row 1: Play / Pause / Stop */}
+        {dua.audioUrl ? (
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => void handlePlay(dua)}
+              className="inline-flex h-10 flex-[1.45] items-center justify-center gap-2 rounded-xl bg-[var(--dt-accent)] px-4 text-sm font-semibold text-[var(--dt-text-on-accent)] shadow-[0_3px_10px_rgba(0,0,0,0.28)] active:scale-[0.99] cursor-pointer"
+            >
+              {isThisPlaying && isBuffering && !isPaused ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Play className="h-4 w-4 fill-current" aria-hidden="true" />
+              )}
+              <span>{isThisPlaying && isPaused ? 'Resume' : 'Play'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={handlePause}
+              disabled={!isThisPlaying || isPaused}
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card-alt)] px-3 text-sm font-semibold text-[var(--dt-text)] shadow-[0_1px_3px_rgba(0,0,0,0.1)] transition-colors hover:bg-[var(--dt-card-elevated)] disabled:opacity-50 cursor-pointer"
+            >
+              <Pause className="h-3.5 w-3.5 text-[var(--dt-accent-bright)]" aria-hidden="true" />
+              <span>Pause</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleStop}
+              disabled={!isThisPlaying}
+              className="inline-flex h-10 flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card-alt)] px-3 text-sm font-semibold text-[var(--dt-text)] shadow-[0_1px_3px_rgba(0,0,0,0.1)] transition-colors hover:bg-[var(--dt-card-elevated)] disabled:opacity-50 cursor-pointer"
+            >
+              <Square className="h-3.5 w-3.5 text-[var(--dt-accent-bright)]" aria-hidden="true" />
+              <span>Stop</span>
+            </button>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-[var(--dt-accent-border)] bg-[var(--dt-card-alt)] px-3.5 py-2 text-center text-xs font-medium text-[var(--dt-text-muted)]">
+            Real human audio available nahi — abhi text padhein
+          </div>
+        )}
+
+        {/* Row 2: Download / Heart / Share */}
+        <div className="flex items-center justify-center gap-2.5">
+          {dua.audioUrl && (
+            <button
+              type="button"
+              onClick={() => (isCached ? undefined : void handleDownload(dua))}
+              aria-label={
+                isCached
+                  ? 'Saved offline'
+                  : isDownloading
+                    ? `Downloading ${dlState?.percent ?? 0}% — tap to cancel`
+                    : 'Download audio offline'
+              }
+              className={`inline-flex h-9 min-w-[122px] flex-1 max-w-[170px] items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold shadow-[0_1px_3px_rgba(0,0,0,0.1)] cursor-pointer transition-colors ${
+                isCached
+                  ? 'border-[var(--dt-accent-border)] bg-[var(--dt-accent-soft)] text-[var(--dt-accent-bright)]'
+                  : isDownloading
+                    ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-accent-soft)] text-[var(--dt-accent-bright)]'
+                    : 'border-[var(--dt-border)] bg-[var(--dt-card-alt)] text-[var(--dt-text)] hover:bg-[var(--dt-card-elevated)]'
+              }`}
+            >
+              {isCached ? (
+                <>
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Saved offline</span>
+                </>
+              ) : isDownloading ? (
+                <>
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  <span>{dlState?.percent ?? 0}%</span>
+                </>
+              ) : (
+                <>
+                  <Download className="h-3.5 w-3.5 text-[var(--dt-accent-bright)]" aria-hidden="true" />
+                  <span>Download</span>
+                </>
+              )}
+            </button>
+          )}
+
+          {onToggleFavoriteDua && (
+            <button
+              type="button"
+              onClick={() => onToggleFavoriteDua(dua.id)}
+              aria-label={isFav ? 'Remove from Meri Pasand' : 'Save to Meri Pasand'}
+              aria-pressed={isFav}
+              className={`inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-xl border shadow-[0_1px_3px_rgba(0,0,0,0.1)] transition-colors cursor-pointer ${
+                isFav
+                  ? 'border-rose-400/60 bg-rose-950/50 text-rose-300'
+                  : 'border-[var(--dt-border)] bg-[var(--dt-card-alt)] text-[var(--dt-text)] hover:bg-[var(--dt-card-elevated)]'
+              }`}
+            >
+              <Heart className={`h-4 w-4 ${isFav ? 'fill-current' : ''}`} aria-hidden="true" />
+            </button>
+          )}
+
+          <a
+            href={buildDuaShareHref(dua)}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Share ${dua.title} on WhatsApp`}
+            className="inline-flex h-9 min-w-[106px] flex-1 max-w-[155px] items-center justify-center gap-1.5 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card-alt)] px-3 text-xs font-semibold text-[var(--dt-text)] shadow-[0_1px_3px_rgba(0,0,0,0.1)] transition-colors hover:bg-[var(--dt-card-elevated)]"
+          >
+            <Share2 className="h-3.5 w-3.5 text-[var(--dt-accent-bright)]" aria-hidden="true" />
+            <span>Share</span>
+          </a>
+        </div>
+      </div>
+    );
+  };
+
+  const renderFullDuaCard = (dua: DuaItem, expanded: boolean) => {
+    const isThisPlaying = playingDuaId === dua.id;
+    const isCached = Boolean(dua.audioUrl && cachedDuas[dua.audioUrl]);
+    const wordHere = selectedWord?.duaId === dua.id ? selectedWord : null;
+
+    return (
+      <article
+        key={dua.id}
+        className={`relative rounded-2xl border-[1.5px] p-4 sm:p-5 shadow-[0_6px_18px_rgba(0,0,0,0.22)] transition-colors ${
+          isThisPlaying
+            ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-card-elevated)]'
+            : 'border-[var(--dt-accent-border)] bg-[var(--dt-card)]'
+        }`}
+      >
+        <GoldCornerOrnament className="left-1 top-1" />
+        <GoldCornerOrnament className="right-1 top-1 -scale-x-100" />
+        <GoldCornerOrnament className="bottom-1 left-1 -scale-y-100" />
+        <GoldCornerOrnament className="bottom-1 right-1 -scale-x-100 -scale-y-100" />
+
+        <div className="relative z-10">
+          <button
+            type="button"
+            onClick={() => (expanded ? undefined : setOpenDuaId(dua.id))}
+            className={`w-full text-left ${expanded ? 'cursor-default' : 'cursor-pointer'}`}
+          >
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="font-serif text-lg sm:text-xl font-bold leading-snug text-[var(--dt-text-strong)]">
+                {dua.title}
+              </h2>
+              {dua.nightLabel && (
+                <span className="rounded-full bg-[var(--dt-accent-soft)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--dt-accent-bright)]">
+                  {dua.nightLabel}
+                </span>
+              )}
+            </div>
+            <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className="font-[family-name:var(--font-urdu)] text-[17px] leading-[1.6] text-[var(--dt-accent-bright)]">
+                {dua.titleUrdu}
+              </span>
+              <span className="text-[11px] text-[var(--dt-text-muted)]">
+                · {dua.section} · {dua.reference}
+              </span>
+              {isCached && (
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--dt-accent-bright)]">
+                  <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                  Saved offline
+                </span>
+              )}
+            </div>
+          </button>
+
+          {renderPrimaryControls(dua)}
+          {renderAudioExtras(dua)}
+
+          {/* Clickable Arabic Words */}
+          <div
+            dir="rtl"
+            className="font-arabic scalable-arabic mt-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card-alt)] px-3 py-3 text-[var(--dt-text-strong)]"
+          >
+            {dua.words.map((w, idx) => {
+              const isWordActive = wordHere?.index === idx;
+              return (
+                <button
+                  key={`${dua.id}-${idx}`}
+                  type="button"
+                  onClick={() => handleWordClick(dua, idx, w.ar, w.roman)}
+                  className={`rounded-xl px-1.5 py-0.5 transition-colors cursor-pointer ${
+                    isWordActive
+                      ? 'bg-[#0a5a3f] text-white shadow-sm'
+                      : 'hover:bg-[#e8d59e]/55'
+                  }`}
+                >
+                  {w.ar}
+                </button>
+              );
+            })}
+          </div>
+
+          {wordHere && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[#0a5a3f]/10 px-3.5 py-2.5">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Volume2 className="h-4 w-4 text-[#0a5a3f] shrink-0" aria-hidden="true" />
+                <span className="font-[family-name:var(--font-arabic)] text-xl leading-normal text-[#0b2a1e]">
+                  {wordHere.arabic}
+                </span>
+                <span className="text-[#0a5a3f]/50">→</span>
+                <span className="text-sm font-bold text-[#0a4b34]">{wordHere.roman}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedWord(null)}
+                aria-label="Clear selected word"
+                className="flex h-7 w-7 items-center justify-center rounded-lg text-[#0a4b34] hover:bg-[#0a5a3f]/15 cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+          )}
+
+          {/* Roman Urdu */}
+          <p className="scalable-roman mt-4 whitespace-pre-line font-medium text-[#0c4a35]">
+            {dua.roman}
+          </p>
+
+          {/* Urdu Tarjuma */}
+          <p className="font-urdu scalable-urdu mt-3 whitespace-pre-line text-[#1f362a]">
+            {dua.urdu}
           </p>
         </div>
+      </article>
+    );
+  };
 
-        <div className="relative w-full sm:w-80">
+  return (
+    <div className="min-h-screen islamic-cream-pattern pb-24 text-[var(--dt-text)] transition-colors">
+      {/* TOP THEME-AWARE ISLAMIC ARCH MEHRAB HERO */}
+      <section className="relative overflow-hidden dt-hero-surface pb-10">
+        {/* Decorative background geometry, stars, crescent & mosque silhouette */}
+        <svg
+          className="pointer-events-none absolute inset-0 h-full w-full"
+          viewBox="0 0 420 260"
+          preserveAspectRatio="xMidYMin slice"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="mehrabGold" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="#f5d97c" stopOpacity="0.95" />
+              <stop offset="50%" stopColor="#c99e36" stopOpacity="0.7" />
+              <stop offset="100%" stopColor="#f0cf6a" stopOpacity="0.9" />
+            </linearGradient>
+            <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#f8df86" stopOpacity="0.35" />
+              <stop offset="100%" stopColor="#f8df86" stopOpacity="0" />
+            </radialGradient>
+            <linearGradient id="mosqueFill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="#083525" />
+              <stop offset="100%" stopColor="#021811" />
+            </linearGradient>
+          </defs>
+
+          {/* Subtle mosque dome silhouette on the right */}
+          <g fill="url(#mosqueFill)" opacity="0.95">
+            <rect x="200" y="198" width="225" height="65" />
+            {/* Left thin minaret */}
+            <rect x="228" y="138" width="8" height="62" />
+            <polygon points="227,138 232,120 237,138" />
+            {/* Secondary dome */}
+            <path d="M244 198 C244 168 278 168 278 198 Z" />
+            <rect x="260" y="159" width="2" height="11" fill="#d4af37" opacity="0.75" />
+            {/* Tall left-center minaret */}
+            <rect x="284" y="114" width="10" height="86" />
+            <polygon points="282,114 289,93 296,114" />
+            {/* Main central dome */}
+            <path d="M300 198 C300 146 356 146 356 198 Z" />
+            <rect x="327" y="133" width="2.2" height="16" fill="#d4af37" opacity="0.85" />
+            {/* Tiny golden dome crescent */}
+            <circle cx="328.1" cy="131" r="2.8" fill="#f3d26c" />
+            {/* Right minaret */}
+            <rect x="364" y="122" width="10" height="78" />
+            <polygon points="362,122 369,102 376,122" />
+            {/* Far right dome */}
+            <path d="M380 198 C380 172 414 172 414 198 Z" />
+            {/* Tiny lit arches/windows */}
+            <g fill="#f0c95e" opacity="0.55">
+              <circle cx="232" cy="150" r="1.4" />
+              <circle cx="289" cy="126" r="1.6" />
+              <circle cx="369" cy="134" r="1.6" />
+              <rect x="315" y="180" width="4" height="7" rx="2" />
+              <rect x="326" y="179" width="4" height="8" rx="2" />
+              <rect x="337" y="180" width="4" height="7" rx="2" />
+              <rect x="259" y="183" width="3" height="6" rx="1.5" />
+              <rect x="395" y="183" width="3" height="6" rx="1.5" />
+            </g>
+          </g>
+
+          {/* Twinkling stars */}
+          <g fill="#f5df8c">
+            <circle cx="195" cy="52" r="1.1" opacity="0.7" />
+            <circle cx="255" cy="34" r="1.3" opacity="0.8" />
+            <circle cx="240" cy="88" r="0.9" opacity="0.6" />
+            <circle cx="352" cy="58" r="1.2" opacity="0.75" />
+            <circle cx="378" cy="88" r="1.0" opacity="0.6" />
+            <circle cx="272" cy="112" r="1.0" opacity="0.55" />
+            <circle cx="400" cy="136" r="1.1" opacity="0.7" />
+            <circle cx="18" cy="70" r="1.1" opacity="0.55" />
+          </g>
+
+          {/* Glowing Gold Crescent Moon above right mosque dome */}
+          <circle cx="318" cy="96" r="34" fill="url(#moonGlow)" />
+          <path
+            d="M322 72 A15 15 0 1 0 336 96 A12 12 0 1 1 322 72 Z"
+            fill="#f4d46c"
+            opacity="0.92"
+          />
+          <polygon
+            points="324,80 325.4,83.6 329,84 326.2,86.4 327,90 324,88 321,90 321.8,86.4 319,84 322.6,83.6"
+            fill="#fff0b3"
+            transform="scale(0.85) translate(58, 13)"
+          />
+
+          {/* Subtle golden Islamic corner filigree left & right */}
+          <g stroke="#d9b54f" fill="none" strokeWidth="1" opacity="0.55">
+            <path d="M0 160 Q32 140 24 98 Q48 110 68 88" />
+            <circle cx="18" cy="118" r="2" fill="#d9b54f" />
+            <path d="M420 120 Q382 106 392 64 Q366 76 346 52" />
+          </g>
+
+          {/* Grand gold pointed Islamic mehrab arch line */}
+          <path
+            d="M-8 100 C48 64 136 42 210 2 C284 42 372 64 428 100"
+            fill="none"
+            stroke="url(#mehrabGold)"
+            strokeWidth="1.8"
+          />
+          <path
+            d="M-8 108 C52 72 138 50 210 10 C282 50 368 72 428 108"
+            fill="none"
+            stroke="#c99e36"
+            strokeWidth="0.7"
+            opacity="0.45"
+          />
+
+          {/* Top tiny crescent ornament at peak */}
+          <path
+            d="M286 35 A5 5 0 1 0 291 43 A4 4 0 1 1 286 35 Z"
+            fill="#f4d46c"
+            opacity="0.9"
+          />
+        </svg>
+
+        {/* Hero Foreground Content */}
+        <div className="relative z-10 mx-auto max-w-2xl px-4 pt-3.5 sm:px-6">
+          {/* Top Brand + Settings Row */}
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/favicon.png"
+                alt=""
+                className="h-8 w-8 rounded-lg object-cover ring-1 ring-[#d4af37]/75 shadow-sm"
+                referrerPolicy="no-referrer"
+              />
+              <span className="font-serif text-[20px] font-bold tracking-tight text-[#f6e3aa] drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]">
+                Al-Quran Kareem
+              </span>
+            </div>
+
+            {onOpenSettings && (
+              <button
+                type="button"
+                onClick={onOpenSettings}
+                aria-label="Open Settings"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#d4af37]/75 bg-[#083a29]/85 text-[#f4d474] shadow-[0_2px_8px_rgba(0,0,0,0.28)] transition-colors hover:bg-[#11503a] cursor-pointer"
+              >
+                <Settings className="h-4 w-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {/* Subtle gold underline below logo */}
+          <div className="mt-1.5 ml-10 h-[1.5px] w-28 bg-gradient-to-r from-[#d4af37]/80 via-[#f6de86]/60 to-transparent" />
+
+          {/* Big Title + Gold Urdu + Ornament + Description */}
+          <div className="mt-4 pb-1">
+            <h1 className="font-serif text-[32px] font-bold leading-[1.1] tracking-tight text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.35)] sm:text-[38px]">
+              Duas &amp; Aamaal
+            </h1>
+            <p
+              dir="rtl"
+              className="font-[family-name:var(--font-urdu)] mt-0.5 text-left text-[25px] leading-[1.6] text-[#ecc966] drop-shadow-[0_1px_6px_rgba(0,0,0,0.35)]"
+            >
+              دعائیں اور اعمال
+            </p>
+
+            {/* Small gold ornamental divider */}
+            <div className="my-2 flex items-center gap-2">
+              <span className="h-[1px] w-14 bg-gradient-to-r from-transparent to-[#d4af37]/90" />
+              <span className="h-1.5 w-1.5 rotate-45 bg-[#f2d06b]" />
+              <span className="h-[1px] w-14 bg-gradient-to-l from-transparent to-[#d4af37]/90" />
+            </div>
+
+            <p className="max-w-[300px] text-[12.5px] font-medium leading-snug text-white/90 drop-shadow-[0_1px_4px_rgba(0,0,0,0.35)]">
+              Roz ki Duayein, Dua-e-Faraj, Kumayl, Tawassul, Ramzan &amp; Shab-e-Qadr
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Main Cream Content Overlapping the Hero Bottom Seam */}
+      <div className="relative z-20 mx-auto -mt-7 max-w-2xl px-4 sm:px-6">
+        {/* White Rounded Search Bar */}
+        <div className="relative">
           <Search
-            className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#5b7768] dark:text-emerald-300/70"
+            className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#3f594c]"
             aria-hidden="true"
           />
           <input
             type="search"
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search (Faraj, Kumayl, Tawassul, Ramzan...)"
+            onChange={(e) => {
+              setOpenDuaId(null);
+              setSearch(e.target.value);
+            }}
+            placeholder="Search Faraj, Kumayl, Tawassul, Ramzan"
             aria-label="Search Duas"
-            className="h-11 w-full rounded-xl border border-emerald-900/15 bg-white pl-10 pr-4 text-sm text-[#0f2419] placeholder:text-[#6b8677] focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-700/20 dark:border-emerald-400/20 dark:bg-[#0d2219] dark:text-[#eaf3ee] dark:placeholder:text-emerald-200/45"
+            className="h-12 w-full rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-input-bg)] pl-11 pr-10 text-[13.5px] font-medium text-[var(--dt-text-strong)] shadow-[0_6px_18px_rgba(0,0,0,0.22)] placeholder:text-[var(--dt-text-muted)]/70 focus:border-[var(--dt-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--dt-accent-soft)]"
           />
-        </div>
-      </div>
-
-      {/* Section Filter Tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {DUA_SECTIONS.map((sec) => {
-          const active = activeSection === sec;
-          return (
+          {search && (
             <button
-              key={sec}
               type="button"
-              onClick={() => setActiveSection(sec)}
-              className={`min-h-[40px] shrink-0 rounded-xl px-4 text-xs font-semibold transition-colors whitespace-nowrap cursor-pointer ${
-                active
-                  ? 'bg-emerald-800 text-white dark:bg-emerald-700'
-                  : 'border border-emerald-900/10 bg-white text-[#354d40] hover:bg-emerald-50 dark:border-emerald-400/15 dark:bg-[#0d2219] dark:text-emerald-100 dark:hover:bg-emerald-900/40'
-              }`}
+              onClick={() => setSearch('')}
+              aria-label="Clear search"
+              className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--dt-card-elevated)] text-[var(--dt-text-muted)] hover:bg-[var(--dt-accent-soft)] cursor-pointer"
             >
-              {sec}
+              <X className="h-3.5 w-3.5" />
             </button>
-          );
-        })}
-      </div>
-
-      {audioNote && (
-        <div className="rounded-xl border border-emerald-800/20 bg-emerald-50 px-4 py-2.5 text-xs text-emerald-950 dark:border-emerald-400/25 dark:bg-emerald-950/70 dark:text-emerald-100">
-          {audioNote}
+          )}
         </div>
-      )}
 
-      {/* New Daily Dua of the Day card directly above Sehri Dua / Iftari Dua in Ramzan section */}
-      {activeSection === 'Ramzan' && <RamzanDuaOfTheDay />}
-
-      {filteredDuas.length === 0 && (
-        <div className="rounded-2xl border border-emerald-900/10 bg-white p-8 text-center text-sm text-[#4b6657] dark:border-emerald-400/15 dark:bg-[#0d2219] dark:text-emerald-200/75">
-          Koi dua nahi mili. Doosra lafz search karein.
-        </div>
-      )}
-
-      {/* Natural full-page scrolling — long duas like Dua-e-Kumayl NEVER clip or get stuck */}
-      <div className="space-y-4">
-        {filteredDuas.map((dua) => {
-          const isThisPlaying = playingDuaId === dua.id;
-          const url = dua.audioUrl || '';
-          const isCached = Boolean(url && cachedDuas[url]);
-          const dlState = url ? downloadingMap[url] : undefined;
-          const isDownloading = Boolean(dlState);
-          const cardErr = cardErrors[dua.id];
-          const wordHere = selectedWord?.duaId === dua.id ? selectedWord : null;
-
-          const displayTime = isSeeking ? seekPreviewTime : currentTime;
-          const remaining = duration > 0 ? Math.max(0, duration - displayTime) : 0;
-          const progressPct = duration > 0 ? Math.min(100, (displayTime / duration) * 100) : 0;
-
-          return (
-            <article
-              key={dua.id}
-              className={`rounded-2xl border p-5 sm:p-6 transition-colors ${
-                isThisPlaying
-                  ? 'border-emerald-700 bg-emerald-50/50 dark:border-emerald-400 dark:bg-emerald-900/25'
-                  : 'border-emerald-900/10 bg-white dark:border-emerald-400/15 dark:bg-[#0d2219]'
-              }`}
-            >
-              {/* Header + Play / Pause / Stop / Download */}
-              <div className="flex flex-col gap-3 border-b border-emerald-900/8 pb-4 sm:flex-row sm:items-center sm:justify-between dark:border-emerald-400/15">
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-2">
-                    <h2 className="text-lg font-bold text-[#0f2419] dark:text-[#eaf3ee]">
-                      {dua.title}
-                    </h2>
-                    {dua.nightLabel && (
-                      <span className="text-xs font-semibold text-emerald-800 dark:text-emerald-300">
-                        · {dua.nightLabel}
-                      </span>
-                    )}
-                  </div>
-                  <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-xs text-[#4b6657] dark:text-emerald-200/75">
-                    <span className="font-urdu text-sm text-emerald-800 dark:text-emerald-300">
-                      {dua.titleUrdu}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{dua.section}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{dua.reference}</span>
-                    {isCached && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400">
-                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                          Saved offline
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center gap-2 shrink-0">
-                  {dua.audioUrl ? (
-                    <>
-                      <button
-                        type="button"
-                        onClick={() => void handlePlay(dua)}
-                        className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg px-3.5 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                          isThisPlaying && !isPaused
-                            ? 'bg-emerald-900 text-white'
-                            : 'bg-emerald-800 text-white hover:bg-emerald-900 dark:bg-emerald-700 dark:hover:bg-emerald-600'
-                        }`}
-                      >
-                        {isThisPlaying && isBuffering && !isPaused ? (
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                        ) : (
-                          <Play className="h-3.5 w-3.5 fill-white" aria-hidden="true" />
-                        )}
-                        {isThisPlaying && isPaused ? 'Resume' : 'Play'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handlePause}
-                        disabled={!isThisPlaying || isPaused}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap"
-                      >
-                        <Pause className="h-3.5 w-3.5" aria-hidden="true" />
-                        Pause
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleStop}
-                        disabled={!isThisPlaying}
-                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-emerald-900/15 bg-white px-3 text-xs font-semibold text-[#0f2419] hover:bg-emerald-50 disabled:opacity-45 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-100 cursor-pointer whitespace-nowrap"
-                      >
-                        <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
-                        Stop
-                      </button>
-                    </>
-                  ) : (
-                    <span className="text-[11px] font-medium text-[#4b6657] dark:text-emerald-200/75">
-                      Real human audio available nahi — abhi text padhein
-                    </span>
-                  )}
-
-                  {!isCached && dua.audioUrl && (
-                    <button
-                      type="button"
-                      onClick={() => void handleDownload(dua)}
-                      aria-label={
-                        isDownloading
-                          ? `Downloading ${dlState?.percent ?? 0}% — tap to cancel`
-                          : 'Download audio offline'
-                      }
-                      className={`inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
-                        isDownloading
-                          ? 'border-emerald-700 bg-emerald-50 text-emerald-900 dark:border-emerald-400 dark:bg-emerald-950/70 dark:text-emerald-200'
-                          : 'border-emerald-900/15 bg-white text-emerald-800 hover:bg-emerald-50 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-300 dark:hover:bg-emerald-900/40'
-                      }`}
-                    >
-                      {isDownloading ? (
-                        <>
-                          <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
-                          <span>{dlState?.percent ?? 0}%</span>
-                        </>
-                      ) : (
-                        <>
-                          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-                          <span>Download</span>
-                        </>
-                      )}
-                    </button>
-                  )}
-
-                  {onToggleFavoriteDua && (
-                    <button
-                      type="button"
-                      onClick={() => onToggleFavoriteDua(dua.id)}
-                      aria-label={
-                        favoriteDuas.includes(dua.id)
-                          ? 'Remove from Meri Pasand'
-                          : 'Save to Meri Pasand'
-                      }
-                      aria-pressed={favoriteDuas.includes(dua.id)}
-                      className={`inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border transition-colors cursor-pointer ${
-                        favoriteDuas.includes(dua.id)
-                          ? 'border-amber-500/40 bg-amber-50 text-amber-600 dark:border-amber-400/40 dark:bg-amber-950/40 dark:text-amber-300'
-                          : 'border-emerald-900/15 bg-white text-[#4b6657] hover:bg-emerald-50 dark:border-emerald-400/20 dark:bg-[#0a1b14] dark:text-emerald-200/75'
-                      }`}
-                    >
-                      <Heart
-                        className={`h-4 w-4 ${favoriteDuas.includes(dua.id) ? 'fill-current' : ''}`}
-                        aria-hidden="true"
-                      />
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Offline Download Percentage Progress Bar */}
-              {isDownloading && dlState && (
-                <div className="mt-3 space-y-1.5 rounded-xl border border-emerald-700/20 bg-emerald-50/70 px-3.5 py-2.5 dark:border-emerald-400/25 dark:bg-emerald-950/50">
-                  <div className="flex items-center justify-between text-xs font-semibold text-emerald-900 dark:text-emerald-200">
-                    <span>
-                      Offline download ho rahi hai... {dlState.percent}%
-                      {dlState.totalBytes > 0
-                        ? ` (${formatBytesMb(dlState.loadedBytes)} / ${formatBytesMb(dlState.totalBytes)})`
-                        : dlState.loadedBytes > 0
-                          ? ` (${formatBytesMb(dlState.loadedBytes)})`
-                          : ''}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => void handleDownload(dua)}
-                      className="text-[11px] font-semibold text-emerald-800 underline hover:text-emerald-950 dark:text-emerald-300 cursor-pointer"
-                    >
-                      Cancel
-                    </button>
-                  </div>
-                  <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-900/15 dark:bg-emerald-400/20">
-                    <div
-                      className="h-full rounded-full bg-emerald-700 transition-all duration-150 dark:bg-emerald-400"
-                      style={{ width: `${dlState.percent}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {/* Seekable Audio Playback Progress Bar with Elapsed / Remaining / Total Time */}
-              {isThisPlaying && (
-                <div className="mt-3 space-y-1.5">
-                  <div className="relative flex h-5 w-full items-center">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-emerald-900/15 dark:bg-emerald-400/20">
-                      <div
-                        className="h-full rounded-full bg-emerald-700 transition-[width] duration-75 dark:bg-emerald-400"
-                        style={{ width: `${progressPct}%` }}
-                      />
-                    </div>
-                    {duration > 0 && (
-                      <div
-                        className="pointer-events-none absolute top-1/2 h-3.5 w-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-emerald-700 shadow-sm dark:border-[#0d2219] dark:bg-emerald-400"
-                        style={{ left: `${progressPct}%` }}
-                        aria-hidden="true"
-                      />
-                    )}
-                    <input
-                      type="range"
-                      min={0}
-                      max={duration > 0 ? duration : 0}
-                      step={0.1}
-                      value={duration > 0 ? Math.min(displayTime, duration) : 0}
-                      disabled={duration <= 0}
-                      aria-label={`Seek ${dua.title}`}
-                      onPointerDown={() => handleSeekStart(displayTime)}
-                      onChange={(e) => handleSeekChange(Number(e.target.value))}
-                      onPointerUp={(e) =>
-                        handleSeekCommit(Number((e.target as HTMLInputElement).value))
-                      }
-                      onPointerCancel={() => setIsSeeking(false)}
-                      onKeyUp={(e) =>
-                        handleSeekCommit(Number((e.target as HTMLInputElement).value))
-                      }
-                      onBlur={() => setIsSeeking(false)}
-                      className="absolute inset-0 h-full w-full cursor-pointer opacity-0 disabled:cursor-default"
-                    />
-                  </div>
-                  <div className="flex items-center justify-between text-[11px] font-medium tabular-nums text-[#4b6657] dark:text-emerald-200/80">
-                    <span>
-                      {isBuffering && duration === 0
-                        ? 'Recording load ho rahi hai...'
-                        : `${formatTime(displayTime)} / ${duration > 0 ? formatTime(duration) : '--:--'}`}
-                    </span>
-                    <span>
-                      {duration > 0
-                        ? `Baqi: -${formatTime(remaining)}`
-                        : isCached
-                          ? 'Offline file'
-                          : 'Online stream'}
-                    </span>
-                  </div>
-                </div>
-              )}
-
-              {/* Clear Inline Error + Retry Button */}
-              {cardErr && (
-                <div
-                  role="alert"
-                  className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-2.5 text-xs text-red-800 dark:border-red-500/35 dark:bg-red-950/60 dark:text-red-200"
-                >
-                  <div className="flex items-center gap-2 font-semibold">
-                    <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
-                    <span>{cardErr.message}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      cardErr.action === 'download'
-                        ? void handleDownload(dua)
-                        : void handlePlay(dua)
-                    }
-                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg bg-red-700 px-3 text-xs font-semibold text-white hover:bg-red-800 cursor-pointer whitespace-nowrap"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                    Dobara Try
-                  </button>
-                </div>
-              )}
-
-              {/* Clickable Arabic Words (scrolls naturally for long duas!) */}
-              <div
-                dir="rtl"
-                className="font-arabic scalable-arabic mt-5 flex flex-wrap items-center gap-x-1.5 gap-y-2 text-[#0f2419] dark:text-[#eaf3ee]"
+        {/* Horizontal Scrollable Category Pills (exact 1-line row) */}
+        <div className="mt-3.5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {DUA_SECTIONS.map((sec) => {
+            const active = activeSection === sec && !openDuaId;
+            return (
+              <button
+                key={sec}
+                type="button"
+                onClick={() => handleSelectSection(sec)}
+                className={`h-9 shrink-0 rounded-xl px-4 text-[12.5px] font-semibold transition-all whitespace-nowrap cursor-pointer ${
+                  active
+                    ? 'border border-[var(--dt-accent-bright)] bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] shadow-[0_3px_10px_rgba(0,0,0,0.28)]'
+                    : 'border border-[var(--dt-border)] bg-[var(--dt-card)] text-[var(--dt-text)] shadow-[0_1px_3px_rgba(0,0,0,0.1)] hover:bg-[var(--dt-card-elevated)]'
+                }`}
               >
-                {dua.words.map((w, idx) => {
-                  const isWordActive = wordHere?.index === idx;
-                  return (
-                    <button
-                      key={`${dua.id}-${idx}`}
-                      type="button"
-                      onClick={() => handleWordClick(dua, idx, w.ar, w.roman)}
-                      className={`rounded-xl px-1.5 py-0.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 ${
-                        isWordActive
-                          ? 'bg-emerald-800 text-white shadow-sm dark:bg-emerald-500 dark:text-emerald-950'
-                          : 'hover:bg-emerald-100/80 dark:hover:bg-emerald-900/50'
-                      }`}
-                    >
-                      {w.ar}
-                    </button>
-                  );
-                })}
+                {sec}
+              </button>
+            );
+          })}
+        </div>
+
+        {audioNote && (
+          <div className="mt-3 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card-alt)] px-3.5 py-2 text-xs font-medium text-[var(--dt-accent-bright)]">
+            {audioNote}
+          </div>
+        )}
+
+        {/* LANDING VIEW: Featured Dua Card + 2x3 Scenic Photo Category Grid */}
+        {isLanding && featuredDua && (
+          <div className="mt-4 space-y-4">
+            {/* BIG FEATURED DUA CARD */}
+            <section className="relative rounded-2xl border-[1.5px] border-[var(--dt-border)] bg-[var(--dt-card)] px-4 pt-4 pb-4 text-[var(--dt-text)] shadow-[0_8px_24px_rgba(0,0,0,0.24)] sm:px-5">
+              {/* Top centered diamond filigree on card border */}
+              <div
+                className="pointer-events-none absolute -top-2.5 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full bg-[var(--dt-card)] px-2"
+                aria-hidden="true"
+              >
+                <span className="h-[1px] w-4 bg-[var(--dt-accent)]" />
+                <span className="h-2.5 w-2.5 rotate-45 border border-[var(--dt-accent)] bg-[var(--dt-accent-bright)]" />
+                <span className="h-[1px] w-4 bg-[var(--dt-accent)]" />
               </div>
 
-              {wordHere && (
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-emerald-800/8 px-4 py-3 dark:bg-emerald-950/70">
-                  <div className="flex flex-wrap items-center gap-3">
-                    <Volume2
-                      className="h-4 w-4 text-emerald-800 shrink-0 dark:text-emerald-300"
-                      aria-hidden="true"
-                    />
-                    <span className="font-arabic text-2xl text-emerald-950 dark:text-emerald-50">
-                      {wordHere.arabic}
-                    </span>
-                    <span
-                      aria-hidden="true"
-                      className="text-emerald-700/40 dark:text-emerald-300/40"
-                    >
-                      →
-                    </span>
-                    <span className="text-base font-bold text-emerald-900 dark:text-emerald-200">
-                      {wordHere.roman}
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedWord(null)}
-                    aria-label="Clear selected word"
-                    className="flex h-8 w-8 items-center justify-center rounded-lg text-emerald-900 hover:bg-emerald-200/60 dark:text-emerald-200 dark:hover:bg-emerald-800/60 cursor-pointer"
+              <GoldCornerOrnament className="left-1.5 top-1.5" />
+              <GoldCornerOrnament className="right-1.5 top-1.5 -scale-x-100" />
+              <GoldCornerOrnament className="bottom-1.5 left-1.5 -scale-y-100" />
+              <GoldCornerOrnament className="bottom-1.5 right-1.5 -scale-x-100 -scale-y-100" />
+
+              {/* Tappable Header + Arabic Box opens full Dua */}
+              <div
+                role="button"
+                tabIndex={0}
+                onClick={() => {
+                  setOpenDuaId(featuredDua.id);
+                  window.scrollTo({ top: 0, behavior: 'auto' });
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setOpenDuaId(featuredDua.id);
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                  }
+                }}
+                className="relative z-10 cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--dt-accent)] rounded-xl"
+              >
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--dt-accent-soft)] px-3 py-0.5 text-[11px] font-bold text-[var(--dt-accent-bright)]">
+                  Featured Dua
+                  <Star className="h-3 w-3 fill-current" aria-hidden="true" />
+                </span>
+
+                <h2 className="mt-2 font-serif text-[23px] font-bold leading-[1.15] text-[var(--dt-text-strong)] sm:text-[26px]">
+                  Dua-e-Imam-e-Zamana (Dua-e-Faraj)
+                </h2>
+
+                <p
+                  dir="rtl"
+                  className="font-[family-name:var(--font-urdu)] mt-0.5 text-left text-[19px] leading-[1.55] text-[var(--dt-accent-bright)]"
+                >
+                  دعائے امام زمانہ (دعائے فرج)
+                </p>
+
+                <p className="text-[11.5px] font-medium text-[var(--dt-text-muted)]">
+                  Roz ki Duayein · Mafatih al-Jinan
+                </p>
+
+                {/* Inner themed bordered box with big Arabic */}
+                <div className="relative mt-3 rounded-xl border border-[var(--dt-accent-border)] bg-[var(--dt-card-alt)] px-4 py-4 text-center shadow-inner">
+                  <div
+                    className="pointer-events-none absolute -top-1 left-1/2 flex -translate-x-1/2 items-center gap-1 bg-[var(--dt-card-alt)] px-1.5"
+                    aria-hidden="true"
                   >
-                    <X className="h-4 w-4" />
-                  </button>
+                    <span className="h-1.5 w-1.5 rotate-45 bg-[var(--dt-accent)]" />
+                  </div>
+                  <p
+                    dir="rtl"
+                    className="font-[family-name:var(--font-arabic)] text-[26px] leading-[1.85] text-[var(--dt-text-strong)] sm:text-[30px]"
+                  >
+                    اَللّٰهُمَّ كُنْ لِّوَلِيِّكَ الْحُجَّةِ
+                    <br />
+                    بْنِ الْحَسَنِ
+                  </p>
+                  <div
+                    className="pointer-events-none absolute -bottom-1 left-1/2 flex -translate-x-1/2 items-center gap-1 bg-[var(--dt-card-alt)] px-1.5"
+                    aria-hidden="true"
+                  >
+                    <span className="h-1.5 w-1.5 rotate-45 bg-[var(--dt-accent)]" />
+                  </div>
                 </div>
-              )}
+              </div>
 
-              {/* Roman Urdu (whitespace-pre-line preserves line breaks in long duas!) */}
-              <p className="scalable-roman mt-5 whitespace-pre-line font-medium text-emerald-900 dark:text-emerald-300">
-                {dua.roman}
-              </p>
+              <div className="relative z-10">
+                {renderPrimaryControls(featuredDua)}
+                {renderAudioExtras(featuredDua)}
+              </div>
+            </section>
 
-              {/* Urdu Tarjuma */}
-              <p className="font-urdu scalable-urdu mt-4 whitespace-pre-line text-[#233b2e] dark:text-emerald-50/95">
-                {dua.urdu}
-              </p>
-            </article>
-          );
-        })}
+            {/* 6 SCENIC PHOTO CATEGORY CARDS (2×3 Grid) */}
+            <section className="grid grid-cols-2 gap-3" aria-label="Dua Categories">
+              {CATEGORY_CARDS.map((card) => (
+                <button
+                  key={card.section}
+                  type="button"
+                  onClick={() => handleSelectSection(card.section)}
+                  className="group relative h-[96px] overflow-hidden rounded-xl border border-[#c9a84c]/35 bg-[#12261e] text-left shadow-[0_5px_14px_rgba(4,32,22,0.16)] transition-transform active:scale-[0.98] cursor-pointer sm:h-[112px]"
+                >
+                  {/* Cropped scenic background image */}
+                  <img
+                    src={card.image}
+                    alt=""
+                    className="absolute right-0 top-0 h-full w-[78%] object-cover object-right transition-transform duration-300 group-hover:scale-105"
+                    loading="lazy"
+                  />
+                  {/* Smooth gradient scrim so left HTML text matches screenshot cleanly */}
+                  <div
+                    className={`absolute inset-0 bg-gradient-to-r ${card.scrim}`}
+                    aria-hidden="true"
+                  />
+                  {/* Extra soft bottom vignette for subtitle legibility */}
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/55 via-black/15 to-transparent"
+                    aria-hidden="true"
+                  />
+
+                  <div className="relative z-10 flex h-full flex-col justify-between p-2.5 sm:p-3">
+                    <span
+                      className={`inline-flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-[2px] ${card.badgeClass}`}
+                    >
+                      <CategoryIcon icon={card.icon} />
+                    </span>
+
+                    <div className="min-w-0">
+                      <h3 className="font-serif text-[15px] font-bold leading-tight text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)] sm:text-[17px]">
+                        {card.title}
+                      </h3>
+                      <div className="mt-0.5 flex items-center gap-1 text-[10.5px] font-medium text-white/90 drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] sm:text-xs">
+                        <span className="truncate">{card.subtitle}</span>
+                        <span className="inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full border border-white/60 bg-black/20">
+                          <ChevronRight className="h-2.5 w-2.5" aria-hidden="true" />
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              ))}
+            </section>
+          </div>
+        )}
+
+        {/* FULL DUA DETAIL VIEW (when tapping Featured card or any Dua title) */}
+        {openDua && (
+          <div className="mt-4 space-y-3.5">
+            <button
+              type="button"
+              onClick={() => setOpenDuaId(null)}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card)] px-3 py-1.5 text-xs font-bold text-[var(--dt-accent-bright)] shadow-sm hover:bg-[var(--dt-card-elevated)] cursor-pointer"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Wapas</span>
+            </button>
+            {renderFullDuaCard(openDua, true)}
+          </div>
+        )}
+
+        {/* FILTERED CATEGORY / SEARCH LIST VIEW */}
+        {!isLanding && !openDua && (
+          <div className="mt-4 space-y-4">
+            <div className="flex items-center justify-between gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setSearch('');
+                  setActiveSection('All');
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--dt-border)] bg-[var(--dt-card)] px-3 py-1.5 text-xs font-bold text-[var(--dt-accent-bright)] shadow-sm hover:bg-[var(--dt-card-elevated)] cursor-pointer"
+              >
+                <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>All Duas</span>
+              </button>
+              <span className="text-xs font-semibold text-[var(--dt-text-muted)]">
+                {search.trim() ? `Search results (${filteredDuas.length})` : `${activeSection} (${filteredDuas.length})`}
+              </span>
+            </div>
+
+            {activeSection === 'Ramzan' && <RamzanDuaOfTheDay />}
+
+            {filteredDuas.length === 0 ? (
+              <div className="rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-card)] p-8 text-center text-sm font-medium text-[var(--dt-text-muted)] shadow-sm">
+                Koi dua nahi mili. Doosra lafz search karein.
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {filteredDuas.map((dua) => renderFullDuaCard(dua, false))}
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

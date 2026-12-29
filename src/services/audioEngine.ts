@@ -1117,6 +1117,166 @@ export async function playWordWithTeacher(params: {
   if (sessionId === wordSessionSeq) onDone?.();
 }
 
+interface QdcApiWordEntry {
+  position: number;
+  char_type_name?: string;
+  audio_url?: string | null;
+}
+
+const verseWordsApiCache = new Map<string, QdcApiWordEntry[]>();
+
+async function fetchQuranComVerseWords(
+  surahNumber: number,
+  ayahNumber: number
+): Promise<QdcApiWordEntry[] | null> {
+  const key = `${surahNumber}:${ayahNumber}`;
+  const cached = verseWordsApiCache.get(key);
+  if (cached) return cached;
+
+  try {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(
+      `https://api.quran.com/api/v4/verses/by_key/${key}?words=true&word_fields=audio_url`,
+      { mode: 'cors', signal: controller.signal }
+    );
+    window.clearTimeout(timer);
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      verse?: { words?: QdcApiWordEntry[] };
+    };
+    const rawWords = json.verse?.words;
+    if (!Array.isArray(rawWords)) return null;
+
+    // Strictly skip the ayah-end marker word (char_type_name === 'end') and any non-word tokens
+    const spokenWords = rawWords.filter(
+      (w) => w && w.char_type_name === 'word' && Number.isFinite(w.position)
+    );
+    if (spokenWords.length === 0) return null;
+    verseWordsApiCache.set(key, spokenWords);
+    return spokenWords;
+  } catch {
+    return null;
+  }
+}
+
+function buildAbsoluteWbwUrl(rawUrl: string): string {
+  if (/^https?:\/\//i.test(rawUrl)) return rawUrl;
+  return `https://audio.qurancdn.com/${rawUrl.replace(/^\/+/, '')}`;
+}
+
+/**
+ * Plays a separate, clear, slow, teacher-like single-word MP3 for the tapped Quran word.
+ * Fetches Quran.com API v4 word metadata (`verses/by_key/{surah}:{ayah}?words=true&word_fields=audio_url`),
+ * skips the ayah-end marker word, matches the tapped word strictly by its 1-based position,
+ * and plays ONLY that single word audio file (never slicing the reciter's full-ayah recitation).
+ */
+export async function playSeparateQuranWord(params: {
+  surahNumber: number;
+  ayahNumber: number;
+  wordPosition1: number; // 1-based spoken word position (skips standalone waqf marks)
+  onStatus?: (msg: string | null) => void;
+  onDone?: () => void;
+}): Promise<void> {
+  const { surahNumber, ayahNumber, wordPosition1, onStatus, onDone } = params;
+
+  stopWordAudio();
+  const sessionId = wordSessionSeq;
+  onStatus?.(null);
+
+  if (wordPosition1 < 1) {
+    onDone?.();
+    return;
+  }
+
+  const s = String(surahNumber).padStart(3, '0');
+  const a = String(ayahNumber).padStart(3, '0');
+
+  const apiWords = await fetchQuranComVerseWords(surahNumber, ayahNumber);
+  if (sessionId !== wordSessionSeq) return;
+
+  // Match strictly by 1-based position, falling back to array ordinal if needed
+  const matchedWord =
+    apiWords?.find((w) => w.position === wordPosition1) ??
+    apiWords?.[wordPosition1 - 1] ??
+    null;
+
+  const targetPos = matchedWord?.position ?? wordPosition1;
+  const p = String(targetPos).padStart(3, '0');
+
+  // Build ordered candidate URLs for this exact word:
+  // Quran.com's actual CDN single-word MP3 files on audio.qurancdn.com & verses.quran.com are keyed
+  // sequentially by `word.position` (fixing legacy waqf-gap skips inside `audio_url` strings like 2:2:006/008/009).
+  const candidates: string[] = [
+    `https://audio.qurancdn.com/wbw/${s}_${a}_${p}.mp3`,
+    `https://verses.quran.com/wbw/${s}_${a}_${p}.mp3`,
+  ];
+  if (matchedWord?.audio_url) {
+    const apiUrl = buildAbsoluteWbwUrl(matchedWord.audio_url);
+    if (!candidates.includes(apiUrl)) {
+      candidates.push(apiUrl);
+    }
+  }
+
+  for (const url of candidates) {
+    if (sessionId !== wordSessionSeq) return;
+
+    const cachedObjUrl = await getCachedAudioObjectUrl(url, QURAN_WBW_CACHE);
+    if (sessionId !== wordSessionSeq) {
+      if (cachedObjUrl) URL.revokeObjectURL(cachedObjUrl);
+      return;
+    }
+
+    const src = cachedObjUrl || url;
+    if (cachedObjUrl) activeWordObjUrl = cachedObjUrl;
+
+    const played = await new Promise<boolean>((resolve) => {
+      const audio = new Audio(src);
+      audio.preload = 'auto';
+      audio.playbackRate = 1.0;
+      activeWordAudio = audio;
+
+      let settled = false;
+      const finish = (ok: boolean) => {
+        if (settled) return;
+        settled = true;
+        audio.onended = null;
+        audio.onerror = null;
+        if (activeWordAudio === audio) {
+          activeWordAudio = null;
+        }
+        resolve(ok);
+      };
+
+      audio.onended = () => finish(true);
+      audio.onerror = () => finish(false);
+
+      void audio.play().catch(() => finish(false));
+    });
+
+    if (sessionId !== wordSessionSeq) return;
+
+    if (played) {
+      if (!cachedObjUrl) {
+        void cacheAudioUrl(url, QURAN_WBW_CACHE);
+      }
+      onDone?.();
+      return;
+    }
+
+    // Release failed cached blob object URL before trying next candidate
+    if (cachedObjUrl && activeWordObjUrl === cachedObjUrl) {
+      URL.revokeObjectURL(cachedObjUrl);
+      activeWordObjUrl = null;
+    }
+  }
+
+  if (sessionId === wordSessionSeq) {
+    onStatus?.('Is lafz ki word-by-word audio available nahi hai — internet check karein.');
+    onDone?.();
+  }
+}
+
 export async function getSavedQuranDuaStats(): Promise<{
   surahCount: number;
   ayahCount: number;

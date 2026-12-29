@@ -393,7 +393,7 @@ export function QiblaView({ onBack }: QiblaViewProps) {
   const uprightCounterRotation = -dialRotation;
 
   return (
-    <div className="fixed inset-x-0 top-0 bottom-[60px] z-[35] overflow-y-auto bg-gradient-to-b from-[#062017] via-[#092b1f] to-[#051a12] text-[#f3f6f4]">
+    <div className="fixed inset-x-0 top-0 bottom-[60px] z-[35] overflow-y-auto dt-page text-[var(--dt-text)] transition-colors">
       {/* Decorative subtle golden radial glow & corner ornaments */}
       <div
         aria-hidden="true"

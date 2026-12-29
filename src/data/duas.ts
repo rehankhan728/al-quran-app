@@ -3,6 +3,7 @@ import { KUMAYL_DUAS } from './duaKumayl';
 import { TAWASSUL_DUAS } from './duaTawassul';
 import { RAMZAN_DUAS } from './ramzanDuas';
 import { SHABE_QADR_DUAS } from './shabeQadr';
+import { ZIYARAT_DUAS } from './ziyarat';
 
 export const DUAS_LIST: DuaItem[] = [
   {
@@ -332,6 +333,7 @@ export const DUAS_LIST: DuaItem[] = [
   ...TAWASSUL_DUAS,
   ...RAMZAN_DUAS,
   ...SHABE_QADR_DUAS,
+  ...ZIYARAT_DUAS,
 ];
 
 export const DUA_SECTIONS: ('All' | DuaSection)[] = [
