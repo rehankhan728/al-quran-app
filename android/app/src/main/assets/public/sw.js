@@ -90,7 +90,7 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "revision": "c855722c33a9d0be0784a5c6ff97fb89"
   }, {
     "url": "index.html",
-    "revision": "fcfd3d1f5e41b626faacd7a230c4bdc7"
+    "revision": "b68320ee41ec5c9287e4a04762008b8b"
   }, {
     "url": "icon.svg",
     "revision": "27d1ec89f512b35a5d61cef2e84a7b0c"
@@ -109,6 +109,27 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
   }, {
     "url": "src/assets/images/quran_app_icon_1797735001225.jpg",
     "revision": "2b2bba242c4cd4ae46a83f5213c8ed43"
+  }, {
+    "url": "src/assets/images/loc_sindh_sea_1798579652560.jpg",
+    "revision": "72b0139453cfbf12afd45c0fddecc45b"
+  }, {
+    "url": "src/assets/images/loc_punjab_badshahi_1798579652503.jpg",
+    "revision": "b4de688f9c2cfc1e9dbff4072b471ed8"
+  }, {
+    "url": "src/assets/images/loc_kp_mountains_1798579653711.jpg",
+    "revision": "9b3901a1e1a903ed7be8c1473bd3ff66"
+  }, {
+    "url": "src/assets/images/loc_islamabad_faisal_1798579654236.jpg",
+    "revision": "a1b766fb256defe416ed1507add34e47"
+  }, {
+    "url": "src/assets/images/loc_gb_snow_peaks_1798579653720.jpg",
+    "revision": "8b7b2771c42b869761d7103e41cbdb6d"
+  }, {
+    "url": "src/assets/images/loc_balochistan_hills_1798579653802.jpg",
+    "revision": "264a24d9c5aa3c12d17562050274c81b"
+  }, {
+    "url": "src/assets/images/loc_ajk_valley_river_1798579654295.jpg",
+    "revision": "2daa2c9fd9a08650a7f128f3688abd92"
   }, {
     "url": "src/assets/images/islamic_emerald_hero_1797734999181.jpg",
     "revision": "2a8200215bb6b1750e3620cfc9cbb9cb"
@@ -170,16 +191,46 @@ define(['./workbox-afac4cd2'], (function (workbox) { 'use strict';
     "url": "assets/player-quran-thumb.jpg",
     "revision": null
   }, {
-    "url": "assets/index-DCgCfV6s.css",
+    "url": "assets/loc_sindh_sea_1798579652560-BCi4AuJJ.jpg",
     "revision": null
   }, {
-    "url": "assets/index-D2cX7Hyf.js",
+    "url": "assets/loc_punjab_badshahi_1798579652503-CyLvaLZn.jpg",
+    "revision": null
+  }, {
+    "url": "assets/loc_kp_mountains_1798579653711-Vui00Oon.jpg",
+    "revision": null
+  }, {
+    "url": "assets/loc_islamabad_faisal_1798579654236-Bcs-SxfS.jpg",
+    "revision": null
+  }, {
+    "url": "assets/loc_gb_snow_peaks_1798579653720-CvNwnlLz.jpg",
+    "revision": null
+  }, {
+    "url": "assets/loc_balochistan_hills_1798579653802-B_g_pqTU.jpg",
+    "revision": null
+  }, {
+    "url": "assets/loc_ajk_valley_river_1798579654295-To0jVVAZ.jpg",
+    "revision": null
+  }, {
+    "url": "assets/index-BrZ-cUtA.js",
+    "revision": null
+  }, {
+    "url": "assets/index-B7OxCUXD.css",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/Screenshot_20261230-015638_5e6fd8f2.jpg",
     "revision": null
   }, {
     "url": "assets/aistudio/Screenshot_20261222-175412_71af5a61.jpg",
     "revision": null
   }, {
     "url": "assets/aistudio/IMG-20261229-WA0348_9a1bc1eb.jpg",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/IMG-20261229-WA0028_93b51d36.jpg",
+    "revision": null
+  }, {
+    "url": "assets/aistudio/IMG-20261229-WA0023_0ee683c1.jpg",
     "revision": null
   }, {
     "url": "assets/aistudio/IMG-20261228-WA0006_e0487722.jpg",

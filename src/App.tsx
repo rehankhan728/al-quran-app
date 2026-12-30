@@ -74,6 +74,7 @@ declare global {
 }
 
 const KEY_LOCATION = 'aqk_location_v1';
+const KEY_LOCATION_ID = 'aqk_location_id_v1';
 const KEY_TRADITION = 'aqk_azan_tradition_v1';
 const KEY_MOAZAN = 'aqk_moazan_id_v1';
 const KEY_NAMAZ_METHOD = 'aqk_namaz_method_v1';
@@ -103,6 +104,55 @@ function loadJSON<T>(key: string, fallback: T): T {
     // ignore storage errors
   }
   return fallback;
+}
+
+function loadSavedLocation(): CityLocation {
+  try {
+    const raw = localStorage.getItem(KEY_LOCATION);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<CityLocation> | string | null;
+      if (typeof parsed === 'string') {
+        const byId = findCityById(parsed);
+        if (byId) return byId;
+      } else if (parsed && typeof parsed === 'object') {
+        const byId = findCityById(parsed.id);
+        if (byId) return byId;
+        if (typeof parsed.name === 'string' && parsed.name.trim()) {
+          const nameLower = parsed.name.trim().toLowerCase();
+          const byName = CITIES_LIST.find(
+            (c) => c.name.toLowerCase() === nameLower
+          );
+          if (byName) return byName;
+          if (
+            typeof parsed.lat === 'number' &&
+            typeof parsed.lng === 'number' &&
+            Number.isFinite(parsed.lat) &&
+            Number.isFinite(parsed.lng)
+          ) {
+            return {
+              id: parsed.id || `custom-${nameLower}`,
+              name: parsed.name,
+              province: parsed.province,
+              parentRegion: parsed.parentRegion,
+              country: parsed.country || 'Pakistan',
+              lat: parsed.lat,
+              lng: parsed.lng,
+              tzOffset: parsed.tzOffset ?? 5,
+              defaultMethod: parsed.defaultMethod || 'Karachi',
+            };
+          }
+        }
+      }
+    }
+    const backupId = localStorage.getItem(KEY_LOCATION_ID);
+    if (backupId) {
+      const byBackupId = findCityById(backupId);
+      if (byBackupId) return byBackupId;
+    }
+  } catch {
+    // ignore storage errors
+  }
+  return DEFAULT_CITY;
 }
 
 export default function App() {
@@ -152,12 +202,19 @@ export default function App() {
     loadJSON<number>(KEY_TEXT_SCALE, 1)
   );
 
-  const [location, setLocation] = useState<CityLocation>(() => {
-    const saved = loadJSON<CityLocation>(KEY_LOCATION, DEFAULT_CITY);
-    const matched = findCityById(saved?.id);
-    if (matched) return matched;
-    return saved?.name ? saved : DEFAULT_CITY;
-  });
+  const [location, setLocation] = useState<CityLocation>(() => loadSavedLocation());
+
+  const handleSelectLocation = useCallback((next: CityLocation) => {
+    const resolved = findCityById(next.id) ?? next;
+    try {
+      localStorage.setItem(KEY_LOCATION, JSON.stringify(resolved));
+      localStorage.setItem(KEY_LOCATION_ID, resolved.id);
+    } catch {
+      // ignore storage errors
+    }
+    setLocation(resolved);
+    setNow(new Date());
+  }, []);
   const [tradition, setTradition] = useState<AzanTradition>(() =>
     loadJSON<AzanTradition>(KEY_TRADITION, 'sunni')
   );
@@ -322,7 +379,10 @@ export default function App() {
   }, [textScale]);
 
   useEffect(() => {
-    try { localStorage.setItem(KEY_LOCATION, JSON.stringify(location)); } catch { /* ignore */ }
+    try {
+      localStorage.setItem(KEY_LOCATION, JSON.stringify(location));
+      localStorage.setItem(KEY_LOCATION_ID, location.id);
+    } catch { /* ignore */ }
   }, [location]);
 
   useEffect(() => {
@@ -390,9 +450,30 @@ export default function App() {
   }, [lastRead]);
 
   useEffect(() => {
-    const id = window.setInterval(() => setNow(new Date()), 1000);
-    return () => window.clearInterval(id);
+    const tick = () => setNow(new Date());
+    tick();
+    const id = window.setInterval(tick, 1000);
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        tick();
+      }
+    };
+    window.addEventListener('focus', tick);
+    window.addEventListener('pageshow', tick);
+    document.addEventListener('visibilitychange', handleVisibility);
+    return () => {
+      window.clearInterval(id);
+      window.removeEventListener('focus', tick);
+      window.removeEventListener('pageshow', tick);
+      document.removeEventListener('visibilitychange', handleVisibility);
+    };
   }, []);
+
+  useEffect(() => {
+    if (activeTab === 'prayer' || activeTab === 'home' || activeTab === 'ramzan') {
+      setNow(new Date());
+    }
+  }, [activeTab]);
 
   const schedule = useMemo(
     () => computePrayerTimes(location, namazMethod, now),
@@ -1224,7 +1305,7 @@ export default function App() {
         location={location}
         activeTab={activeTab}
         tradition={tradition}
-        onSelectLocation={setLocation}
+        onSelectLocation={handleSelectLocation}
         onClose={() => setLocationPickerOpen(false)}
         onNavigateTab={(tab) => {
           setLocationPickerOpen(false);

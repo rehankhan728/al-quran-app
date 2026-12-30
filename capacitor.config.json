@@ -1,12 +1,12 @@
 {
-  "appId": "com.alquran.app",
-  "appName": "Al-Quran Kareem",
+  "appId": "com.rehankhan.alquran",
+  "appName": "Al Quran",
   "webDir": "dist",
   "android": {
     "allowMixedContent": false,
     "captureInput": true,
     "webContentsDebuggingEnabled": false,
-    "backgroundColor": "#042016"
+    "backgroundColor": "#04050A"
   },
   "server": {
     "androidScheme": "https"

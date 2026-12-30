@@ -5,7 +5,7 @@ android {
     namespace "com.alqurankareem.app"
     compileSdk rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.alquran.app"
+        applicationId "com.rehankhan.alquran"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1

@@ -572,85 +572,140 @@ export function PrayerView({
           const meta = PRAYER_VISUAL_META[key];
           const Icon = meta.Icon;
           const isCurrent = schedule.currentPrayer === key;
+          const isNext = schedule.nextPrayer === key;
           const bellOn = azanAlarmEnabled && alarms[key];
 
           return (
-            <div
-              key={key}
-              className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-all sm:px-4 ${
-                isCurrent
-                  ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-card-elevated)] shadow-[0_6px_20px_var(--dt-glow)]'
-                  : 'border-[var(--dt-border)] bg-[var(--dt-card)] shadow-[0_3px_10px_rgba(0,0,0,0.2)]'
-              }`}
-            >
-              {/* Left Circular Colored Icon Badge */}
-              <div className="flex min-w-0 items-center gap-3">
-                <div
-                  className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full shadow-sm sm:h-13 sm:w-13 ${meta.iconBg}`}
-                >
-                  {key === 'fajr' ? (
-                    <img
-                      src="/favicon.png"
-                      alt=""
-                      className="h-9 w-9 rounded-full object-cover shadow-xs"
-                    />
-                  ) : (
-                    <Icon className={`h-6 w-6 ${meta.iconColor}`} aria-hidden="true" />
-                  )}
-                </div>
-
-                {/* Prayer Name, Arabic, Active Badge & Rakats */}
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-baseline gap-x-2">
-                    <span className="text-lg font-bold leading-tight text-[var(--dt-text-strong)] sm:text-xl">
-                      {info.name}
-                    </span>
-                    <span
-                      dir="rtl"
-                      lang="ar"
-                      className="font-arabic text-base leading-none text-[var(--dt-accent-bright)] sm:text-lg"
-                    >
-                      {meta.arabic}
-                    </span>
+            <div key={key} className="space-y-2.5">
+              <div
+                className={`flex items-center justify-between gap-3 rounded-2xl border px-3.5 py-3 transition-all sm:px-4 ${
+                  isNext
+                    ? 'border-[#e5c158] bg-[var(--dt-card-elevated)] ring-1 ring-[#e5c158]/55 shadow-[0_6px_22px_rgba(229,193,88,0.28)]'
+                    : isCurrent
+                      ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-card-elevated)] shadow-[0_6px_20px_var(--dt-glow)]'
+                      : 'border-[var(--dt-border)] bg-[var(--dt-card)] shadow-[0_3px_10px_rgba(0,0,0,0.2)]'
+                }`}
+              >
+                {/* Left Circular Colored Icon Badge */}
+                <div className="flex min-w-0 items-center gap-3">
+                  <div
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-full shadow-sm sm:h-13 sm:w-13 ${meta.iconBg}`}
+                  >
+                    {key === 'fajr' ? (
+                      <img
+                        src="/favicon.png"
+                        alt=""
+                        className="h-9 w-9 rounded-full object-cover shadow-xs"
+                      />
+                    ) : (
+                      <Icon className={`h-6 w-6 ${meta.iconColor}`} aria-hidden="true" />
+                    )}
                   </div>
 
-                  {isCurrent && (
-                    <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-[var(--dt-accent)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--dt-text-on-accent)] shadow-xs">
-                      <Sun className="h-2.5 w-2.5" aria-hidden="true" />
-                      Abhi Chal Rahi Hai
+                  {/* Prayer Name, Arabic, Active/Next Badge & Rakats */}
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-baseline gap-x-2">
+                      <span
+                        className={`text-lg font-bold leading-tight sm:text-xl ${
+                          isNext ? 'text-[#f8e196]' : 'text-[var(--dt-text-strong)]'
+                        }`}
+                      >
+                        {info.name}
+                      </span>
+                      <span
+                        dir="rtl"
+                        lang="ar"
+                        className={`font-arabic text-base leading-none sm:text-lg ${
+                          isNext ? 'text-[#f4d474]' : 'text-[var(--dt-accent-bright)]'
+                        }`}
+                      >
+                        {meta.arabic}
+                      </span>
                     </div>
-                  )}
 
-                  <p className="mt-1 text-[11px] font-medium leading-snug text-[var(--dt-text-muted)] sm:text-xs">
-                    {meta.rakatLine}
-                  </p>
+                    <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                      {isCurrent && (
+                        <div className="inline-flex items-center gap-1 rounded-full bg-[var(--dt-accent)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--dt-text-on-accent)] shadow-xs">
+                          <Sun className="h-2.5 w-2.5" aria-hidden="true" />
+                          Abhi Chal Rahi Hai
+                        </div>
+                      )}
+                      {isNext && (
+                        <div className="inline-flex items-center gap-1 rounded-full border border-[#e5c158]/70 bg-[#e5c158]/20 px-2.5 py-0.5 text-[10px] font-bold text-[#f8e196] shadow-xs">
+                          <Clock className="h-2.5 w-2.5 text-[#f4d474]" aria-hidden="true" />
+                          Agli Namaz
+                        </div>
+                      )}
+                    </div>
+
+                    <p className="mt-1 text-[11px] font-medium leading-snug text-[var(--dt-text-muted)] sm:text-xs">
+                      {meta.rakatLine}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Right Time & Ghanti Toggle Button */}
+                <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
+                  <span
+                    className={`whitespace-nowrap text-base font-bold tabular-nums sm:text-lg ${
+                      isNext ? 'text-[#f4d474]' : 'text-[var(--dt-accent-bright)]'
+                    }`}
+                  >
+                    {formatPrayerTime(schedule[key])}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => onToggleAlarm(key)}
+                    aria-label={`${info.name} Ghanti ${bellOn ? 'ON' : 'OFF'}`}
+                    aria-pressed={bellOn}
+                    className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-all active:scale-95 cursor-pointer sm:h-11 sm:w-11 ${
+                      bellOn
+                        ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] shadow-[0_3px_10px_rgba(0,0,0,0.28)]'
+                        : 'border-[var(--dt-border)] bg-[var(--dt-card-alt)] text-[var(--dt-text-muted)] hover:bg-[var(--dt-card-elevated)]'
+                    }`}
+                  >
+                    {bellOn ? (
+                      <Bell className="h-5 w-5" aria-hidden="true" />
+                    ) : (
+                      <BellOff className="h-5 w-5" aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
               </div>
 
-              {/* Right Time & Ghanti Toggle Button */}
-              <div className="flex shrink-0 items-center gap-2.5 sm:gap-3">
-                <span className="whitespace-nowrap text-base font-bold text-[var(--dt-accent-bright)] tabular-nums sm:text-lg">
-                  {formatPrayerTime(schedule[key])}
-                </span>
-
-                <button
-                  type="button"
-                  onClick={() => onToggleAlarm(key)}
-                  aria-label={`${info.name} Ghanti ${bellOn ? 'ON' : 'OFF'}`}
-                  aria-pressed={bellOn}
-                  className={`flex h-10 w-10 items-center justify-center rounded-xl border transition-all active:scale-95 cursor-pointer sm:h-11 sm:w-11 ${
-                    bellOn
-                      ? 'border-[var(--dt-accent-bright)] bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] shadow-[0_3px_10px_rgba(0,0,0,0.28)]'
-                      : 'border-[var(--dt-border)] bg-[var(--dt-card-alt)] text-[var(--dt-text-muted)] hover:bg-[var(--dt-card-elevated)]'
-                  }`}
+              {key === 'fajr' && (
+                <div
+                  aria-label="Sunrise (Tulu-e-Aftab)"
+                  className="flex items-center justify-between gap-3 rounded-2xl border border-dashed border-[var(--dt-border)] bg-[var(--dt-card-alt)]/75 px-3.5 py-2.5 sm:px-4"
                 >
-                  {bellOn ? (
-                    <Bell className="h-5 w-5" aria-hidden="true" />
-                  ) : (
-                    <BellOff className="h-5 w-5" aria-hidden="true" />
-                  )}
-                </button>
-              </div>
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ffefc2] to-[#ffd27f] ring-1 ring-[#e5b342]/45">
+                      <Sunrise className="h-5 w-5 text-[#b86d00]" aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-baseline gap-x-2">
+                        <span className="text-base font-bold leading-tight text-[var(--dt-text)]">
+                          Sunrise
+                        </span>
+                        <span
+                          dir="rtl"
+                          lang="ar"
+                          className="font-arabic text-sm leading-none text-[var(--dt-accent-bright)]/85"
+                        >
+                          شروق
+                        </span>
+                      </div>
+                      <p className="mt-0.5 text-[11px] font-medium leading-snug text-[var(--dt-text-muted)]">
+                        Tulu-e-Aftab (Namaz nahi)
+                      </p>
+                    </div>
+                  </div>
+                  <span className="whitespace-nowrap text-sm font-bold text-[var(--dt-text)] tabular-nums sm:text-base">
+                    {formatPrayerTime(schedule.sunrise)}
+                  </span>
+                </div>
+              )}
             </div>
           );
         })}

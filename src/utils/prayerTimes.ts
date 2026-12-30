@@ -96,7 +96,8 @@ export function computePrayerTimes(
   const elapsed = Math.min(totalSpan, Math.max(0, nowMs - currentPrayerTime.getTime()));
   const progressRatio = Math.min(1, Math.max(0, elapsed / totalSpan));
 
-  const diffSec = Math.max(0, Math.floor((nextPrayerTime.getTime() - nowMs) / 1000));
+  const remainingMs = Math.max(0, nextPrayerTime.getTime() - nowMs);
+  const diffSec = remainingMs > 0 ? Math.ceil(remainingMs / 1000) : 0;
   const hrs = Math.floor(diffSec / 3600);
   const mins = Math.floor((diffSec % 3600) / 60);
   const secs = diffSec % 60;

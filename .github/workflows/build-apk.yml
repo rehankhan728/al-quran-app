@@ -5,7 +5,6 @@ on:
   push:
     branches:
       - main
-      - master
 
 jobs:
   build-apk:
@@ -49,6 +48,6 @@ jobs:
       - name: Upload Debug APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: app-debug.apk
+          name: Al-Quran-Debug-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
