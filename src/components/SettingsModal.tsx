@@ -19,6 +19,7 @@ import {
   Share2,
   Square,
   Star,
+  Sun,
   Trash2,
   Type,
   Vibrate,
@@ -466,9 +467,9 @@ export function SettingsModal({
       aria-label="Setting"
       className="fixed inset-0 z-50 overflow-y-auto dt-page text-[var(--dt-text)] transition-colors"
     >
-      <div className="mx-auto flex min-h-screen max-w-lg flex-col px-4 py-6 pb-12">
-        {/* Big Top Header */}
-        <header className="mb-5 flex items-center justify-between gap-3">
+      <div className="mx-auto flex min-h-screen max-w-lg flex-col pb-12">
+        {/* Top Header stays deep maroon/red with gold border even in White mode */}
+        <header className="sticky top-0 z-20 mb-4 flex items-center justify-between gap-3 border-b-2 px-4 py-4 dt-header-bar shadow-[0_4px_16px_rgba(0,0,0,0.28)]">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -483,13 +484,13 @@ export function SettingsModal({
                 }
               }}
               aria-label={panel !== 'none' ? 'Back to settings' : 'Back'}
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#e5c158]/30 bg-[#0b3124] text-[#e5c158] hover:bg-[#114231] cursor-pointer"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#e5c158]/50 bg-[#0b3124] text-[#fae298] hover:bg-[#114231] cursor-pointer"
             >
               <ArrowLeft className="h-5 w-5" />
             </button>
             <div className="min-w-0">
               <h1 className="truncate text-3xl font-bold tracking-tight text-white">Setting</h1>
-              <p className="mt-0.5 text-xs text-[#e5c158]/90">
+              <p className="mt-0.5 text-xs text-[#fae298]/90">
                 {panel === 'none'
                   ? 'Apni pasand ke mutabiq App set karein'
                   : 'Wapas jaane ke liye arrow dabayein'}
@@ -500,11 +501,13 @@ export function SettingsModal({
             type="button"
             onClick={onClose}
             aria-label="Close settings"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#e5c158]/30 bg-[#0b3124] text-[#e5c158] hover:bg-[#114231] cursor-pointer"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#e5c158]/50 bg-[#0b3124] text-[#fae298] hover:bg-[#114231] cursor-pointer"
           >
             <X className="h-5 w-5" />
           </button>
         </header>
+
+        <div className="flex flex-1 flex-col px-4">
 
         {/* ---------- MAIN SETTINGS LIST ---------- */}
         {panel === 'none' && (
@@ -827,11 +830,17 @@ export function SettingsModal({
             <div className={rowCls}>
               <div className="flex items-center gap-3.5 min-w-0">
                 <span className={iconBoxCls}>
-                  <Moon className="h-5 w-5" aria-hidden="true" />
+                  {theme === 'dark' ? (
+                    <Moon className="h-5 w-5" aria-hidden="true" />
+                  ) : (
+                    <Sun className="h-5 w-5" aria-hidden="true" />
+                  )}
                 </span>
                 <div className="min-w-0">
                   <div className="text-[15px] font-bold text-white">Dark Mode / White Mode</div>
-                  <div className="text-xs text-[#e5c158]">Dark Green</div>
+                  <div className="text-xs font-semibold text-[#e5c158]">
+                    {theme === 'dark' ? 'Dark' : 'White'}
+                  </div>
                 </div>
               </div>
               <GoldSwitch
@@ -1449,6 +1458,7 @@ export function SettingsModal({
           <div className="text-sm font-bold tracking-wide text-[#e5c158]">Islamic App</div>
           <div className="mt-0.5 text-xs text-emerald-200/65">Version 1.2.0</div>
         </footer>
+        </div>
       </div>
     </div>
   );

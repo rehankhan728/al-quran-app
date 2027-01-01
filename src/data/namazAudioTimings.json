@@ -1,0 +1,3167 @@
+{
+  "1:1": {
+    "audio": "/audio/namazein/1_1.mp3",
+    "duration": 6.09,
+    "arabic": "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    "roman": "Bismillaahir Rahmaanir Raheem",
+    "urdu": "شروع الله کا نام لے کر جو بڑا مہربان نہایت رحم والا ہے",
+    "words": [
+      {
+        "ar": "بِسْمِ",
+        "roman": "bis'mi",
+        "start": 0,
+        "end": 0.58
+      },
+      {
+        "ar": "ٱللَّهِ",
+        "roman": "l-lahi",
+        "start": 0.58,
+        "end": 1.409
+      },
+      {
+        "ar": "ٱلرَّحْمَـٰنِ",
+        "roman": "l-raḥmāni",
+        "start": 1.409,
+        "end": 2.502
+      },
+      {
+        "ar": "ٱلرَّحِيمِ",
+        "roman": "l-raḥīmi",
+        "start": 2.502,
+        "end": 5.84
+      }
+    ]
+  },
+  "1:2": {
+    "audio": "/audio/namazein/1_2.mp3",
+    "duration": 5.59,
+    "arabic": "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ",
+    "roman": "Alhamdu lillaahi Rabbil 'aalameen",
+    "urdu": "سب طرح کی تعریف خدا ہی کو (سزاوار) ہے جو تمام مخلوقات کا پروردگار ہے",
+    "words": [
+      {
+        "ar": "ٱلْحَمْدُ",
+        "roman": "al-ḥamdu",
+        "start": 0,
+        "end": 0.935
+      },
+      {
+        "ar": "لِلَّهِ",
+        "roman": "lillahi",
+        "start": 0.935,
+        "end": 1.795
+      },
+      {
+        "ar": "رَبِّ",
+        "roman": "rabbi",
+        "start": 1.795,
+        "end": 2.425
+      },
+      {
+        "ar": "ٱلْعَـٰلَمِينَ",
+        "roman": "l-ʿālamīna",
+        "start": 2.425,
+        "end": 5.46
+      }
+    ]
+  },
+  "1:3": {
+    "audio": "/audio/namazein/1_3.mp3",
+    "duration": 4.62,
+    "arabic": "ٱلرَّحْمَٰنِ ٱلرَّحِيمِ",
+    "roman": "Ar-Rahmaanir-Raheem",
+    "urdu": "بڑا مہربان نہایت رحم والا",
+    "words": [
+      {
+        "ar": "ٱلرَّحْمَـٰنِ",
+        "roman": "al-raḥmāni",
+        "start": 0,
+        "end": 1.175
+      },
+      {
+        "ar": "ٱلرَّحِيمِ",
+        "roman": "l-raḥīmi",
+        "start": 1.175,
+        "end": 4.5
+      }
+    ]
+  },
+  "1:4": {
+    "audio": "/audio/namazein/1_4.mp3",
+    "duration": 4.65,
+    "arabic": "مَٰلِكِ يَوْمِ ٱلدِّينِ",
+    "roman": "Maaliki Yawmid-Deen",
+    "urdu": "انصاف کے دن کا حاکم",
+    "words": [
+      {
+        "ar": "مَـٰلِكِ",
+        "roman": "māliki",
+        "start": 0,
+        "end": 0.765
+      },
+      {
+        "ar": "يَوْمِ",
+        "roman": "yawmi",
+        "start": 0.765,
+        "end": 1.365
+      },
+      {
+        "ar": "ٱلدِّينِ",
+        "roman": "l-dīni",
+        "start": 1.365,
+        "end": 4.53
+      }
+    ]
+  },
+  "1:5": {
+    "audio": "/audio/namazein/1_5.mp3",
+    "duration": 6.71,
+    "arabic": "إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ",
+    "roman": "Iyyaaka na'budu wa lyyaaka nasta'een",
+    "urdu": "(اے پروردگار) ہم تیری ہی عبادت کرتے ہیں اور تجھ ہی سے مدد مانگتے ہیں",
+    "words": [
+      {
+        "ar": "إِيَّاكَ",
+        "roman": "iyyāka",
+        "start": 0,
+        "end": 0.925
+      },
+      {
+        "ar": "نَعْبُدُ",
+        "roman": "naʿbudu",
+        "start": 0.925,
+        "end": 1.695
+      },
+      {
+        "ar": "وَإِيَّاكَ",
+        "roman": "wa-iyyāka",
+        "start": 1.695,
+        "end": 2.815
+      },
+      {
+        "ar": "نَسْتَعِينُ",
+        "roman": "nastaʿīnu",
+        "start": 2.815,
+        "end": 6.57
+      }
+    ]
+  },
+  "1:6": {
+    "audio": "/audio/namazein/1_6.mp3",
+    "duration": 5.59,
+    "arabic": "ٱهْدِنَا ٱلصِّرَٰطَ ٱلْمُسْتَقِيمَ",
+    "roman": "Ihdinas-Siraatal-Mustaqeem",
+    "urdu": "ہم کو سیدھے رستے چلا",
+    "words": [
+      {
+        "ar": "ٱهْدِنَا",
+        "roman": "ih'dinā",
+        "start": 0,
+        "end": 0.665
+      },
+      {
+        "ar": "ٱلصِّرَٰطَ",
+        "roman": "l-ṣirāṭa",
+        "start": 0.665,
+        "end": 1.565
+      },
+      {
+        "ar": "ٱلْمُسْتَقِيمَ",
+        "roman": "l-mus'taqīma",
+        "start": 1.565,
+        "end": 5.45
+      }
+    ]
+  },
+  "1:7": {
+    "audio": "/audio/namazein/1_7.mp3",
+    "duration": 13.24,
+    "arabic": "صِرَٰطَ ٱلَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ ٱلْمَغْضُوبِ عَلَيْهِمْ وَلَا ٱلضَّآلِّينَ",
+    "roman": "Siraatal-lazeena an'amta 'alaihim ghayril-maghdoobi 'alaihim wa lad-daalleen",
+    "urdu": "ان لوگوں کے رستے جن پر تو اپنا فضل وکرم کرتا رہا نہ ان کے جن پر غصے ہوتا رہا اور نہ گمراہوں کے",
+    "words": [
+      {
+        "ar": "صِرَٰطَ",
+        "roman": "ṣirāṭa",
+        "start": 0,
+        "end": 0.685
+      },
+      {
+        "ar": "ٱلَّذِينَ",
+        "roman": "alladhīna",
+        "start": 0.685,
+        "end": 1.605
+      },
+      {
+        "ar": "أَنْعَمْتَ",
+        "roman": "anʿamta",
+        "start": 1.605,
+        "end": 2.625
+      },
+      {
+        "ar": "عَلَيْهِمْ",
+        "roman": "ʿalayhim",
+        "start": 2.625,
+        "end": 3.555
+      },
+      {
+        "ar": "غَيْرِ",
+        "roman": "ghayri",
+        "start": 3.555,
+        "end": 4.145
+      },
+      {
+        "ar": "ٱلْمَغْضُوبِ",
+        "roman": "l-maghḍūbi",
+        "start": 4.145,
+        "end": 5.315
+      },
+      {
+        "ar": "عَلَيْهِمْ",
+        "roman": "ʿalayhim",
+        "start": 5.315,
+        "end": 6.315
+      },
+      {
+        "ar": "وَلَا",
+        "roman": "walā",
+        "start": 6.315,
+        "end": 6.605
+      },
+      {
+        "ar": "ٱلضَّآلِّينَ",
+        "roman": "l-ḍālīna",
+        "start": 6.605,
+        "end": 13.11
+      }
+    ]
+  },
+  "21:87": {
+    "audio": "/audio/namazein/21_87.mp3",
+    "duration": 26.54,
+    "arabic": "وَذَا ٱلنُّونِ إِذ ذَّهَبَ مُغَٰضِبًۭا فَظَنَّ أَن لَّن نَّقْدِرَ عَلَيْهِ فَنَادَىٰ فِى ٱلظُّلُمَٰتِ أَن لَّآ إِلَٰهَ إِلَّآ أَنتَ سُبْحَٰنَكَ إِنِّى كُنتُ مِنَ ٱلظَّٰلِمِينَ",
+    "roman": "Wa Zan Nooni iz zahaba mughaadiban fazaanna al lan naqdira 'alaihi fanaanna al lan naqdira 'alaihi fanaadaa fiz zulumaati al laa ilaaha illaa Anta Subhaanaka innee kuntu minaz zaalimeen",
+    "urdu": "اور ذوالنون (کو یاد کرو) جب وہ (اپنی قوم سے ناراض ہو کر) غصے کی حالت میں چل دیئے اور خیال کیا کہ ہم ان پر قابو نہیں پاسکیں گے۔ آخر اندھیرے میں (خدا کو) پکارنے لگے کہ تیرے سوا کوئی معبود نہیں۔ تو پاک ہے (اور) بےشک میں قصوروار ہوں",
+    "words": [
+      {
+        "ar": "وَذَا",
+        "roman": "wadhā",
+        "start": 0,
+        "end": 0.365
+      },
+      {
+        "ar": "ٱلنُّونِ",
+        "roman": "l-nūni",
+        "start": 0.365,
+        "end": 1.895
+      },
+      {
+        "ar": "إِذ",
+        "roman": "idh",
+        "start": 1.895,
+        "end": 2.225
+      },
+      {
+        "ar": "ذَّهَبَ",
+        "roman": "dhahaba",
+        "start": 2.225,
+        "end": 2.905
+      },
+      {
+        "ar": "مُغَـٰضِبًۭا",
+        "roman": "mughāḍiban",
+        "start": 2.905,
+        "end": 4.835
+      },
+      {
+        "ar": "فَظَنَّ",
+        "roman": "faẓanna",
+        "start": 4.835,
+        "end": 6.025
+      },
+      {
+        "ar": "أَن",
+        "roman": "an",
+        "start": 6.025,
+        "end": 6.375
+      },
+      {
+        "ar": "لَّن",
+        "roman": "lan",
+        "start": 6.375,
+        "end": 6.685
+      },
+      {
+        "ar": "نَّقْدِرَ",
+        "roman": "naqdira",
+        "start": 6.685,
+        "end": 8.345
+      },
+      {
+        "ar": "عَلَيْهِ",
+        "roman": "ʿalayhi",
+        "start": 8.345,
+        "end": 9.105
+      },
+      {
+        "ar": "فَنَادَىٰ",
+        "roman": "fanādā",
+        "start": 9.105,
+        "end": 9.925
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 11.635,
+        "end": 11.845
+      },
+      {
+        "ar": "ٱلظُّلُمَـٰتِ",
+        "roman": "l-ẓulumāti",
+        "start": 11.845,
+        "end": 13.155
+      },
+      {
+        "ar": "أَن",
+        "roman": "an",
+        "start": 13.155,
+        "end": 13.285
+      },
+      {
+        "ar": "لَّآ",
+        "roman": "lā",
+        "start": 13.285,
+        "end": 15.395
+      },
+      {
+        "ar": "إِلَـٰهَ",
+        "roman": "ilāha",
+        "start": 15.395,
+        "end": 16.175
+      },
+      {
+        "ar": "إِلَّآ",
+        "roman": "illā",
+        "start": 16.175,
+        "end": 18.245
+      },
+      {
+        "ar": "أَنتَ",
+        "roman": "anta",
+        "start": 18.245,
+        "end": 19.495
+      },
+      {
+        "ar": "سُبْحَـٰنَكَ",
+        "roman": "sub'ḥānaka",
+        "start": 19.495,
+        "end": 20.785
+      },
+      {
+        "ar": "إِنِّى",
+        "roman": "innī",
+        "start": 20.785,
+        "end": 22.005
+      },
+      {
+        "ar": "كُنتُ",
+        "roman": "kuntu",
+        "start": 22.005,
+        "end": 23.365
+      },
+      {
+        "ar": "مِنَ",
+        "roman": "mina",
+        "start": 23.365,
+        "end": 23.665
+      },
+      {
+        "ar": "ٱلظَّـٰلِمِينَ",
+        "roman": "l-ẓālimīna",
+        "start": 23.665,
+        "end": 26.34
+      }
+    ]
+  },
+  "21:88": {
+    "audio": "/audio/namazein/21_88.mp3",
+    "duration": 11.55,
+    "arabic": "فَٱسْتَجَبْنَا لَهُۥ وَنَجَّيْنَٰهُ مِنَ ٱلْغَمِّ ۚ وَكَذَٰلِكَ نُۨجِى ٱلْمُؤْمِنِينَ",
+    "roman": "Fastajabnaa lahoo wa najjainaahu minal ghamm; wa kazaalika nunjil mu'mineen",
+    "urdu": "تو ہم نے ان کی دعا قبول کرلی اور ان کو غم سے نجات بخشی۔ اور ایمان والوں کو ہم اسی طرح نجات دیا کرتے ہیں",
+    "words": [
+      {
+        "ar": "فَٱسْتَجَبْنَا",
+        "roman": "fa-is'tajabnā",
+        "start": 0,
+        "end": 1.395
+      },
+      {
+        "ar": "لَهُۥ",
+        "roman": "lahu",
+        "start": 1.395,
+        "end": 2.055
+      },
+      {
+        "ar": "وَنَجَّيْنَـٰهُ",
+        "roman": "wanajjaynāhu",
+        "start": 2.055,
+        "end": 3.645
+      },
+      {
+        "ar": "مِنَ",
+        "roman": "mina",
+        "start": 3.645,
+        "end": 3.955
+      },
+      {
+        "ar": "ٱلْغَمِّ ۚ",
+        "roman": "l-ghami",
+        "start": 3.955,
+        "end": 5.605
+      },
+      {
+        "ar": "وَكَذَٰلِكَ",
+        "roman": "wakadhālika",
+        "start": 5.605,
+        "end": 7.245
+      },
+      {
+        "ar": "نُـۨجِى",
+        "roman": "nunjī",
+        "start": 7.245,
+        "end": 8.735
+      },
+      {
+        "ar": "ٱلْمُؤْمِنِينَ",
+        "roman": "l-mu'minīna",
+        "start": 8.735,
+        "end": 11.49
+      }
+    ]
+  },
+  "6:59": {
+    "audio": "/audio/namazein/6_59.mp3",
+    "duration": 42.74,
+    "arabic": "۞ وَعِندَهُۥ مَفَاتِحُ ٱلْغَيْبِ لَا يَعْلَمُهَآ إِلَّا هُوَ ۚ وَيَعْلَمُ مَا فِى ٱلْبَرِّ وَٱلْبَحْرِ ۚ وَمَا تَسْقُطُ مِن وَرَقَةٍ إِلَّا يَعْلَمُهَا وَلَا حَبَّةٍۢ فِى ظُلُمَٰتِ ٱلْأَرْضِ وَلَا رَطْبٍۢ وَلَا يَابِسٍ إِلَّا فِى كِتَٰبٍۢ مُّبِينٍۢ",
+    "roman": "Wa 'indahoo mafaatihul ghaibi laa ya'lamuhaa illaa Hoo; wa ya'lamu maa fil barri walbahr; wa maa tasqutu minw waraqatin illaa ya'lamuhaa wa laa habbatin fee zulumaatil ardi wa laa ratbinw wa laa yaabisin illaa fee Kitaabim Mubeen",
+    "urdu": "اور اسی کے پاس غیب کی کنجیاں ہیں جن کو اس کے سوا کوئی نہیں جانتا۔ اور اسے جنگلوں اور دریاؤں کی سب چیزوں کا علم ہے۔ اور کوئی پتہ نہیں جھڑتا مگر وہ اس کو جانتا ہے اور زمین کے اندھیروں میں کوئی دانہ اور کوئی ہری اور سوکھی چیز نہیں ہے مگر کتاب روشن میں (لکھی ہوئی) ہے",
+    "words": [
+      {
+        "ar": "۞ وَعِندَهُۥ",
+        "roman": "waʿindahu",
+        "start": 0,
+        "end": 2.775
+      },
+      {
+        "ar": "مَفَاتِحُ",
+        "roman": "mafātiḥu",
+        "start": 2.775,
+        "end": 3.985
+      },
+      {
+        "ar": "ٱلْغَيْبِ",
+        "roman": "l-ghaybi",
+        "start": 3.985,
+        "end": 4.985
+      },
+      {
+        "ar": "لَا",
+        "roman": "lā",
+        "start": 4.985,
+        "end": 5.505
+      },
+      {
+        "ar": "يَعْلَمُهَآ",
+        "roman": "yaʿlamuhā",
+        "start": 5.505,
+        "end": 8.355
+      },
+      {
+        "ar": "إِلَّا",
+        "roman": "illā",
+        "start": 8.355,
+        "end": 9.285
+      },
+      {
+        "ar": "هُوَ ۚ",
+        "roman": "huwa",
+        "start": 9.285,
+        "end": 9.875
+      },
+      {
+        "ar": "وَيَعْلَمُ",
+        "roman": "wayaʿlamu",
+        "start": 9.875,
+        "end": 11.725
+      },
+      {
+        "ar": "مَا",
+        "roman": "mā",
+        "start": 11.725,
+        "end": 12.145
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 12.145,
+        "end": 12.425
+      },
+      {
+        "ar": "ٱلْبَرِّ",
+        "roman": "l-bari",
+        "start": 12.425,
+        "end": 13.295
+      },
+      {
+        "ar": "وَٱلْبَحْرِ ۚ",
+        "roman": "wal-baḥri",
+        "start": 13.295,
+        "end": 14.245
+      },
+      {
+        "ar": "وَمَا",
+        "roman": "wamā",
+        "start": 14.245,
+        "end": 15.725
+      },
+      {
+        "ar": "تَسْقُطُ",
+        "roman": "tasquṭu",
+        "start": 15.725,
+        "end": 16.695
+      },
+      {
+        "ar": "مِن",
+        "roman": "min",
+        "start": 16.695,
+        "end": 17.705
+      },
+      {
+        "ar": "وَرَقَةٍ",
+        "roman": "waraqatin",
+        "start": 17.705,
+        "end": 18.835
+      },
+      {
+        "ar": "إِلَّا",
+        "roman": "illā",
+        "start": 18.835,
+        "end": 19.735
+      },
+      {
+        "ar": "يَعْلَمُهَا",
+        "roman": "yaʿlamuhā",
+        "start": 19.735,
+        "end": 21.165
+      },
+      {
+        "ar": "وَلَا",
+        "roman": "walā",
+        "start": 21.165,
+        "end": 21.825
+      },
+      {
+        "ar": "حَبَّةٍۢ",
+        "roman": "ḥabbatin",
+        "start": 21.825,
+        "end": 23.155
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 23.155,
+        "end": 24.165
+      },
+      {
+        "ar": "ظُلُمَـٰتِ",
+        "roman": "ẓulumāti",
+        "start": 24.165,
+        "end": 25.345
+      },
+      {
+        "ar": "ٱلْأَرْضِ",
+        "roman": "l-arḍi",
+        "start": 25.345,
+        "end": 26.965
+      },
+      {
+        "ar": "وَلَا",
+        "roman": "walā",
+        "start": 32.115,
+        "end": 32.765
+      },
+      {
+        "ar": "رَطْبٍۢ",
+        "roman": "raṭbin",
+        "start": 32.765,
+        "end": 34.485
+      },
+      {
+        "ar": "وَلَا",
+        "roman": "walā",
+        "start": 34.485,
+        "end": 35.045
+      },
+      {
+        "ar": "يَابِسٍ",
+        "roman": "yābisin",
+        "start": 35.045,
+        "end": 36.245
+      },
+      {
+        "ar": "إِلَّا",
+        "roman": "illā",
+        "start": 36.245,
+        "end": 37.065
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 37.065,
+        "end": 37.525
+      },
+      {
+        "ar": "كِتَـٰبٍۢ",
+        "roman": "kitābin",
+        "start": 37.525,
+        "end": 38.545
+      },
+      {
+        "ar": "مُّبِينٍۢ",
+        "roman": "mubīnin",
+        "start": 38.545,
+        "end": 42.64
+      }
+    ]
+  },
+  "2:255": {
+    "audio": "/audio/namazein/2_255.mp3",
+    "duration": 51.96,
+    "arabic": "ٱللَّهُ لَآ إِلَٰهَ إِلَّا هُوَ ٱلْحَىُّ ٱلْقَيُّومُ ۚ لَا تَأْخُذُهُۥ سِنَةٌۭ وَلَا نَوْمٌۭ ۚ لَّهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَمَا فِى ٱلْأَرْضِ ۗ مَن ذَا ٱلَّذِى يَشْفَعُ عِندَهُۥٓ إِلَّا بِإِذْنِهِۦ ۚ يَعْلَمُ مَا بَيْنَ أَيْدِيهِمْ وَمَا خَلْفَهُمْ ۖ وَلَا يُحِيطُونَ بِشَىْءٍۢ مِّنْ عِلْمِهِۦٓ إِلَّا بِمَا شَآءَ ۚ وَسِعَ كُرْسِيُّهُ ٱلسَّمَٰوَٰتِ وَٱلْأَرْضَ ۖ وَلَا يَـُٔودُهُۥ حِفْظُهُمَا ۚ وَهُوَ ٱلْعَلِىُّ ٱلْعَظِيمُ",
+    "roman": "Allahu laa ilaaha illaa Huwal Haiyul Qaiyoom; laa taakhuzuhoo sinatunw wa laa nawm; lahoo maa fissamaawaati wa maa fil ard; man zal lazee yashfa'u indahoo illaa bi-iznih; ya'lamu maa baina aydeehim wa mww khalfahum wa laa yuheetoona bishai'im min 'ilmihee illaa bimaa shaa'; wasi'a Kursiyyuhus samaawaati wal arda wa laa ya'ooduho hifzuhumaa; wa Huwal Aliyyul 'Azeem",
+    "urdu": "خدا (وہ معبود برحق ہے کہ) اس کے سوا کوئی عبادت کے لائق نہیں زندہ ہمیشہ رہنے والا اسے نہ اونگھ آتی ہے نہ نیند جو کچھ آسمانوں میں اور جو کچھ زمین میں ہیں سب اسی کا ہے کون ہے جو اس کی اجازت کے بغیر اس سے (کسی کی) سفارش کر سکے جو کچھ لوگوں کے روبرو ہو رہا ہے اور جو کچھ ان کے پیچھے ہوچکا ہے اسے سب معلوم ہے اور وہ اس کی معلومات میں سے کسی چیز پر دسترس حاصل نہیں کر سکتے ہاں جس قدر وہ چاہتا ہے (اسی قدر معلوم کرا دیتا ہے) اس کی بادشاہی (اور علم) آسمان اور زمین سب پر حاوی ہے اور اسے ان کی حفاظت کچھ بھی دشوار نہیں وہ بڑا عالی رتبہ اور جلیل القدر ہے",
+    "words": [
+      {
+        "ar": "ٱللَّهُ",
+        "roman": "al-lahu",
+        "start": 0,
+        "end": 1.035
+      },
+      {
+        "ar": "لَآ",
+        "roman": "lā",
+        "start": 1.035,
+        "end": 2.81
+      },
+      {
+        "ar": "إِلَـٰهَ",
+        "roman": "ilāha",
+        "start": 2.81,
+        "end": 3.515
+      },
+      {
+        "ar": "إِلَّا",
+        "roman": "illā",
+        "start": 3.515,
+        "end": 4.228
+      },
+      {
+        "ar": "هُوَ",
+        "roman": "huwa",
+        "start": 4.228,
+        "end": 4.584
+      },
+      {
+        "ar": "ٱلْحَىُّ",
+        "roman": "l-ḥayu",
+        "start": 4.584,
+        "end": 5.347
+      },
+      {
+        "ar": "ٱلْقَيُّومُ ۚ",
+        "roman": "l-qayūmu",
+        "start": 5.347,
+        "end": 8.075
+      },
+      {
+        "ar": "لَا",
+        "roman": "lā",
+        "start": 8.075,
+        "end": 8.749
+      },
+      {
+        "ar": "تَأْخُذُهُۥ",
+        "roman": "takhudhuhu",
+        "start": 8.749,
+        "end": 9.656
+      },
+      {
+        "ar": "سِنَةٌۭ",
+        "roman": "sinatun",
+        "start": 9.656,
+        "end": 10.483
+      },
+      {
+        "ar": "وَلَا",
+        "roman": "walā",
+        "start": 10.483,
+        "end": 11.516
+      },
+      {
+        "ar": "نَوْمٌۭ ۚ",
+        "roman": "nawmun",
+        "start": 11.516,
+        "end": 13.681
+      },
+      {
+        "ar": "لَّهُۥ",
+        "roman": "lahu",
+        "start": 13.681,
+        "end": 14.475
+      },
+      {
+        "ar": "مَا",
+        "roman": "mā",
+        "start": 14.475,
+        "end": 14.935
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 14.935,
+        "end": 15.528
+      },
+      {
+        "ar": "ٱلسَّمَـٰوَٰتِ",
+        "roman": "l-samāwāti",
+        "start": 15.528,
+        "end": 16.893
+      },
+      {
+        "ar": "وَمَا",
+        "roman": "wamā",
+        "start": 16.893,
+        "end": 17.137
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 17.137,
+        "end": 17.838
+      },
+      {
+        "ar": "ٱلْأَرْضِ ۗ",
+        "roman": "l-arḍi",
+        "start": 17.838,
+        "end": 18.236
+      },
+      {
+        "ar": "مَن",
+        "roman": "man",
+        "start": 18.236,
+        "end": 19.411
+      },
+      {
+        "ar": "ذَا",
+        "roman": "dhā",
+        "start": 19.411,
+        "end": 19.804
+      },
+      {
+        "ar": "ٱلَّذِى",
+        "roman": "alladhī",
+        "start": 19.804,
+        "end": 20.289
+      },
+      {
+        "ar": "يَشْفَعُ",
+        "roman": "yashfaʿu",
+        "start": 20.289,
+        "end": 21.311
+      },
+      {
+        "ar": "عِندَهُۥٓ",
+        "roman": "ʿindahu",
+        "start": 21.311,
+        "end": 23.437
+      },
+      {
+        "ar": "إِلَّا",
+        "roman": "illā",
+        "start": 23.437,
+        "end": 24.532
+      },
+      {
+        "ar": "بِإِذْنِهِۦ ۚ",
+        "roman": "bi-idh'nihi",
+        "start": 24.532,
+        "end": 25.595
+      },
+      {
+        "ar": "يَعْلَمُ",
+        "roman": "yaʿlamu",
+        "start": 25.595,
+        "end": 26.679
+      },
+      {
+        "ar": "مَا",
+        "roman": "mā",
+        "start": 26.679,
+        "end": 27.153
+      },
+      {
+        "ar": "بَيْنَ",
+        "roman": "bayna",
+        "start": 27.153,
+        "end": 27.551
+      },
+      {
+        "ar": "أَيْدِيهِمْ",
+        "roman": "aydīhim",
+        "start": 27.551,
+        "end": 28.689
+      },
+      {
+        "ar": "وَمَا",
+        "roman": "wamā",
+        "start": 28.689,
+        "end": 29.158
+      },
+      {
+        "ar": "خَلْفَهُمْ ۖ",
+        "roman": "khalfahum",
+        "start": 29.158,
+        "end": 30.158
+      },
+      {
+        "ar": "وَلَا",
+        "roman": "walā",
+        "start": 30.158,
+        "end": 30.714
+      },
+      {
+        "ar": "يُحِيطُونَ",
+        "roman": "yuḥīṭūna",
+        "start": 30.714,
+        "end": 31.939
+      },
+      {
+        "ar": "بِشَىْءٍۢ",
+        "roman": "bishayin",
+        "start": 31.939,
+        "end": 33.275
+      },
+      {
+        "ar": "مِّنْ",
+        "roman": "min",
+        "start": 33.275,
+        "end": 33.72
+      },
+      {
+        "ar": "عِلْمِهِۦٓ",
+        "roman": "ʿil'mihi",
+        "start": 33.72,
+        "end": 36.529
+      },
+      {
+        "ar": "إِلَّا",
+        "roman": "illā",
+        "start": 36.529,
+        "end": 37.241
+      },
+      {
+        "ar": "بِمَا",
+        "roman": "bimā",
+        "start": 37.241,
+        "end": 38.101
+      },
+      {
+        "ar": "شَآءَ ۚ",
+        "roman": "shāa",
+        "start": 38.101,
+        "end": 39.818
+      },
+      {
+        "ar": "وَسِعَ",
+        "roman": "wasiʿa",
+        "start": 39.818,
+        "end": 40.753
+      },
+      {
+        "ar": "كُرْسِيُّهُ",
+        "roman": "kur'siyyuhu",
+        "start": 40.753,
+        "end": 41.739
+      },
+      {
+        "ar": "ٱلسَّمَـٰوَٰتِ",
+        "roman": "l-samāwāti",
+        "start": 41.739,
+        "end": 43.114
+      },
+      {
+        "ar": "وَٱلْأَرْضَ ۖ",
+        "roman": "wal-arḍa",
+        "start": 43.114,
+        "end": 44.227
+      },
+      {
+        "ar": "وَلَا",
+        "roman": "walā",
+        "start": 44.227,
+        "end": 45.042
+      },
+      {
+        "ar": "يَـُٔودُهُۥ",
+        "roman": "yaūduhu",
+        "start": 45.042,
+        "end": 46.323
+      },
+      {
+        "ar": "حِفْظُهُمَا ۚ",
+        "roman": "ḥif'ẓuhumā",
+        "start": 46.323,
+        "end": 48.045
+      },
+      {
+        "ar": "وَهُوَ",
+        "roman": "wahuwa",
+        "start": 48.045,
+        "end": 48.718
+      },
+      {
+        "ar": "ٱلْعَلِىُّ",
+        "roman": "l-ʿaliyu",
+        "start": 48.718,
+        "end": 49.578
+      },
+      {
+        "ar": "ٱلْعَظِيمُ",
+        "roman": "l-ʿaẓīmu",
+        "start": 49.578,
+        "end": 51.818
+      }
+    ]
+  },
+  "97:1": {
+    "audio": "/audio/namazein/97_1.mp3",
+    "duration": 7.97,
+    "arabic": "إِنَّآ أَنزَلْنَٰهُ فِى لَيْلَةِ ٱلْقَدْرِ",
+    "roman": "Innaa anzalnaahu fee lailatil qadr",
+    "urdu": "ہم نے اس (قرآن) کو شب قدر میں نازل (کرنا شروع) کیا",
+    "words": [
+      {
+        "ar": "إِنَّآ",
+        "roman": "innā",
+        "start": 0,
+        "end": 2.949
+      },
+      {
+        "ar": "أَنزَلْنَـٰهُ",
+        "roman": "anzalnāhu",
+        "start": 2.95,
+        "end": 5.47
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 5.47,
+        "end": 5.94
+      },
+      {
+        "ar": "لَيْلَةِ",
+        "roman": "laylati",
+        "start": 5.94,
+        "end": 6.76
+      },
+      {
+        "ar": "ٱلْقَدْرِ",
+        "roman": "l-qadri",
+        "start": 6.76,
+        "end": 7.885
+      }
+    ]
+  },
+  "97:2": {
+    "audio": "/audio/namazein/97_2.mp3",
+    "duration": 6.01,
+    "arabic": "وَمَآ أَدْرَىٰكَ مَا لَيْلَةُ ٱلْقَدْرِ",
+    "roman": "Wa maa adraaka ma lailatul qadr",
+    "urdu": "اور تمہیں کیا معلوم کہ شب قدر کیا ہے؟",
+    "words": [
+      {
+        "ar": "وَمَآ",
+        "roman": "wamā",
+        "start": 0,
+        "end": 2.045
+      },
+      {
+        "ar": "أَدْرَىٰكَ",
+        "roman": "adrāka",
+        "start": 2.045,
+        "end": 3.175
+      },
+      {
+        "ar": "مَا",
+        "roman": "mā",
+        "start": 3.175,
+        "end": 3.585
+      },
+      {
+        "ar": "لَيْلَةُ",
+        "roman": "laylatu",
+        "start": 3.585,
+        "end": 4.395
+      },
+      {
+        "ar": "ٱلْقَدْرِ",
+        "roman": "l-qadri",
+        "start": 4.395,
+        "end": 5.86
+      }
+    ]
+  },
+  "97:3": {
+    "audio": "/audio/namazein/97_3.mp3",
+    "duration": 5.54,
+    "arabic": "لَيْلَةُ ٱلْقَدْرِ خَيْرٌۭ مِّنْ أَلْفِ شَهْرٍۢ",
+    "roman": "Lailatul qadri khairum min alfee shahr",
+    "urdu": "شب قدر ہزار مہینے سے بہتر ہے",
+    "words": [
+      {
+        "ar": "لَيْلَةُ",
+        "roman": "laylatu",
+        "start": 0,
+        "end": 0.825
+      },
+      {
+        "ar": "ٱلْقَدْرِ",
+        "roman": "l-qadri",
+        "start": 0.825,
+        "end": 1.635
+      },
+      {
+        "ar": "خَيْرٌۭ",
+        "roman": "khayrun",
+        "start": 1.635,
+        "end": 2.315
+      },
+      {
+        "ar": "مِّنْ",
+        "roman": "min",
+        "start": 2.315,
+        "end": 3.675
+      },
+      {
+        "ar": "أَلْفِ",
+        "roman": "alfi",
+        "start": 3.675,
+        "end": 4.235
+      },
+      {
+        "ar": "شَهْرٍۢ",
+        "roman": "shahrin",
+        "start": 4.235,
+        "end": 5.4
+      }
+    ]
+  },
+  "97:4": {
+    "audio": "/audio/namazein/97_4.mp3",
+    "duration": 11.08,
+    "arabic": "تَنَزَّلُ ٱلْمَلَٰٓئِكَةُ وَٱلرُّوحُ فِيهَا بِإِذْنِ رَبِّهِم مِّن كُلِّ أَمْرٍۢ",
+    "roman": "Tanaz zalul malaa-ikatu war roohu feeha bi izni-rab bihim min kulli amr",
+    "urdu": "اس میں روح (الامین) اور فرشتے ہر کام کے (انتظام کے) لیے اپنے پروردگار کے حکم سے اترتے ہیں",
+    "words": [
+      {
+        "ar": "تَنَزَّلُ",
+        "roman": "tanazzalu",
+        "start": 0,
+        "end": 0.955
+      },
+      {
+        "ar": "ٱلْمَلَـٰٓئِكَةُ",
+        "roman": "l-malāikatu",
+        "start": 0.955,
+        "end": 3.995
+      },
+      {
+        "ar": "وَٱلرُّوحُ",
+        "roman": "wal-rūḥu",
+        "start": 3.995,
+        "end": 4.925
+      },
+      {
+        "ar": "فِيهَا",
+        "roman": "fīhā",
+        "start": 4.925,
+        "end": 5.825
+      },
+      {
+        "ar": "بِإِذْنِ",
+        "roman": "bi-idh'ni",
+        "start": 5.825,
+        "end": 6.525
+      },
+      {
+        "ar": "رَبِّهِم",
+        "roman": "rabbihim",
+        "start": 6.525,
+        "end": 7.535
+      },
+      {
+        "ar": "مِّن",
+        "roman": "min",
+        "start": 7.535,
+        "end": 9.445
+      },
+      {
+        "ar": "كُلِّ",
+        "roman": "kulli",
+        "start": 9.445,
+        "end": 10.035
+      },
+      {
+        "ar": "أَمْرٍۢ",
+        "roman": "amrin",
+        "start": 10.035,
+        "end": 10.64
+      }
+    ]
+  },
+  "97:5": {
+    "audio": "/audio/namazein/97_5.mp3",
+    "duration": 5.22,
+    "arabic": "سَلَٰمٌ هِىَ حَتَّىٰ مَطْلَعِ ٱلْفَجْرِ",
+    "roman": "Salaamun hiya hattaa mat la'il fajr",
+    "urdu": "یہ (رات) طلوع صبح تک (امان اور) سلامتی ہے",
+    "words": [
+      {
+        "ar": "سَلَـٰمٌ",
+        "roman": "salāmun",
+        "start": 0,
+        "end": 0.795
+      },
+      {
+        "ar": "هِىَ",
+        "roman": "hiya",
+        "start": 0.795,
+        "end": 1.215
+      },
+      {
+        "ar": "حَتَّىٰ",
+        "roman": "ḥattā",
+        "start": 1.215,
+        "end": 2.115
+      },
+      {
+        "ar": "مَطْلَعِ",
+        "roman": "maṭlaʿi",
+        "start": 2.115,
+        "end": 3.025
+      },
+      {
+        "ar": "ٱلْفَجْرِ",
+        "roman": "l-fajri",
+        "start": 3.025,
+        "end": 4.72
+      }
+    ]
+  },
+  "14:41": {
+    "audio": "/audio/namazein/14_41.mp3",
+    "duration": 11.855,
+    "arabic": "رَبَّنَا ٱغْفِرْ لِى وَلِوَٰلِدَىَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ ٱلْحِسَابُ",
+    "roman": "Rabbanagh fir lee wa liwaalidaiya wa lilmu'mineena Yawma yaqoomul hisaab",
+    "urdu": "اے پروردگار حساب (کتاب) کے دن مجھ کو اور میرے ماں باپ کو اور مومنوں کو مغفرت کیجیو",
+    "words": [
+      {
+        "ar": "رَبَّنَا",
+        "roman": "rabbanā",
+        "start": 0,
+        "end": 1.109
+      },
+      {
+        "ar": "ٱغْفِرْ",
+        "roman": "igh'fir",
+        "start": 1.109,
+        "end": 1.788
+      },
+      {
+        "ar": "لِى",
+        "roman": "lī",
+        "start": 1.788,
+        "end": 2.126
+      },
+      {
+        "ar": "وَلِوَٰلِدَىَّ",
+        "roman": "waliwālidayya",
+        "start": 2.126,
+        "end": 4.14
+      },
+      {
+        "ar": "وَلِلْمُؤْمِنِينَ",
+        "roman": "walil'mu'minīna",
+        "start": 4.14,
+        "end": 6.285
+      },
+      {
+        "ar": "يَوْمَ",
+        "roman": "yawma",
+        "start": 6.285,
+        "end": 6.872
+      },
+      {
+        "ar": "يَقُومُ",
+        "roman": "yaqūmu",
+        "start": 6.872,
+        "end": 7.998
+      },
+      {
+        "ar": "ٱلْحِسَابُ",
+        "roman": "l-ḥisābu",
+        "start": 7.998,
+        "end": 11.8
+      }
+    ]
+  },
+  "71:28": {
+    "audio": "/audio/namazein/71_28.mp3",
+    "duration": 19.46,
+    "arabic": "رَّبِّ ٱغْفِرْ لِى وَلِوَٰلِدَىَّ وَلِمَن دَخَلَ بَيْتِىَ مُؤْمِنًۭا وَلِلْمُؤْمِنِينَ وَٱلْمُؤْمِنَٰتِ وَلَا تَزِدِ ٱلظَّٰلِمِينَ إِلَّا تَبَارًۢا",
+    "roman": "Rabbigh fir lee wa liwaa lidaiya wa liman dakhala baitiya mu'minanw wa lil mu'mineena wal mu'minaati wa laa tazidiz zaalimeena illaa tabaaraa",
+    "urdu": "اے میرے پروردگار مجھ کو اور میرے ماں باپ کو اور جو ایمان لا کر میرے گھر میں آئے اس کو اور تمام ایمان والے مردوں اور ایمان والی عورتوں کو معاف فرما اور ظالم لوگوں کے لئے اور زیادہ تباہی بڑھا",
+    "words": [
+      {
+        "ar": "رَّبِّ",
+        "roman": "rabbi",
+        "start": 0,
+        "end": 0.635
+      },
+      {
+        "ar": "ٱغْفِرْ",
+        "roman": "igh'fir",
+        "start": 0.635,
+        "end": 1.125
+      },
+      {
+        "ar": "لِى",
+        "roman": "lī",
+        "start": 1.125,
+        "end": 1.595
+      },
+      {
+        "ar": "وَلِوَٰلِدَىَّ",
+        "roman": "waliwālidayya",
+        "start": 1.595,
+        "end": 3.245
+      },
+      {
+        "ar": "وَلِمَن",
+        "roman": "waliman",
+        "start": 3.245,
+        "end": 4.715
+      },
+      {
+        "ar": "دَخَلَ",
+        "roman": "dakhala",
+        "start": 4.715,
+        "end": 5.335
+      },
+      {
+        "ar": "بَيْتِىَ",
+        "roman": "baytiya",
+        "start": 5.335,
+        "end": 6.155
+      },
+      {
+        "ar": "مُؤْمِنًۭا",
+        "roman": "mu'minan",
+        "start": 6.155,
+        "end": 7.625
+      },
+      {
+        "ar": "وَلِلْمُؤْمِنِينَ",
+        "roman": "walil'mu'minīna",
+        "start": 7.625,
+        "end": 9.305
+      },
+      {
+        "ar": "وَٱلْمُؤْمِنَـٰتِ",
+        "roman": "wal-mu'mināti",
+        "start": 9.305,
+        "end": 10.895
+      },
+      {
+        "ar": "وَلَا",
+        "roman": "walā",
+        "start": 10.895,
+        "end": 11.405
+      },
+      {
+        "ar": "تَزِدِ",
+        "roman": "tazidi",
+        "start": 11.405,
+        "end": 12.055
+      },
+      {
+        "ar": "ٱلظَّـٰلِمِينَ",
+        "roman": "l-ẓālimīna",
+        "start": 12.055,
+        "end": 13.585
+      },
+      {
+        "ar": "إِلَّا",
+        "roman": "illā",
+        "start": 13.585,
+        "end": 14.555
+      },
+      {
+        "ar": "تَبَارًۢا",
+        "roman": "tabāran",
+        "start": 14.555,
+        "end": 18.58
+      }
+    ]
+  },
+  "17:24": {
+    "audio": "/audio/namazein/17_24.mp3",
+    "duration": 11.39,
+    "arabic": "وَٱخْفِضْ لَهُمَا جَنَاحَ ٱلذُّلِّ مِنَ ٱلرَّحْمَةِ وَقُل رَّبِّ ٱرْحَمْهُمَا كَمَا رَبَّيَانِى صَغِيرًۭا",
+    "roman": "Wakhfid lahumaa janaahaz zulli minar rahmati wa qur Rabbir hamhumaa kamaa rabbayaanee sagheera",
+    "urdu": "اور عجزو نیاز سے ان کے آگے جھکے رہو اور ان کے حق میں دعا کرو کہ اے پروردگار جیسا انہوں نے مجھے بچپن میں (شفقت سے) پرورش کیا ہے تو بھی اُن (کے حال) پر رحمت فرما",
+    "words": [
+      {
+        "ar": "وَٱخْفِضْ",
+        "roman": "wa-ikh'fiḍ",
+        "start": 0,
+        "end": 0.935
+      },
+      {
+        "ar": "لَهُمَا",
+        "roman": "lahumā",
+        "start": 0.935,
+        "end": 1.625
+      },
+      {
+        "ar": "جَنَاحَ",
+        "roman": "janāḥa",
+        "start": 1.625,
+        "end": 2.615
+      },
+      {
+        "ar": "ٱلذُّلِّ",
+        "roman": "l-dhuli",
+        "start": 2.615,
+        "end": 3.435
+      },
+      {
+        "ar": "مِنَ",
+        "roman": "mina",
+        "start": 3.435,
+        "end": 3.775
+      },
+      {
+        "ar": "ٱلرَّحْمَةِ",
+        "roman": "l-raḥmati",
+        "start": 3.775,
+        "end": 4.965
+      },
+      {
+        "ar": "وَقُل",
+        "roman": "waqul",
+        "start": 4.965,
+        "end": 5.345
+      },
+      {
+        "ar": "رَّبِّ",
+        "roman": "rabbi",
+        "start": 5.345,
+        "end": 6.105
+      },
+      {
+        "ar": "ٱرْحَمْهُمَا",
+        "roman": "ir'ḥamhumā",
+        "start": 6.105,
+        "end": 7.395
+      },
+      {
+        "ar": "كَمَا",
+        "roman": "kamā",
+        "start": 7.395,
+        "end": 8.125
+      },
+      {
+        "ar": "رَبَّيَانِى",
+        "roman": "rabbayānī",
+        "start": 8.125,
+        "end": 9.545
+      },
+      {
+        "ar": "صَغِيرًۭا",
+        "roman": "ṣaghīran",
+        "start": 9.545,
+        "end": 11.27
+      }
+    ]
+  },
+  "112:1": {
+    "audio": "/audio/namazein/112_1.mp3",
+    "duration": 2.98,
+    "arabic": "قُلْ هُوَ ٱللَّهُ أَحَدٌ",
+    "roman": "Qul huwal laahu ahad",
+    "urdu": "کہو کہ وہ (ذات پاک جس کا نام) الله (ہے) ایک ہے",
+    "words": [
+      {
+        "ar": "قُلْ",
+        "roman": "qul",
+        "start": 0,
+        "end": 0.43
+      },
+      {
+        "ar": "هُوَ",
+        "roman": "huwa",
+        "start": 0.43,
+        "end": 0.7
+      },
+      {
+        "ar": "ٱللَّهُ",
+        "roman": "l-lahu",
+        "start": 0.7,
+        "end": 1.68
+      },
+      {
+        "ar": "أَحَدٌ",
+        "roman": "aḥadun",
+        "start": 1.68,
+        "end": 2.915
+      }
+    ]
+  },
+  "112:2": {
+    "audio": "/audio/namazein/112_2.mp3",
+    "duration": 2.53,
+    "arabic": "ٱللَّهُ ٱلصَّمَدُ",
+    "roman": "Allah hus-samad",
+    "urdu": "معبود برحق جو بےنیاز ہے",
+    "words": [
+      {
+        "ar": "ٱللَّهُ",
+        "roman": "al-lahu",
+        "start": 0,
+        "end": 0.985
+      },
+      {
+        "ar": "ٱلصَّمَدُ",
+        "roman": "l-ṣamadu",
+        "start": 0.985,
+        "end": 2.42
+      }
+    ]
+  },
+  "112:3": {
+    "audio": "/audio/namazein/112_3.mp3",
+    "duration": 2.98,
+    "arabic": "لَمْ يَلِدْ وَلَمْ يُولَدْ",
+    "roman": "Lam yalid wa lam yoolad",
+    "urdu": "نہ کسی کا باپ ہے اور نہ کسی کا بیٹا",
+    "words": [
+      {
+        "ar": "لَمْ",
+        "roman": "lam",
+        "start": 0,
+        "end": 0.385
+      },
+      {
+        "ar": "يَلِدْ",
+        "roman": "yalid",
+        "start": 0.385,
+        "end": 1.005
+      },
+      {
+        "ar": "وَلَمْ",
+        "roman": "walam",
+        "start": 1.005,
+        "end": 1.695
+      },
+      {
+        "ar": "يُولَدْ",
+        "roman": "yūlad",
+        "start": 1.695,
+        "end": 2.87
+      }
+    ]
+  },
+  "112:4": {
+    "audio": "/audio/namazein/112_4.mp3",
+    "duration": 4.86,
+    "arabic": "وَلَمْ يَكُن لَّهُۥ كُفُوًا أَحَدٌۢ",
+    "roman": "Wa lam yakul-lahu kufuwan ahad",
+    "urdu": "اور کوئی اس کا ہمسر نہیں",
+    "words": [
+      {
+        "ar": "وَلَمْ",
+        "roman": "walam",
+        "start": 0,
+        "end": 0.465
+      },
+      {
+        "ar": "يَكُن",
+        "roman": "yakun",
+        "start": 0.465,
+        "end": 1.185
+      },
+      {
+        "ar": "لَّهُۥ",
+        "roman": "lahu",
+        "start": 1.185,
+        "end": 2.015
+      },
+      {
+        "ar": "كُفُوًا",
+        "roman": "kufuwan",
+        "start": 2.015,
+        "end": 2.935
+      },
+      {
+        "ar": "أَحَدٌۢ",
+        "roman": "aḥadun",
+        "start": 2.935,
+        "end": 4.63
+      }
+    ]
+  },
+  "113:1": {
+    "audio": "/audio/namazein/113_1.mp3",
+    "duration": 3.47,
+    "arabic": "قُلْ أَعُوذُ بِرَبِّ ٱلْفَلَقِ",
+    "roman": "Qul a'uzoo bi rabbil-falaq",
+    "urdu": "کہو کہ میں صبح کے پروردگار کی پناہ مانگتا ہوں",
+    "words": [
+      {
+        "ar": "قُلْ",
+        "roman": "qul",
+        "start": 0,
+        "end": 0.36
+      },
+      {
+        "ar": "أَعُوذُ",
+        "roman": "aʿūdhu",
+        "start": 0.36,
+        "end": 1.28
+      },
+      {
+        "ar": "بِرَبِّ",
+        "roman": "birabbi",
+        "start": 1.28,
+        "end": 2.11
+      },
+      {
+        "ar": "ٱلْفَلَقِ",
+        "roman": "l-falaqi",
+        "start": 2.11,
+        "end": 3.005
+      }
+    ]
+  },
+  "113:2": {
+    "audio": "/audio/namazein/113_2.mp3",
+    "duration": 3.63,
+    "arabic": "مِن شَرِّ مَا خَلَقَ",
+    "roman": "Min sharri ma khalaq",
+    "urdu": "ہر چیز کی بدی سے جو اس نے پیدا کی",
+    "words": [
+      {
+        "ar": "مِن",
+        "roman": "min",
+        "start": 0,
+        "end": 0.465
+      },
+      {
+        "ar": "شَرِّ",
+        "roman": "sharri",
+        "start": 0.465,
+        "end": 1.565
+      },
+      {
+        "ar": "مَا",
+        "roman": "mā",
+        "start": 1.565,
+        "end": 1.905
+      },
+      {
+        "ar": "خَلَقَ",
+        "roman": "khalaqa",
+        "start": 1.905,
+        "end": 3.12
+      }
+    ]
+  },
+  "113:3": {
+    "audio": "/audio/namazein/113_3.mp3",
+    "duration": 5.04,
+    "arabic": "وَمِن شَرِّ غَاسِقٍ إِذَا وَقَبَ",
+    "roman": "Wa min sharri ghasiqin iza waqab",
+    "urdu": "اور شب تاریکی کی برائی سے جب اس کااندھیرا چھا جائے",
+    "words": [
+      {
+        "ar": "وَمِن",
+        "roman": "wamin",
+        "start": 0,
+        "end": 0.705
+      },
+      {
+        "ar": "شَرِّ",
+        "roman": "sharri",
+        "start": 0.705,
+        "end": 2.105
+      },
+      {
+        "ar": "غَاسِقٍ",
+        "roman": "ghāsiqin",
+        "start": 2.105,
+        "end": 3.215
+      },
+      {
+        "ar": "إِذَا",
+        "roman": "idhā",
+        "start": 3.215,
+        "end": 3.835
+      },
+      {
+        "ar": "وَقَبَ",
+        "roman": "waqaba",
+        "start": 3.835,
+        "end": 4.91
+      }
+    ]
+  },
+  "113:4": {
+    "audio": "/audio/namazein/113_4.mp3",
+    "duration": 6.01,
+    "arabic": "وَمِن شَرِّ ٱلنَّفَّٰثَٰتِ فِى ٱلْعُقَدِ",
+    "roman": "Wa min sharrin-naffaa-thaati fil 'uqad",
+    "urdu": "اور گنڈوں پر (پڑھ پڑھ کر) پھونکنے والیوں کی برائی سے",
+    "words": [
+      {
+        "ar": "وَمِن",
+        "roman": "wamin",
+        "start": 0,
+        "end": 1.315
+      },
+      {
+        "ar": "شَرِّ",
+        "roman": "sharri",
+        "start": 1.315,
+        "end": 2.055
+      },
+      {
+        "ar": "ٱلنَّفَّـٰثَـٰتِ",
+        "roman": "l-nafāthāti",
+        "start": 2.055,
+        "end": 4.345
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 4.345,
+        "end": 4.535
+      },
+      {
+        "ar": "ٱلْعُقَدِ",
+        "roman": "l-ʿuqadi",
+        "start": 4.535,
+        "end": 5.84
+      }
+    ]
+  },
+  "113:5": {
+    "audio": "/audio/namazein/113_5.mp3",
+    "duration": 5.67,
+    "arabic": "وَمِن شَرِّ حَاسِدٍ إِذَا حَسَدَ",
+    "roman": "Wa min shar ri haasidin iza hasad",
+    "urdu": "اور حسد کرنے والے کی برائی سے جب حسد کرنے لگے",
+    "words": [
+      {
+        "ar": "وَمِن",
+        "roman": "wamin",
+        "start": 0,
+        "end": 0.425
+      },
+      {
+        "ar": "شَرِّ",
+        "roman": "sharri",
+        "start": 0.425,
+        "end": 1.915
+      },
+      {
+        "ar": "حَاسِدٍ",
+        "roman": "ḥāsidin",
+        "start": 1.915,
+        "end": 3.085
+      },
+      {
+        "ar": "إِذَا",
+        "roman": "idhā",
+        "start": 3.085,
+        "end": 3.675
+      },
+      {
+        "ar": "حَسَدَ",
+        "roman": "ḥasada",
+        "start": 3.675,
+        "end": 5.53
+      }
+    ]
+  },
+  "114:1": {
+    "audio": "/audio/namazein/114_1.mp3",
+    "duration": 6.11,
+    "arabic": "قُلْ أَعُوذُ بِرَبِّ ٱلنَّاسِ",
+    "roman": "Qul a'uzu birabbin naas",
+    "urdu": "کہو کہ میں لوگوں کے پروردگار کی پناہ مانگتا ہوں",
+    "words": [
+      {
+        "ar": "قُلْ",
+        "roman": "qul",
+        "start": 0,
+        "end": 0.33
+      },
+      {
+        "ar": "أَعُوذُ",
+        "roman": "aʿūdhu",
+        "start": 0.33,
+        "end": 1.23
+      },
+      {
+        "ar": "بِرَبِّ",
+        "roman": "birabbi",
+        "start": 1.23,
+        "end": 2.05
+      },
+      {
+        "ar": "ٱلنَّاسِ",
+        "roman": "l-nāsi",
+        "start": 2.05,
+        "end": 6.085
+      }
+    ]
+  },
+  "114:2": {
+    "audio": "/audio/namazein/114_2.mp3",
+    "duration": 5.28,
+    "arabic": "مَلِكِ ٱلنَّاسِ",
+    "roman": "Malikin naas",
+    "urdu": "(یعنی) لوگوں کے حقیقی بادشاہ کی",
+    "words": [
+      {
+        "ar": "مَلِكِ",
+        "roman": "maliki",
+        "start": 0,
+        "end": 0.615
+      },
+      {
+        "ar": "ٱلنَّاسِ",
+        "roman": "l-nāsi",
+        "start": 0.615,
+        "end": 5.18
+      }
+    ]
+  },
+  "114:3": {
+    "audio": "/audio/namazein/114_3.mp3",
+    "duration": 5.36,
+    "arabic": "إِلَٰهِ ٱلنَّاسِ",
+    "roman": "Ilaahin naas",
+    "urdu": "لوگوں کے معبود برحق کی",
+    "words": [
+      {
+        "ar": "إِلَـٰهِ",
+        "roman": "ilāhi",
+        "start": 0,
+        "end": 0.765
+      },
+      {
+        "ar": "ٱلنَّاسِ",
+        "roman": "l-nāsi",
+        "start": 0.765,
+        "end": 5.22
+      }
+    ]
+  },
+  "114:4": {
+    "audio": "/audio/namazein/114_4.mp3",
+    "duration": 7.99,
+    "arabic": "مِن شَرِّ ٱلْوَسْوَاسِ ٱلْخَنَّاسِ",
+    "roman": "Min sharril was waasil khannaas",
+    "urdu": "(شیطان) وسوسہ انداز کی برائی سے جو (خدا کا نام سن کر) پیچھے ہٹ جاتا ہے",
+    "words": [
+      {
+        "ar": "مِن",
+        "roman": "min",
+        "start": 0,
+        "end": 0.335
+      },
+      {
+        "ar": "شَرِّ",
+        "roman": "sharri",
+        "start": 0.336,
+        "end": 2.055
+      },
+      {
+        "ar": "ٱلْوَسْوَاسِ",
+        "roman": "l-waswāsi",
+        "start": 2.055,
+        "end": 3.325
+      },
+      {
+        "ar": "ٱلْخَنَّاسِ",
+        "roman": "l-khanāsi",
+        "start": 3.325,
+        "end": 7.85
+      }
+    ]
+  },
+  "114:5": {
+    "audio": "/audio/namazein/114_5.mp3",
+    "duration": 7.92,
+    "arabic": "ٱلَّذِى يُوَسْوِسُ فِى صُدُورِ ٱلنَّاسِ",
+    "roman": "Al lazee yuwas wisu fee sudoorin naas",
+    "urdu": "جو لوگوں کے دلوں میں وسوسے ڈالتا ہے",
+    "words": [
+      {
+        "ar": "ٱلَّذِى",
+        "roman": "alladhī",
+        "start": 0,
+        "end": 1.065
+      },
+      {
+        "ar": "يُوَسْوِسُ",
+        "roman": "yuwaswisu",
+        "start": 1.065,
+        "end": 2.055
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 2.055,
+        "end": 2.435
+      },
+      {
+        "ar": "صُدُورِ",
+        "roman": "ṣudūri",
+        "start": 2.435,
+        "end": 3.345
+      },
+      {
+        "ar": "ٱلنَّاسِ",
+        "roman": "l-nāsi",
+        "start": 3.345,
+        "end": 7.79
+      }
+    ]
+  },
+  "114:6": {
+    "audio": "/audio/namazein/114_6.mp3",
+    "duration": 8.25,
+    "arabic": "مِنَ ٱلْجِنَّةِ وَٱلنَّاسِ",
+    "roman": "Minal jinnati wan naas",
+    "urdu": "وہ جنّات میں سے (ہو) یا انسانوں میں سے",
+    "words": [
+      {
+        "ar": "مِنَ",
+        "roman": "mina",
+        "start": 0,
+        "end": 0.325
+      },
+      {
+        "ar": "ٱلْجِنَّةِ",
+        "roman": "l-jinati",
+        "start": 0.325,
+        "end": 2.555
+      },
+      {
+        "ar": "وَٱلنَّاسِ",
+        "roman": "wal-nāsi",
+        "start": 2.555,
+        "end": 8.13
+      }
+    ]
+  },
+  "109:1": {
+    "audio": "/audio/namazein/109_1.mp3",
+    "duration": 7.52,
+    "arabic": "قُلْ يَٰٓأَيُّهَا ٱلْكَٰفِرُونَ",
+    "roman": "Qul yaa-ai yuhal kaafiroon",
+    "urdu": "(اے پیغمبر ان منکران اسلام سے) کہہ دو کہ اے کافرو!",
+    "words": [
+      {
+        "ar": "قُلْ",
+        "roman": "qul",
+        "start": 0,
+        "end": 0.4
+      },
+      {
+        "ar": "يَـٰٓأَيُّهَا",
+        "roman": "yāayyuhā",
+        "start": 0.4,
+        "end": 3.37
+      },
+      {
+        "ar": "ٱلْكَـٰفِرُونَ",
+        "roman": "l-kāfirūna",
+        "start": 3.37,
+        "end": 7.425
+      }
+    ]
+  },
+  "109:2": {
+    "audio": "/audio/namazein/109_2.mp3",
+    "duration": 7.44,
+    "arabic": "لَآ أَعْبُدُ مَا تَعْبُدُونَ",
+    "roman": "Laa a'budu ma t'abudoon",
+    "urdu": "جن (بتوں) کو تم پوچتے ہو ان کو میں نہیں پوجتا",
+    "words": [
+      {
+        "ar": "لَآ",
+        "roman": "lā",
+        "start": 0,
+        "end": 2.495
+      },
+      {
+        "ar": "أَعْبُدُ",
+        "roman": "aʿbudu",
+        "start": 2.495,
+        "end": 3.365
+      },
+      {
+        "ar": "مَا",
+        "roman": "mā",
+        "start": 3.365,
+        "end": 3.745
+      },
+      {
+        "ar": "تَعْبُدُونَ",
+        "roman": "taʿbudūna",
+        "start": 3.745,
+        "end": 7.27
+      }
+    ]
+  },
+  "109:3": {
+    "audio": "/audio/namazein/109_3.mp3",
+    "duration": 8.23,
+    "arabic": "وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ",
+    "roman": "Wa laa antum 'aabidoona maa a'bud",
+    "urdu": "اور جس (خدا) کی میں عبادت کرتا ہوں اس کی تم عبادت نہیں کرتے",
+    "words": [
+      {
+        "ar": "وَلَآ",
+        "roman": "walā",
+        "start": 0,
+        "end": 2.295
+      },
+      {
+        "ar": "أَنتُمْ",
+        "roman": "antum",
+        "start": 2.295,
+        "end": 3.675
+      },
+      {
+        "ar": "عَـٰبِدُونَ",
+        "roman": "ʿābidūna",
+        "start": 3.675,
+        "end": 5.005
+      },
+      {
+        "ar": "مَآ",
+        "roman": "mā",
+        "start": 5.005,
+        "end": 6.835
+      },
+      {
+        "ar": "أَعْبُدُ",
+        "roman": "aʿbudu",
+        "start": 6.835,
+        "end": 8.07
+      }
+    ]
+  },
+  "109:4": {
+    "audio": "/audio/namazein/109_4.mp3",
+    "duration": 6.66,
+    "arabic": "وَلَآ أَنَا۠ عَابِدٌۭ مَّا عَبَدتُّمْ",
+    "roman": "Wa laa ana 'abidum maa 'abattum",
+    "urdu": "اور (میں پھر کہتا ہوں کہ) جن کی تم پرستش کرتے ہوں ان کی میں پرستش کرنے والا نہیں ہوں",
+    "words": [
+      {
+        "ar": "وَلَآ",
+        "roman": "walā",
+        "start": 0,
+        "end": 2.245
+      },
+      {
+        "ar": "أَنَا۠",
+        "roman": "anā",
+        "start": 2.245,
+        "end": 2.625
+      },
+      {
+        "ar": "عَابِدٌۭ",
+        "roman": "ʿābidun",
+        "start": 2.625,
+        "end": 3.555
+      },
+      {
+        "ar": "مَّا",
+        "roman": "mā",
+        "start": 3.555,
+        "end": 4.915
+      },
+      {
+        "ar": "عَبَدتُّمْ",
+        "roman": "ʿabadttum",
+        "start": 4.915,
+        "end": 6.25
+      }
+    ]
+  },
+  "109:5": {
+    "audio": "/audio/namazein/109_5.mp3",
+    "duration": 8.44,
+    "arabic": "وَلَآ أَنتُمْ عَٰبِدُونَ مَآ أَعْبُدُ",
+    "roman": "Wa laa antum 'aabidoona ma a'bud",
+    "urdu": "اور نہ تم اس کی بندگی کرنے والے (معلوم ہوتے) ہو جس کی میں بندگی کرتا ہوں",
+    "words": [
+      {
+        "ar": "وَلَآ",
+        "roman": "walā",
+        "start": 0,
+        "end": 1.785
+      },
+      {
+        "ar": "أَنتُمْ",
+        "roman": "antum",
+        "start": 1.785,
+        "end": 3.445
+      },
+      {
+        "ar": "عَـٰبِدُونَ",
+        "roman": "ʿābidūna",
+        "start": 3.445,
+        "end": 4.895
+      },
+      {
+        "ar": "مَآ",
+        "roman": "mā",
+        "start": 4.895,
+        "end": 6.735
+      },
+      {
+        "ar": "أَعْبُدُ",
+        "roman": "aʿbudu",
+        "start": 6.735,
+        "end": 8.03
+      }
+    ]
+  },
+  "109:6": {
+    "audio": "/audio/namazein/109_6.mp3",
+    "duration": 6.24,
+    "arabic": "لَكُمْ دِينُكُمْ وَلِىَ دِينِ",
+    "roman": "Lakum deenukum wa liya deen.",
+    "urdu": "تم اپنے دین پر میں اپنے دین پر",
+    "words": [
+      {
+        "ar": "لَكُمْ",
+        "roman": "lakum",
+        "start": 0,
+        "end": 0.515
+      },
+      {
+        "ar": "دِينُكُمْ",
+        "roman": "dīnukum",
+        "start": 0.515,
+        "end": 1.645
+      },
+      {
+        "ar": "وَلِىَ",
+        "roman": "waliya",
+        "start": 1.645,
+        "end": 2.435
+      },
+      {
+        "ar": "دِينِ",
+        "roman": "dīni",
+        "start": 2.435,
+        "end": 5.39
+      }
+    ]
+  },
+  "110:1": {
+    "audio": "/audio/namazein/110_1.mp3",
+    "duration": 6.92,
+    "arabic": "إِذَا جَآءَ نَصْرُ ٱللَّهِ وَٱلْفَتْحُ",
+    "roman": "Iza jaa-a nas rullahi walfath",
+    "urdu": "جب خدا کی مدد آ پہنچی اور فتح (حاصل ہو گئی)",
+    "words": [
+      {
+        "ar": "إِذَا",
+        "roman": "idhā",
+        "start": 0,
+        "end": 0.72
+      },
+      {
+        "ar": "جَآءَ",
+        "roman": "jāa",
+        "start": 0.72,
+        "end": 3.63
+      },
+      {
+        "ar": "نَصْرُ",
+        "roman": "naṣru",
+        "start": 3.63,
+        "end": 4.19
+      },
+      {
+        "ar": "ٱللَّهِ",
+        "roman": "l-lahi",
+        "start": 4.19,
+        "end": 5.17
+      },
+      {
+        "ar": "وَٱلْفَتْحُ",
+        "roman": "wal-fatḥu",
+        "start": 5.17,
+        "end": 6.795
+      }
+    ]
+  },
+  "110:2": {
+    "audio": "/audio/namazein/110_2.mp3",
+    "duration": 8.18,
+    "arabic": "وَرَأَيْتَ ٱلنَّاسَ يَدْخُلُونَ فِى دِينِ ٱللَّهِ أَفْوَاجًۭا",
+    "roman": "Wa ra-aitan naasa yadkhuloona fee deenil laahi afwajah",
+    "urdu": "اور تم نے دیکھ لیا کہ لوگ غول کے غول خدا کے دین میں داخل ہو رہے ہیں",
+    "words": [
+      {
+        "ar": "وَرَأَيْتَ",
+        "roman": "wara-ayta",
+        "start": 0,
+        "end": 0.905
+      },
+      {
+        "ar": "ٱلنَّاسَ",
+        "roman": "l-nāsa",
+        "start": 0.905,
+        "end": 2.595
+      },
+      {
+        "ar": "يَدْخُلُونَ",
+        "roman": "yadkhulūna",
+        "start": 2.595,
+        "end": 3.805
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 3.805,
+        "end": 4.275
+      },
+      {
+        "ar": "دِينِ",
+        "roman": "dīni",
+        "start": 4.275,
+        "end": 5.215
+      },
+      {
+        "ar": "ٱللَّهِ",
+        "roman": "l-lahi",
+        "start": 5.215,
+        "end": 5.845
+      },
+      {
+        "ar": "أَفْوَاجًۭا",
+        "roman": "afwājan",
+        "start": 5.845,
+        "end": 7.36
+      }
+    ]
+  },
+  "110:3": {
+    "audio": "/audio/namazein/110_3.mp3",
+    "duration": 10.06,
+    "arabic": "فَسَبِّحْ بِحَمْدِ رَبِّكَ وَٱسْتَغْفِرْهُ ۚ إِنَّهُۥ كَانَ تَوَّابًۢا",
+    "roman": "Fa sab bih bihamdi rabbika was taghfir, innahu kaana tawwaaba",
+    "urdu": "تو اپنے پروردگار کی تعریف کے ساتھ تسبیح کرو اور اس سے مغفرت مانگو، بے شک وہ معاف کرنے والا ہے",
+    "words": [
+      {
+        "ar": "فَسَبِّحْ",
+        "roman": "fasabbiḥ",
+        "start": 0,
+        "end": 0.355
+      },
+      {
+        "ar": "بِحَمْدِ",
+        "roman": "biḥamdi",
+        "start": 0.355,
+        "end": 1.155
+      },
+      {
+        "ar": "رَبِّكَ",
+        "roman": "rabbika",
+        "start": 1.155,
+        "end": 2.155
+      },
+      {
+        "ar": "وَٱسْتَغْفِرْهُ ۚ",
+        "roman": "wa-is'taghfir'hu",
+        "start": 2.155,
+        "end": 3.915
+      },
+      {
+        "ar": "إِنَّهُۥ",
+        "roman": "innahu",
+        "start": 3.915,
+        "end": 5.695
+      },
+      {
+        "ar": "كَانَ",
+        "roman": "kāna",
+        "start": 5.695,
+        "end": 6.445
+      },
+      {
+        "ar": "تَوَّابًۢا",
+        "roman": "tawwāban",
+        "start": 6.445,
+        "end": 8.09
+      }
+    ]
+  },
+  "87:1": {
+    "audio": "/audio/namazein/87_1.mp3",
+    "duration": 4.05,
+    "arabic": "سَبِّحِ ٱسْمَ رَبِّكَ ٱلْأَعْلَى",
+    "roman": "Sabbihisma Rabbikal A'laa",
+    "urdu": "(اے پیغمبر) اپنے پروردگار جلیل الشان کے نام کی تسبیح کرو",
+    "words": [
+      {
+        "ar": "سَبِّحِ",
+        "roman": "sabbiḥi",
+        "start": 0,
+        "end": 0.88
+      },
+      {
+        "ar": "ٱسْمَ",
+        "roman": "is'ma",
+        "start": 0.88,
+        "end": 1.28
+      },
+      {
+        "ar": "رَبِّكَ",
+        "roman": "rabbika",
+        "start": 1.28,
+        "end": 2.15
+      },
+      {
+        "ar": "ٱلْأَعْلَى",
+        "roman": "l-aʿlā",
+        "start": 2.15,
+        "end": 3.995
+      }
+    ]
+  },
+  "87:2": {
+    "audio": "/audio/namazein/87_2.mp3",
+    "duration": 3.5,
+    "arabic": "ٱلَّذِى خَلَقَ فَسَوَّىٰ",
+    "roman": "Allazee khalaqa fasawwaa",
+    "urdu": "جس نے (انسان کو) بنایا پھر (اس کے اعضاء کو) درست کیا",
+    "words": [
+      {
+        "ar": "ٱلَّذِى",
+        "roman": "alladhī",
+        "start": 0,
+        "end": 0.965
+      },
+      {
+        "ar": "خَلَقَ",
+        "roman": "khalaqa",
+        "start": 0.965,
+        "end": 1.625
+      },
+      {
+        "ar": "فَسَوَّىٰ",
+        "roman": "fasawwā",
+        "start": 1.625,
+        "end": 2.86
+      }
+    ]
+  },
+  "87:3": {
+    "audio": "/audio/namazein/87_3.mp3",
+    "duration": 3.5,
+    "arabic": "وَٱلَّذِى قَدَّرَ فَهَدَىٰ",
+    "roman": "Wallazee qaddara fahadaa",
+    "urdu": "اور جس نے (اس کا) اندازہ ٹہرایا (پھر اس کو) رستہ بتایا",
+    "words": [
+      {
+        "ar": "وَٱلَّذِى",
+        "roman": "wa-alladhī",
+        "start": 0,
+        "end": 0.415
+      },
+      {
+        "ar": "قَدَّرَ",
+        "roman": "qaddara",
+        "start": 0.415,
+        "end": 1.255
+      },
+      {
+        "ar": "فَهَدَىٰ",
+        "roman": "fahadā",
+        "start": 1.255,
+        "end": 2.33
+      }
+    ]
+  },
+  "87:4": {
+    "audio": "/audio/namazein/87_4.mp3",
+    "duration": 5.12,
+    "arabic": "وَٱلَّذِىٓ أَخْرَجَ ٱلْمَرْعَىٰ",
+    "roman": "Wallazee akhrajal mar'aa",
+    "urdu": "اور جس نے چارہ اگایا",
+    "words": [
+      {
+        "ar": "وَٱلَّذِىٓ",
+        "roman": "wa-alladhī",
+        "start": 0,
+        "end": 2.015
+      },
+      {
+        "ar": "أَخْرَجَ",
+        "roman": "akhraja",
+        "start": 2.015,
+        "end": 2.725
+      },
+      {
+        "ar": "ٱلْمَرْعَىٰ",
+        "roman": "l-marʿā",
+        "start": 2.725,
+        "end": 3.95
+      }
+    ]
+  },
+  "87:5": {
+    "audio": "/audio/namazein/87_5.mp3",
+    "duration": 5.3,
+    "arabic": "فَجَعَلَهُۥ غُثَآءً أَحْوَىٰ",
+    "roman": "Faja'alahoo ghusaa'an ahwaa",
+    "urdu": "پھر اس کو سیاہ رنگ کا کوڑا کر دیا",
+    "words": [
+      {
+        "ar": "فَجَعَلَهُۥ",
+        "roman": "fajaʿalahu",
+        "start": 0,
+        "end": 0.665
+      },
+      {
+        "ar": "غُثَآءً",
+        "roman": "ghuthāan",
+        "start": 0.665,
+        "end": 3.195
+      },
+      {
+        "ar": "أَحْوَىٰ",
+        "roman": "aḥwā",
+        "start": 3.195,
+        "end": 4.21
+      }
+    ]
+  },
+  "91:1": {
+    "audio": "/audio/namazein/91_1.mp3",
+    "duration": 3.11,
+    "arabic": "وَٱلشَّمْسِ وَضُحَىٰهَا",
+    "roman": "Wash shamsi wa duhaa haa",
+    "urdu": "سورج کی قسم اور اس کی روشنی کی",
+    "words": [
+      {
+        "ar": "وَٱلشَّمْسِ",
+        "roman": "wal-shamsi",
+        "start": 0,
+        "end": 1.07
+      },
+      {
+        "ar": "وَضُحَىٰهَا",
+        "roman": "waḍuḥāhā",
+        "start": 1.07,
+        "end": 2.575
+      }
+    ]
+  },
+  "91:2": {
+    "audio": "/audio/namazein/91_2.mp3",
+    "duration": 3.5,
+    "arabic": "وَٱلْقَمَرِ إِذَا تَلَىٰهَا",
+    "roman": "Wal qamari izaa talaa haa",
+    "urdu": "اور چاند کی جب اس کے پیچھے نکلے",
+    "words": [
+      {
+        "ar": "وَٱلْقَمَرِ",
+        "roman": "wal-qamari",
+        "start": 0,
+        "end": 0.515
+      },
+      {
+        "ar": "إِذَا",
+        "roman": "idhā",
+        "start": 0.515,
+        "end": 1.095
+      },
+      {
+        "ar": "تَلَىٰهَا",
+        "roman": "talāhā",
+        "start": 1.095,
+        "end": 2.56
+      }
+    ]
+  },
+  "91:3": {
+    "audio": "/audio/namazein/91_3.mp3",
+    "duration": 4.75,
+    "arabic": "وَٱلنَّهَارِ إِذَا جَلَّىٰهَا",
+    "roman": "Wannahaari izaa jallaa haa",
+    "urdu": "اور دن کی جب اُسے چمکا دے",
+    "words": [
+      {
+        "ar": "وَٱلنَّهَارِ",
+        "roman": "wal-nahāri",
+        "start": 0,
+        "end": 1.835
+      },
+      {
+        "ar": "إِذَا",
+        "roman": "idhā",
+        "start": 1.835,
+        "end": 2.465
+      },
+      {
+        "ar": "جَلَّىٰهَا",
+        "roman": "jallāhā",
+        "start": 2.465,
+        "end": 3.94
+      }
+    ]
+  },
+  "91:4": {
+    "audio": "/audio/namazein/91_4.mp3",
+    "duration": 3.68,
+    "arabic": "وَٱلَّيْلِ إِذَا يَغْشَىٰهَا",
+    "roman": "Wallaili izaa yaghshaa haa",
+    "urdu": "اور رات کی جب اُسے چھپا لے",
+    "words": [
+      {
+        "ar": "وَٱلَّيْلِ",
+        "roman": "wa-al-layli",
+        "start": 0,
+        "end": 0.715
+      },
+      {
+        "ar": "إِذَا",
+        "roman": "idhā",
+        "start": 0.715,
+        "end": 1.335
+      },
+      {
+        "ar": "يَغْشَىٰهَا",
+        "roman": "yaghshāhā",
+        "start": 1.335,
+        "end": 2.9
+      }
+    ]
+  },
+  "91:5": {
+    "audio": "/audio/namazein/91_5.mp3",
+    "duration": 4.99,
+    "arabic": "وَٱلسَّمَآءِ وَمَا بَنَىٰهَا",
+    "roman": "Wassamaa'i wa maa banaahaa",
+    "urdu": "اور آسمان کی اور اس ذات کی جس نے اسے بنایا",
+    "words": [
+      {
+        "ar": "وَٱلسَّمَآءِ",
+        "roman": "wal-samāi",
+        "start": 0,
+        "end": 2.305
+      },
+      {
+        "ar": "وَمَا",
+        "roman": "wamā",
+        "start": 2.305,
+        "end": 2.975
+      },
+      {
+        "ar": "بَنَىٰهَا",
+        "roman": "banāhā",
+        "start": 2.975,
+        "end": 4.21
+      }
+    ]
+  },
+  "3:26": {
+    "audio": "/audio/namazein/3_26.mp3",
+    "duration": 39.92,
+    "arabic": "قُلِ ٱللَّهُمَّ مَٰلِكَ ٱلْمُلْكِ تُؤْتِى ٱلْمُلْكَ مَن تَشَآءُ وَتَنزِعُ ٱلْمُلْكَ مِمَّن تَشَآءُ وَتُعِزُّ مَن تَشَآءُ وَتُذِلُّ مَن تَشَآءُ ۖ بِيَدِكَ ٱلْخَيْرُ ۖ إِنَّكَ عَلَىٰ كُلِّ شَىْءٍۢ قَدِيرٌۭ",
+    "roman": "Qulil laahumma Maalikal Mulki tu'til mulka man tashaa'u wa tanzi'ulmulka mimman tashhaa'u wa tu'izzu man tashaa'u wa tuzillu man tashaa'u biyadikal khairu innaka 'alaa kulli shai'in Qadeer",
+    "urdu": "کہو کہ اے خدا (اے) بادشاہی کے مالک تو جس کو چاہے بادشاہی بخشے اور جس سے چاہے بادشاہی چھین لے اور جس کو چاہے عزت دے اور جسے چاہے ذلیل کرے ہر طرح کی بھلائی تیرے ہی ہاتھ ہے اور بے شک تو ہر چیز پر قادر ہے",
+    "words": [
+      {
+        "ar": "قُلِ",
+        "roman": "quli",
+        "start": 0,
+        "end": 0.485
+      },
+      {
+        "ar": "ٱللَّهُمَّ",
+        "roman": "l-lahuma",
+        "start": 0.485,
+        "end": 2.675
+      },
+      {
+        "ar": "مَـٰلِكَ",
+        "roman": "mālika",
+        "start": 2.675,
+        "end": 3.485
+      },
+      {
+        "ar": "ٱلْمُلْكِ",
+        "roman": "l-mul'ki",
+        "start": 3.485,
+        "end": 4.365
+      },
+      {
+        "ar": "تُؤْتِى",
+        "roman": "tu'tī",
+        "start": 4.365,
+        "end": 4.965
+      },
+      {
+        "ar": "ٱلْمُلْكَ",
+        "roman": "l-mul'ka",
+        "start": 4.965,
+        "end": 5.795
+      },
+      {
+        "ar": "مَن",
+        "roman": "man",
+        "start": 5.795,
+        "end": 6.285
+      },
+      {
+        "ar": "تَشَآءُ",
+        "roman": "tashāu",
+        "start": 6.285,
+        "end": 9.315
+      },
+      {
+        "ar": "وَتَنزِعُ",
+        "roman": "watanziʿu",
+        "start": 9.315,
+        "end": 10.885
+      },
+      {
+        "ar": "ٱلْمُلْكَ",
+        "roman": "l-mul'ka",
+        "start": 10.885,
+        "end": 11.725
+      },
+      {
+        "ar": "مِمَّن",
+        "roman": "mimman",
+        "start": 11.725,
+        "end": 12.805
+      },
+      {
+        "ar": "تَشَآءُ",
+        "roman": "tashāu",
+        "start": 12.805,
+        "end": 15.945
+      },
+      {
+        "ar": "وَتُعِزُّ",
+        "roman": "watuʿizzu",
+        "start": 15.945,
+        "end": 16.915
+      },
+      {
+        "ar": "مَن",
+        "roman": "man",
+        "start": 16.915,
+        "end": 17.345
+      },
+      {
+        "ar": "تَشَآءُ",
+        "roman": "tashāu",
+        "start": 17.345,
+        "end": 20.814
+      },
+      {
+        "ar": "وَتُذِلُّ",
+        "roman": "watudhillu",
+        "start": 25.525,
+        "end": 26.495
+      },
+      {
+        "ar": "مَن",
+        "roman": "man",
+        "start": 26.495,
+        "end": 26.985
+      },
+      {
+        "ar": "تَشَآءُ ۖ",
+        "roman": "tashāu",
+        "start": 26.985,
+        "end": 29.704
+      },
+      {
+        "ar": "بِيَدِكَ",
+        "roman": "biyadika",
+        "start": 29.705,
+        "end": 30.915
+      },
+      {
+        "ar": "ٱلْخَيْرُ ۖ",
+        "roman": "l-khayru",
+        "start": 30.915,
+        "end": 32.285
+      },
+      {
+        "ar": "إِنَّكَ",
+        "roman": "innaka",
+        "start": 32.285,
+        "end": 34.595
+      },
+      {
+        "ar": "عَلَىٰ",
+        "roman": "ʿalā",
+        "start": 34.595,
+        "end": 35.185
+      },
+      {
+        "ar": "كُلِّ",
+        "roman": "kulli",
+        "start": 35.185,
+        "end": 35.805
+      },
+      {
+        "ar": "شَىْءٍۢ",
+        "roman": "shayin",
+        "start": 35.805,
+        "end": 37.335
+      },
+      {
+        "ar": "قَدِيرٌۭ",
+        "roman": "qadīrun",
+        "start": 37.335,
+        "end": 39.87
+      }
+    ]
+  },
+  "3:27": {
+    "audio": "/audio/namazein/3_27.mp3",
+    "duration": 23.59,
+    "arabic": "تُولِجُ ٱلَّيْلَ فِى ٱلنَّهَارِ وَتُولِجُ ٱلنَّهَارَ فِى ٱلَّيْلِ ۖ وَتُخْرِجُ ٱلْحَىَّ مِنَ ٱلْمَيِّتِ وَتُخْرِجُ ٱلْمَيِّتَ مِنَ ٱلْحَىِّ ۖ وَتَرْزُقُ مَن تَشَآءُ بِغَيْرِ حِسَابٍۢ",
+    "roman": "Toolijul laila fin nahaari wa toolijun nahaara fil laili wa tukhrijul haiya minalmaiyiti wa tukhrijulo maiyita minal haiyi wa tarzuqu man tashaa'u bighari hisab",
+    "urdu": "تو ہی رات کو دن میں داخل کرتا اور تو ہی دن کو رات میں داخل کرتا ہے تو ہی بے جان سے جاندار پیدا کرتا ہے اور تو ہی جاندار سے بے جان پیدا کرتا ہے اور توہی جس کو چاہتا ہے بے شمار رزق بخشتا ہے",
+    "words": [
+      {
+        "ar": "تُولِجُ",
+        "roman": "tūliju",
+        "start": 0,
+        "end": 0.945
+      },
+      {
+        "ar": "ٱلَّيْلَ",
+        "roman": "al-layla",
+        "start": 0.945,
+        "end": 1.855
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 1.855,
+        "end": 2.035
+      },
+      {
+        "ar": "ٱلنَّهَارِ",
+        "roman": "l-nahāri",
+        "start": 2.035,
+        "end": 3.315
+      },
+      {
+        "ar": "وَتُولِجُ",
+        "roman": "watūliju",
+        "start": 3.315,
+        "end": 4.365
+      },
+      {
+        "ar": "ٱلنَّهَارَ",
+        "roman": "l-nahāra",
+        "start": 4.365,
+        "end": 5.995
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 5.995,
+        "end": 6.225
+      },
+      {
+        "ar": "ٱلَّيْلِ ۖ",
+        "roman": "al-layli",
+        "start": 6.225,
+        "end": 8.875
+      },
+      {
+        "ar": "وَتُخْرِجُ",
+        "roman": "watukh'riju",
+        "start": 8.875,
+        "end": 9.855
+      },
+      {
+        "ar": "ٱلْحَىَّ",
+        "roman": "l-ḥaya",
+        "start": 9.855,
+        "end": 10.705
+      },
+      {
+        "ar": "مِنَ",
+        "roman": "mina",
+        "start": 10.705,
+        "end": 11.075
+      },
+      {
+        "ar": "ٱلْمَيِّتِ",
+        "roman": "l-mayiti",
+        "start": 11.075,
+        "end": 12.235
+      },
+      {
+        "ar": "وَتُخْرِجُ",
+        "roman": "watukh'riju",
+        "start": 12.235,
+        "end": 13.195
+      },
+      {
+        "ar": "ٱلْمَيِّتَ",
+        "roman": "l-mayita",
+        "start": 13.195,
+        "end": 14.315
+      },
+      {
+        "ar": "مِنَ",
+        "roman": "mina",
+        "start": 14.315,
+        "end": 14.735
+      },
+      {
+        "ar": "ٱلْحَىِّ ۖ",
+        "roman": "l-ḥayi",
+        "start": 14.735,
+        "end": 15.275
+      },
+      {
+        "ar": "وَتَرْزُقُ",
+        "roman": "watarzuqu",
+        "start": 15.275,
+        "end": 16.975
+      },
+      {
+        "ar": "مَن",
+        "roman": "man",
+        "start": 16.975,
+        "end": 17.785
+      },
+      {
+        "ar": "تَشَآءُ",
+        "roman": "tashāu",
+        "start": 17.785,
+        "end": 20.155
+      },
+      {
+        "ar": "بِغَيْرِ",
+        "roman": "bighayri",
+        "start": 20.155,
+        "end": 20.965
+      },
+      {
+        "ar": "حِسَابٍۢ",
+        "roman": "ḥisābin",
+        "start": 20.965,
+        "end": 23.21
+      }
+    ]
+  },
+  "59:22": {
+    "audio": "/audio/namazein/59_22.mp3",
+    "duration": 15.26,
+    "arabic": "هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَٰهَ إِلَّا هُوَ ۖ عَٰلِمُ ٱلْغَيْبِ وَٱلشَّهَٰدَةِ ۖ هُوَ ٱلرَّحْمَٰنُ ٱلرَّحِيمُ",
+    "roman": "Huwal-laahul-lazee laa Ilaaha illaa Huwa 'Aalimul Ghaibi wash-shahaada; Huwar Rahmaanur-Raheem",
+    "urdu": "وہی خدا ہے جس کے سوا کوئی معبود نہیں۔ پوشیدہ اور ظاہر کا جاننے والا ہے وہ بڑا مہربان نہایت رحم والا ہے",
+    "words": [
+      {
+        "ar": "هُوَ",
+        "roman": "huwa",
+        "start": 0,
+        "end": 0.215
+      },
+      {
+        "ar": "ٱللَّهُ",
+        "roman": "l-lahu",
+        "start": 0.215,
+        "end": 1.145
+      },
+      {
+        "ar": "ٱلَّذِى",
+        "roman": "alladhī",
+        "start": 1.145,
+        "end": 2.085
+      },
+      {
+        "ar": "لَآ",
+        "roman": "lā",
+        "start": 2.085,
+        "end": 3.755
+      },
+      {
+        "ar": "إِلَـٰهَ",
+        "roman": "ilāha",
+        "start": 3.755,
+        "end": 4.605
+      },
+      {
+        "ar": "إِلَّا",
+        "roman": "illā",
+        "start": 4.605,
+        "end": 5.475
+      },
+      {
+        "ar": "هُوَ ۖ",
+        "roman": "huwa",
+        "start": 5.475,
+        "end": 6.065
+      },
+      {
+        "ar": "عَـٰلِمُ",
+        "roman": "ʿālimu",
+        "start": 6.065,
+        "end": 7.295
+      },
+      {
+        "ar": "ٱلْغَيْبِ",
+        "roman": "l-ghaybi",
+        "start": 7.295,
+        "end": 8.235
+      },
+      {
+        "ar": "وَٱلشَّهَـٰدَةِ ۖ",
+        "roman": "wal-shahādati",
+        "start": 8.235,
+        "end": 10.005
+      },
+      {
+        "ar": "هُوَ",
+        "roman": "huwa",
+        "start": 10.005,
+        "end": 10.315
+      },
+      {
+        "ar": "ٱلرَّحْمَـٰنُ",
+        "roman": "l-raḥmānu",
+        "start": 10.315,
+        "end": 11.635
+      },
+      {
+        "ar": "ٱلرَّحِيمُ",
+        "roman": "l-raḥīmu",
+        "start": 11.635,
+        "end": 15.02
+      }
+    ]
+  },
+  "59:23": {
+    "audio": "/audio/namazein/59_23.mp3",
+    "duration": 22.94,
+    "arabic": "هُوَ ٱللَّهُ ٱلَّذِى لَآ إِلَٰهَ إِلَّا هُوَ ٱلْمَلِكُ ٱلْقُدُّوسُ ٱلسَّلَٰمُ ٱلْمُؤْمِنُ ٱلْمُهَيْمِنُ ٱلْعَزِيزُ ٱلْجَبَّارُ ٱلْمُتَكَبِّرُ ۚ سُبْحَٰنَ ٱللَّهِ عَمَّا يُشْرِكُونَ",
+    "roman": "Huwal-laahul-lazee laa Ilaaha illaa Huwal-Malikul Quddoosus-Salaamul Muminul Muhaiminul-'aAzeezul Jabbaarul-Mutakabbir; Subhaanal laahi 'Ammaa yushrikoon",
+    "urdu": "وہی خدا ہے جس کے سوا کوئی عبادت کے لائق نہیں۔ بادشاہ (حقیقی) پاک ذات (ہر عیب سے) سلامتی امن دینے والا نگہبان غالب زبردست بڑائی والا۔ خدا ان لوگوں کے شریک مقرر کرنے سے پاک ہے",
+    "words": [
+      {
+        "ar": "هُوَ",
+        "roman": "huwa",
+        "start": 0,
+        "end": 0.345
+      },
+      {
+        "ar": "ٱللَّهُ",
+        "roman": "l-lahu",
+        "start": 0.345,
+        "end": 1.215
+      },
+      {
+        "ar": "ٱلَّذِى",
+        "roman": "alladhī",
+        "start": 1.215,
+        "end": 2.075
+      },
+      {
+        "ar": "لَآ",
+        "roman": "lā",
+        "start": 2.075,
+        "end": 4.274
+      },
+      {
+        "ar": "إِلَـٰهَ",
+        "roman": "ilāha",
+        "start": 4.275,
+        "end": 5.055
+      },
+      {
+        "ar": "إِلَّا",
+        "roman": "illā",
+        "start": 5.055,
+        "end": 6.015
+      },
+      {
+        "ar": "هُوَ",
+        "roman": "huwa",
+        "start": 6.015,
+        "end": 6.305
+      },
+      {
+        "ar": "ٱلْمَلِكُ",
+        "roman": "l-maliku",
+        "start": 6.305,
+        "end": 7.245
+      },
+      {
+        "ar": "ٱلْقُدُّوسُ",
+        "roman": "l-qudūsu",
+        "start": 7.245,
+        "end": 8.535
+      },
+      {
+        "ar": "ٱلسَّلَـٰمُ",
+        "roman": "l-salāmu",
+        "start": 8.535,
+        "end": 9.585
+      },
+      {
+        "ar": "ٱلْمُؤْمِنُ",
+        "roman": "l-mu'minu",
+        "start": 9.585,
+        "end": 10.635
+      },
+      {
+        "ar": "ٱلْمُهَيْمِنُ",
+        "roman": "l-muhayminu",
+        "start": 10.635,
+        "end": 11.895
+      },
+      {
+        "ar": "ٱلْعَزِيزُ",
+        "roman": "l-ʿazīzu",
+        "start": 11.895,
+        "end": 13.005
+      },
+      {
+        "ar": "ٱلْجَبَّارُ",
+        "roman": "l-jabāru",
+        "start": 13.005,
+        "end": 13.865
+      },
+      {
+        "ar": "ٱلْمُتَكَبِّرُ ۚ",
+        "roman": "l-mutakabiru",
+        "start": 13.865,
+        "end": 15.655
+      },
+      {
+        "ar": "سُبْحَـٰنَ",
+        "roman": "sub'ḥāna",
+        "start": 15.655,
+        "end": 17.105
+      },
+      {
+        "ar": "ٱللَّهِ",
+        "roman": "l-lahi",
+        "start": 17.105,
+        "end": 18.055
+      },
+      {
+        "ar": "عَمَّا",
+        "roman": "ʿammā",
+        "start": 18.055,
+        "end": 19.775
+      },
+      {
+        "ar": "يُشْرِكُونَ",
+        "roman": "yush'rikūna",
+        "start": 19.775,
+        "end": 22.75
+      }
+    ]
+  },
+  "59:24": {
+    "audio": "/audio/namazein/59_24.mp3",
+    "duration": 22.91,
+    "arabic": "هُوَ ٱللَّهُ ٱلْخَٰلِقُ ٱلْبَارِئُ ٱلْمُصَوِّرُ ۖ لَهُ ٱلْأَسْمَآءُ ٱلْحُسْنَىٰ ۚ يُسَبِّحُ لَهُۥ مَا فِى ٱلسَّمَٰوَٰتِ وَٱلْأَرْضِ ۖ وَهُوَ ٱلْعَزِيزُ ٱلْحَكِيمُ",
+    "roman": "Huwal Laahul Khaaliqul Baari 'ul Musawwir; lahul Asmaa'ul Husnaa; yusabbihu lahoo maa fis samaawaati wal ardi wa Huwal 'Azeezul Hakeem",
+    "urdu": "وہی خدا (تمام مخلوقات کا) خالق۔ ایجاد واختراع کرنے والا صورتیں بنانے والا اس کے سب اچھے سے اچھے نام ہیں۔ جتنی چیزیں آسمانوں اور زمین میں ہیں سب اس کی تسبیح کرتی ہیں اور وہ غالب حکمت والا ہے",
+    "words": [
+      {
+        "ar": "هُوَ",
+        "roman": "huwa",
+        "start": 0,
+        "end": 0.255
+      },
+      {
+        "ar": "ٱللَّهُ",
+        "roman": "l-lahu",
+        "start": 0.255,
+        "end": 1.125
+      },
+      {
+        "ar": "ٱلْخَـٰلِقُ",
+        "roman": "l-khāliqu",
+        "start": 1.125,
+        "end": 2.245
+      },
+      {
+        "ar": "ٱلْبَارِئُ",
+        "roman": "l-bāri-u",
+        "start": 2.245,
+        "end": 3.195
+      },
+      {
+        "ar": "ٱلْمُصَوِّرُ ۖ",
+        "roman": "l-muṣawiru",
+        "start": 3.195,
+        "end": 4.505
+      },
+      {
+        "ar": "لَهُ",
+        "roman": "lahu",
+        "start": 4.505,
+        "end": 4.925
+      },
+      {
+        "ar": "ٱلْأَسْمَآءُ",
+        "roman": "l-asmāu",
+        "start": 4.925,
+        "end": 7.884
+      },
+      {
+        "ar": "ٱلْحُسْنَىٰ ۚ",
+        "roman": "l-ḥus'nā",
+        "start": 7.885,
+        "end": 9.085
+      },
+      {
+        "ar": "يُسَبِّحُ",
+        "roman": "yusabbiḥu",
+        "start": 9.085,
+        "end": 10.625
+      },
+      {
+        "ar": "لَهُۥ",
+        "roman": "lahu",
+        "start": 10.625,
+        "end": 11.245
+      },
+      {
+        "ar": "مَا",
+        "roman": "mā",
+        "start": 11.245,
+        "end": 11.675
+      },
+      {
+        "ar": "فِى",
+        "roman": "fī",
+        "start": 11.675,
+        "end": 11.845
+      },
+      {
+        "ar": "ٱلسَّمَـٰوَٰتِ",
+        "roman": "l-samāwāti",
+        "start": 11.845,
+        "end": 13.375
+      },
+      {
+        "ar": "وَٱلْأَرْضِ ۖ",
+        "roman": "wal-arḍi",
+        "start": 13.375,
+        "end": 14.925
+      },
+      {
+        "ar": "وَهُوَ",
+        "roman": "wahuwa",
+        "start": 14.925,
+        "end": 15.435
+      },
+      {
+        "ar": "ٱلْعَزِيزُ",
+        "roman": "l-ʿazīzu",
+        "start": 15.435,
+        "end": 16.625
+      },
+      {
+        "ar": "ٱلْحَكِيمُ",
+        "roman": "l-ḥakīmu",
+        "start": 16.625,
+        "end": 22.61
+      }
+    ]
+  },
+  "48:1": {
+    "audio": "/audio/namazein/48_1.mp3",
+    "duration": 6.3,
+    "arabic": "إِنَّا فَتَحْنَا لَكَ فَتْحًۭا مُّبِينًۭا",
+    "roman": "Innaa fatahnaa laka Fatham Mubeenaa",
+    "urdu": "(اے محمدﷺ) ہم نے تم کو فتح دی۔ فتح بھی صریح وصاف",
+    "words": [
+      {
+        "ar": "إِنَّا",
+        "roman": "innā",
+        "start": 0,
+        "end": 1.44
+      },
+      {
+        "ar": "فَتَحْنَا",
+        "roman": "fataḥnā",
+        "start": 1.44,
+        "end": 2.52
+      },
+      {
+        "ar": "لَكَ",
+        "roman": "laka",
+        "start": 2.52,
+        "end": 2.87
+      },
+      {
+        "ar": "فَتْحًۭا",
+        "roman": "fatḥan",
+        "start": 2.87,
+        "end": 3.48
+      },
+      {
+        "ar": "مُّبِينًۭا",
+        "roman": "mubīnan",
+        "start": 3.48,
+        "end": 6.245
+      }
+    ]
+  }
+}

@@ -33,6 +33,7 @@ import { fetchEnglishSurah, getCachedEnglishSurah } from '../services/englishTar
 import { registerAudioStopHook } from '../services/globalBack';
 import { fetchMushafSurah, getCachedMushafData } from '../services/mushafApi';
 import { SurahReaderView } from './SurahReaderView';
+import { findMatchingSurahByVoice } from '../utils/voiceSurahMatch';
 import type {
   LastRead,
   QariId,
@@ -142,7 +143,23 @@ export function QuranView({
   const [search, setSearch] = useState('');
   const [browseTab, setBrowseTab] = useState<QuranBrowseTab>('surah');
   const [isListeningVoice, setIsListeningVoice] = useState(false);
+  const [voiceMessage, setVoiceMessage] = useState<{
+    text: string;
+    tone: 'listening' | 'success' | 'error';
+  } | null>(null);
+  const voiceRecRef = useRef<{ stop: () => void; abort: () => void } | null>(null);
+  const voiceGotResultRef = useRef(false);
   const searchInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    return () => {
+      try {
+        voiceRecRef.current?.abort();
+      } catch {
+        // ignore cleanup errors
+      }
+    };
+  }, []);
 
   const [bookmarkedSurahs, setBookmarkedSurahs] = useState<number[]>(() => {
     try {
@@ -731,45 +748,164 @@ export function QuranView({
     handleWordClick(p.surahNumber, p.ayahNumber, p.rawIndex1, p.wordOrdinal1, p.arabicRaw, p.roman);
   };
 
-  const handleVoiceSearch = () => {
+  const handleVoiceSearch = async () => {
+    // If already listening, stop cleanly
+    if (isListeningVoice && voiceRecRef.current) {
+      try {
+        voiceRecRef.current.stop();
+      } catch {
+        // ignore stop errors
+      }
+      setIsListeningVoice(false);
+      return;
+    }
+
+    type SpeechRecInstance = {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      continuous: boolean;
+      onresult: ((e: {
+        results: ArrayLike<ArrayLike<{ transcript: string }>>;
+      }) => void) | null;
+      onerror: ((e: { error?: string }) => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+      stop: () => void;
+      abort: () => void;
+    };
     const w = window as unknown as {
-      SpeechRecognition?: new () => {
-        lang: string;
-        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-        onerror: (() => void) | null;
-        onend: (() => void) | null;
-        start: () => void;
-      };
-      webkitSpeechRecognition?: new () => {
-        lang: string;
-        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-        onerror: (() => void) | null;
-        onend: (() => void) | null;
-        start: () => void;
-      };
+      SpeechRecognition?: new () => SpeechRecInstance;
+      webkitSpeechRecognition?: new () => SpeechRecInstance;
     };
     const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+
     if (!SR) {
+      setVoiceMessage({
+        text: 'Is app mein mic se awaz sunna mumkin nahi hai, Surah ka naam likh kar search karein.',
+        tone: 'error',
+      });
       searchInputRef.current?.focus();
       return;
     }
+
+    // Request microphone permission explicitly on demand when user taps mic
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+      } catch {
+        setIsListeningVoice(false);
+        setVoiceMessage({
+          text: 'Mic ki ijazat nahi mili. Mic allow karke dobara dabayein.',
+          tone: 'error',
+        });
+        return;
+      }
+    }
+
     try {
+      voiceGotResultRef.current = false;
       const rec = new SR();
+      voiceRecRef.current = rec;
+      // en-US captures Romanized Surah names ("Surah Yaseen", "Al Baqarah", "36") reliably;
+      // maxAlternatives lets our matcher check alternate Urdu/Arabic/English spellings too
       rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 5;
+      rec.continuous = false;
+
       setIsListeningVoice(true);
+      setVoiceMessage({
+        text: 'Boliye... Surah ka naam boliye',
+        tone: 'listening',
+      });
+
       rec.onresult = (e) => {
-        const spoken = e.results?.[0]?.[0]?.transcript ?? '';
+        voiceGotResultRef.current = true;
+        const firstGroup = e.results?.[0];
+        const alternatives: string[] = [];
+        if (firstGroup) {
+          for (let i = 0; i < firstGroup.length; i++) {
+            const t = firstGroup[i]?.transcript?.trim();
+            if (t) alternatives.push(t);
+          }
+        }
+        const spoken = alternatives[0] ?? '';
         if (spoken) {
           setBrowseTab('surah');
-          setSearch(spoken.trim());
+          setSearch(spoken);
+        }
+
+        let matched = null;
+        for (const alt of alternatives) {
+          matched = findMatchingSurahByVoice(alt, surahs);
+          if (matched) break;
+        }
+
+        if (matched) {
+          setVoiceMessage({
+            text: `Surah ${matched.englishName} khul rahi hai...`,
+            tone: 'success',
+          });
+          setTimeout(() => {
+            void openSurah(matched.number);
+            setVoiceMessage(null);
+          }, 420);
+        } else {
+          setVoiceMessage({
+            text: 'Samajh nahi aaya, dobara boliye',
+            tone: 'error',
+          });
         }
       };
-      rec.onerror = () => setIsListeningVoice(false);
-      rec.onend = () => setIsListeningVoice(false);
+
+      rec.onerror = (ev) => {
+        setIsListeningVoice(false);
+        voiceRecRef.current = null;
+        if (ev?.error === 'not-allowed' || ev?.error === 'service-not-allowed') {
+          setVoiceMessage({
+            text: 'Mic ki ijazat nahi mili. Mic allow karke dobara dabayein.',
+            tone: 'error',
+          });
+        } else if (ev?.error === 'network') {
+          setVoiceMessage({
+            text: 'Awaz pehchanne ke liye internet check karein ya naam likh kar search karein.',
+            tone: 'error',
+          });
+        } else if (ev?.error === 'no-speech' || ev?.error === 'aborted') {
+          setVoiceMessage({
+            text: 'Samajh nahi aaya, dobara boliye',
+            tone: 'error',
+          });
+        } else {
+          setVoiceMessage({
+            text: 'Samajh nahi aaya, dobara boliye',
+            tone: 'error',
+          });
+        }
+      };
+
+      rec.onend = () => {
+        setIsListeningVoice(false);
+        voiceRecRef.current = null;
+        if (!voiceGotResultRef.current) {
+          setVoiceMessage((prev) =>
+            prev?.tone === 'listening'
+              ? { text: 'Samajh nahi aaya, dobara boliye', tone: 'error' }
+              : prev
+          );
+        }
+      };
+
       rec.start();
     } catch {
       setIsListeningVoice(false);
-      searchInputRef.current?.focus();
+      voiceRecRef.current = null;
+      setVoiceMessage({
+        text: 'Is app mein mic se awaz sunna mumkin nahi hai, Surah ka naam likh kar search karein.',
+        tone: 'error',
+      });
     }
   };
 
@@ -1101,28 +1237,64 @@ export function QuranView({
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search Surah number, name..."
             aria-label="Search Surahs"
-            className="h-12 w-full rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-input-bg)] pl-11 pr-14 text-[13.5px] font-medium text-[var(--dt-text-strong)] shadow-[0_3px_12px_rgba(0,0,0,0.2)] placeholder:text-[var(--dt-text-muted)]/70 focus:border-[var(--dt-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--dt-accent-soft)]"
+            className="h-12 w-full rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-input-bg)] pl-11 pr-24 text-[13.5px] font-medium text-[var(--dt-text-strong)] shadow-[0_3px_12px_rgba(0,0,0,0.2)] placeholder:text-[var(--dt-text-muted)]/70 focus:border-[var(--dt-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--dt-accent-soft)]"
           />
-          {search ? (
+          {search && (
             <button
               type="button"
-              onClick={() => setSearch('')}
+              onClick={() => {
+                setSearch('');
+                setVoiceMessage(null);
+              }}
               aria-label="Clear search"
-              className="absolute right-2.5 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--dt-card-elevated)] text-[var(--dt-accent-bright)] hover:opacity-90 cursor-pointer"
+              className="absolute right-12 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--dt-card-elevated)] text-[var(--dt-accent-bright)] hover:opacity-90 cursor-pointer"
             >
               <X className="h-4 w-4" />
             </button>
-          ) : (
+          )}
+          <button
+            type="button"
+            onClick={() => void handleVoiceSearch()}
+            aria-label={isListeningVoice ? 'Listening... tap to stop' : 'Voice search Surah'}
+            aria-pressed={isListeningVoice}
+            className={`absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border shadow-sm transition-colors cursor-pointer ${
+              isListeningVoice
+                ? 'border-red-300 bg-red-600 text-white mic-listening-anim'
+                : 'border-[var(--dt-accent-border)] bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] hover:opacity-90'
+            }`}
+          >
+            <Mic className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {voiceMessage && (
+          <div
+            role="status"
+            aria-live="polite"
+            className={`mt-2 flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs font-semibold transition-all ${
+              voiceMessage.tone === 'listening'
+                ? 'border-red-500/50 bg-red-600/15 text-red-600 dark:text-red-300'
+                : voiceMessage.tone === 'success'
+                  ? 'border-[var(--dt-accent-border)] bg-[var(--dt-accent-soft)] text-[var(--dt-accent-bright)]'
+                  : 'border-amber-500/45 bg-amber-500/12 text-amber-800 dark:text-amber-200'
+            }`}
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              {voiceMessage.tone === 'listening' && (
+                <span className="h-2 w-2 shrink-0 rounded-full bg-red-500 animate-ping" aria-hidden="true" />
+              )}
+              <span className="leading-snug">{voiceMessage.text}</span>
+            </div>
             <button
               type="button"
-              onClick={handleVoiceSearch}
-              aria-label="Voice search Surah"
-              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-[var(--dt-accent-border)] bg-[var(--dt-accent)] text-[var(--dt-text-on-accent)] shadow-sm transition-colors cursor-pointer hover:opacity-90"
+              onClick={() => setVoiceMessage(null)}
+              aria-label="Band karein"
+              className="shrink-0 opacity-75 hover:opacity-100 cursor-pointer"
             >
-              <Mic className="h-4 w-4" aria-hidden="true" />
+              <X className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
-          )}
-        </div>
+          </div>
+        )}
 
         {/* One-Line Tab Buttons: Surah / Para / Juz / Manzil / Sajda */}
         <div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">

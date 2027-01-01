@@ -339,8 +339,10 @@ export const DUAS_LIST: DuaItem[] = [
 export const DUA_SECTIONS: ('All' | DuaSection)[] = [
   'All',
   'Roz ki Duayein',
-  'Dua-e-Kumayl',
-  'Dua-e-Tawassul',
+  'Ziyarat',
+  'Namazein',
+  'Jummay ki Duayein',
   'Ramzan',
   'Shab-e-Qadr',
+  'Mushkil ke liye',
 ];

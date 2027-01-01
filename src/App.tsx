@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Bell, Settings, X } from 'lucide-react';
+import { Bell, Moon, Settings, Sun, X } from 'lucide-react';
 import { AzanAlarmOverlay } from './components/AzanAlarmOverlay';
 import { BottomNav } from './components/BottomNav';
 import { DuasView } from './components/DuasView';
 import { HomeView } from './components/HomeView';
+import { KhaasDinView, type KhaasDinActionTarget } from './components/KhaasDinView';
 import { LocationSelectorScreen } from './components/LocationSelectorScreen';
 import { PrayerView } from './components/PrayerView';
 import { PWAInstallButton } from './components/PWAInstallButton';
@@ -23,6 +24,7 @@ import {
   saveDesignCardId,
 } from './data/designThemes';
 import { getDefaultMoazanForTradition, getMoazanById } from './data/moazans';
+import { getUpcomingKhaasDin } from './data/khaasDin';
 import {
   deleteAllSavedQuranDuaAudio,
   getSavedQuranDuaStats,
@@ -160,6 +162,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<TabId>('home');
   const [now, setNow] = useState(() => new Date());
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [khaasDinOpen, setKhaasDinOpen] = useState(false);
   const [locationPickerOpen, setLocationPickerOpen] = useState(false);
   const [qiblaOpen, setQiblaOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -196,7 +199,7 @@ export default function App() {
     loadSavedDesignCardId()
   );
   const [theme, setTheme] = useState<ThemeMode>(() =>
-    loadJSON<ThemeMode>(KEY_THEME, 'light')
+    loadJSON<ThemeMode>(KEY_THEME, 'dark')
   );
   const [textScale, setTextScale] = useState<number>(() =>
     loadJSON<number>(KEY_TEXT_SCALE, 1)
@@ -277,6 +280,12 @@ export default function App() {
   const [openSurahRequest, setOpenSurahRequest] = useState<{
     surahNumber: number;
     ayahNumber?: number;
+    nonce: number;
+  } | null>(null);
+
+  const [openDuaTarget, setOpenDuaTarget] = useState<{
+    type: 'dua' | 'namaz';
+    id: string;
     nonce: number;
   } | null>(null);
 
@@ -362,16 +371,41 @@ export default function App() {
     saveDesignCardId(designCardId);
   }, [designCardId]);
 
-  // Sync theme class on <html> and CSS text scale variable
-  useEffect(() => {
+  // Apply White / Dark mode synchronously so every open screen (including Settings) updates instantly
+  const applyThemeClasses = useCallback((mode: ThemeMode) => {
     const root = document.documentElement;
-    if (theme === 'dark') {
+    if (mode === 'dark') {
       root.classList.add('dark');
+      root.classList.remove('light-mode');
     } else {
       root.classList.remove('dark');
+      root.classList.add('light-mode');
     }
-    try { localStorage.setItem(KEY_THEME, JSON.stringify(theme)); } catch { /* ignore */ }
-  }, [theme]);
+    try {
+      localStorage.setItem(KEY_THEME, JSON.stringify(mode));
+    } catch { /* ignore */ }
+  }, []);
+
+  const handleSetTheme = useCallback(
+    (mode: ThemeMode) => {
+      applyThemeClasses(mode);
+      setTheme(mode);
+    },
+    [applyThemeClasses]
+  );
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => {
+      const next: ThemeMode = prev === 'dark' ? 'light' : 'dark';
+      applyThemeClasses(next);
+      return next;
+    });
+  }, [applyThemeClasses]);
+
+  // Sync theme class on <html> on mount and any state update
+  useEffect(() => {
+    applyThemeClasses(theme);
+  }, [theme, applyThemeClasses]);
 
   useEffect(() => {
     document.documentElement.style.setProperty('--aqk-scale', String(textScale));
@@ -478,6 +512,13 @@ export default function App() {
   const schedule = useMemo(
     () => computePrayerTimes(location, namazMethod, now),
     [location, namazMethod, now]
+  );
+
+  const hijriDayKey = `${now.getFullYear()}-${now.getMonth()}-${now.getDate()}`;
+  const upcomingKhaasDin = useMemo(
+    () => getUpcomingKhaasDin(now),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [hijriDayKey]
   );
 
   const syncNotifPermission = useCallback(() => {
@@ -931,12 +972,26 @@ export default function App() {
         setAzanStatus(null);
       }
       setSettingsOpen(false);
+      setKhaasDinOpen(false);
       setQiblaOpen(false);
       pushTabHistory(activeTab, tab);
       setActiveTab(tab);
       window.scrollTo({ top: 0, behavior: 'auto' });
     },
     [activeTab, previewTradition, pushTabHistory, ringingPrayer]
+  );
+
+  const handleOpenKhaasDinTarget = useCallback(
+    (target: KhaasDinActionTarget) => {
+      setKhaasDinOpen(false);
+      setSettingsOpen(false);
+      setQiblaOpen(false);
+      pushTabHistory(activeTab, 'duas');
+      setOpenDuaTarget({ ...target, nonce: Date.now() });
+      setActiveTab('duas');
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    },
+    [activeTab, pushTabHistory]
   );
 
   // Unified mobile/hardware back button handler:
@@ -975,6 +1030,10 @@ export default function App() {
       setSettingsOpen(false);
       return true;
     }
+    if (khaasDinOpen) {
+      setKhaasDinOpen(false);
+      return true;
+    }
     if (qiblaOpen) {
       setQiblaOpen(false);
       return true;
@@ -1003,6 +1062,7 @@ export default function App() {
     feedbackOpen,
     handlePreviewStop,
     handleStopAlarm,
+    khaasDinOpen,
     locationPickerOpen,
     previewTradition,
     qiblaOpen,
@@ -1093,6 +1153,19 @@ export default function App() {
             <PWAInstallButton />
             <button
               type="button"
+              onClick={handleToggleTheme}
+              aria-label={theme === 'dark' ? 'Switch to White Mode' : 'Switch to Dark Mode'}
+              title={theme === 'dark' ? 'White Mode' : 'Dark Mode'}
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--dt-accent-border)] bg-[var(--dt-card-alt)] text-[var(--dt-accent-bright)] cursor-pointer transition-colors hover:bg-[var(--dt-card-elevated)]"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
+            <button
+              type="button"
               onClick={() => setSettingsOpen(true)}
               aria-label="Open Setting"
               className="flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--dt-accent-border)] bg-[var(--dt-card-alt)] text-[var(--dt-accent-bright)] cursor-pointer transition-colors hover:bg-[var(--dt-card-elevated)]"
@@ -1148,6 +1221,8 @@ export default function App() {
             showFeedbackCard={!feedbackCardDismissed}
             onOpenFeedback={handleOpenFeedback}
             onDismissFeedbackCard={handleDismissFeedbackCard}
+            upcomingKhaasDin={upcomingKhaasDin}
+            onOpenKhaasDin={() => setKhaasDinOpen(true)}
           />
         )}
 
@@ -1163,7 +1238,7 @@ export default function App() {
             favoriteSurahs={favoriteSurahs}
             onToggleFavoriteSurah={handleToggleFavoriteSurah}
             theme={theme}
-            onToggleTheme={() => setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'))}
+            onToggleTheme={handleToggleTheme}
             onOpenSettings={() => setSettingsOpen(true)}
             backHandlerRef={quranBackRef}
           />
@@ -1176,6 +1251,7 @@ export default function App() {
             onToggleFavoriteDua={handleToggleFavoriteDua}
             onOpenSettings={() => setSettingsOpen(true)}
             backHandlerRef={duasBackRef}
+            initialTarget={openDuaTarget}
           />
         )}
 
@@ -1239,6 +1315,15 @@ export default function App() {
       {/* Qibla Direction Full-Screen Overlay (keeps BottomNav visible) */}
       {qiblaOpen && <QiblaView onBack={() => setQiblaOpen(false)} />}
 
+      {/* Khaas Din Full-Screen Overlay */}
+      {khaasDinOpen && (
+        <KhaasDinView
+          upcoming={upcomingKhaasDin}
+          onBack={() => setKhaasDinOpen(false)}
+          onOpenTarget={handleOpenKhaasDinTarget}
+        />
+      )}
+
       {/* Fixed 6-Button Bottom Navigation */}
       <BottomNav activeTab={activeTab} onChange={handleNavigate} />
 
@@ -1265,7 +1350,7 @@ export default function App() {
         tarjumaMode={tarjumaMode}
         onChangeTarjumaMode={setTarjumaMode}
         theme={theme}
-        onToggleTheme={setTheme}
+        onToggleTheme={handleSetTheme}
         textScale={textScale}
         onChangeTextScale={setTextScale}
         tasbeehVibration={tasbeehVibration}

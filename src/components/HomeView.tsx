@@ -1,6 +1,11 @@
-import { ArrowRight, BookOpen, CircleDot, Clock, HeartHandshake, Star, X } from 'lucide-react';
+import { ArrowRight, BookOpen, ChevronRight, CircleDot, Clock, HeartHandshake, Star, X } from 'lucide-react';
 import { getHomeLocationLabel } from '../data/cities';
 import { getTodayAyat, getTodayHadees } from '../data/dailyContent';
+import {
+  getKhaasDinDaysLabel,
+  getKhaasDinIcon,
+  type UpcomingKhaasDin,
+} from '../data/khaasDin';
 import { PRAYER_RAKATS } from '../data/azanTexts';
 import type { CityLocation, LastRead, TabId } from '../types';
 import { formatEnglishDate, formatHijriDate } from '../utils/hijri';
@@ -16,6 +21,8 @@ interface HomeViewProps {
   showFeedbackCard?: boolean;
   onOpenFeedback?: () => void;
   onDismissFeedbackCard?: () => void;
+  upcomingKhaasDin?: UpcomingKhaasDin;
+  onOpenKhaasDin?: () => void;
 }
 
 const HERO_IMG = '/src/assets/images/royal_emerald_mosque_hero_1798068534058.jpg';
@@ -57,6 +64,8 @@ export function HomeView({
   showFeedbackCard = false,
   onOpenFeedback,
   onDismissFeedbackCard,
+  upcomingKhaasDin,
+  onOpenKhaasDin,
 }: HomeViewProps) {
   const hijriDate = formatHijriDate(now);
   const englishDate = formatEnglishDate(now);
@@ -115,6 +124,28 @@ export function HomeView({
                 <p className="text-xs sm:text-sm font-normal text-[var(--dt-text-muted)] drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">
                   {englishDate}
                 </p>
+                {upcomingKhaasDin && onOpenKhaasDin && (
+                  <button
+                    type="button"
+                    onClick={onOpenKhaasDin}
+                    className="mt-1.5 inline-flex max-w-full items-center justify-between gap-1.5 self-center sm:self-start rounded-md border border-[var(--dt-accent-border)]/75 bg-black/25 px-2.5 py-1 text-left text-[11px] font-medium leading-tight text-[var(--dt-text)] transition-colors hover:border-[var(--dt-accent-bright)] hover:bg-black/35 cursor-pointer"
+                  >
+                    <span className="truncate">
+                      <span aria-hidden="true" className="mr-1">
+                        {getKhaasDinIcon(upcomingKhaasDin.occasion.type)}
+                      </span>
+                      {upcomingKhaasDin.occasion.hijriLabel}{' '}
+                      {upcomingKhaasDin.occasion.title} -{' '}
+                      <span className="text-[var(--dt-accent-bright)] font-semibold">
+                        {getKhaasDinDaysLabel(upcomingKhaasDin.daysLeft)}
+                      </span>
+                    </span>
+                    <ChevronRight
+                      className="h-3 w-3 shrink-0 text-[var(--dt-accent-bright)]"
+                      aria-hidden="true"
+                    />
+                  </button>
+                )}
               </div>
             </div>
 

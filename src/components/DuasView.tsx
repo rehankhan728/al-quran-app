@@ -2,12 +2,16 @@ import { type MutableRefObject, useCallback, useEffect, useMemo, useRef, useStat
 import {
   AlertCircle,
   ArrowLeft,
+  BookOpen,
   CheckCircle2,
   ChevronRight,
   Download,
+  HandHeart,
   Heart,
+  HeartHandshake,
   Landmark,
   Loader2,
+  Mic,
   Moon,
   MoonStar,
   Pause,
@@ -20,10 +24,12 @@ import {
   Square,
   Star,
   Sun,
+  Users,
   Volume2,
   X,
 } from 'lucide-react';
 import { DUA_SECTIONS, DUAS_LIST } from '../data/duas';
+import { NAMAZEIN_LIST, type NamazIconType, type NamazId, type NamazItem } from '../data/namazein';
 import { getEveryAyahAudioUrl, getQariById } from '../data/qaris';
 import {
   cleanupLegacyDuaCache,
@@ -38,6 +44,8 @@ import {
 } from '../services/audioEngine';
 import { registerAudioStopHook } from '../services/globalBack';
 import type { DuaItem, DuaSection, QariId } from '../types';
+import { filterNamazeinByText, findMatchingNamazByQuery } from '../utils/voiceNamazMatch';
+import { NamazDetailView } from './NamazDetailView';
 import { RamzanDuaOfTheDay } from './RamzanDuaOfTheDay';
 
 interface DuasViewProps {
@@ -46,6 +54,7 @@ interface DuasViewProps {
   onToggleFavoriteDua?: (duaId: string) => void;
   onOpenSettings?: () => void;
   backHandlerRef?: MutableRefObject<(() => boolean) | null>;
+  initialTarget?: { type: 'dua' | 'namaz'; id: string; nonce: number } | null;
 }
 
 interface CardErrorState {
@@ -143,6 +152,23 @@ function CategoryIcon({ icon }: { icon: CategoryCardConfig['icon'] }) {
   }
 }
 
+function NamazRowIcon({ icon }: { icon: NamazIconType }) {
+  switch (icon) {
+    case 'mosque':
+      return <Landmark className="h-5 w-5" aria-hidden="true" />;
+    case 'pray':
+      return <HandHeart className="h-5 w-5" aria-hidden="true" />;
+    case 'crescent':
+      return <MoonStar className="h-5 w-5" aria-hidden="true" />;
+    case 'people':
+      return <Users className="h-5 w-5" aria-hidden="true" />;
+    case 'book':
+      return <BookOpen className="h-5 w-5" aria-hidden="true" />;
+    case 'heart-hand':
+      return <HeartHandshake className="h-5 w-5" aria-hidden="true" />;
+  }
+}
+
 function buildDuaShareHref(dua: DuaItem): string {
   const text = [
     dua.title,
@@ -200,11 +226,47 @@ export function DuasView({
   onToggleFavoriteDua,
   onOpenSettings,
   backHandlerRef,
+  initialTarget = null,
 }: DuasViewProps) {
   const [search, setSearch] = useState('');
   const [activeSection, setActiveSection] = useState<'All' | DuaSection>('All');
   const [openDuaId, setOpenDuaId] = useState<string | null>(null);
+  const [openNamazId, setOpenNamazId] = useState<NamazId | null>(null);
+  const [isListeningVoice, setIsListeningVoice] = useState(false);
+  const [voiceMessage, setVoiceMessage] = useState<{
+    text: string;
+    tone: 'listening' | 'success' | 'error';
+  } | null>(null);
+  const voiceRecRef = useRef<{ stop: () => void; abort: () => void } | null>(null);
+  const voiceGotResultRef = useRef(false);
+  const searchInputRef = useRef<HTMLInputElement | null>(null);
   const selectedQari = useMemo(() => getQariById(qariId), [qariId]);
+
+  const openNamaz = useMemo(
+    () => (openNamazId ? NAMAZEIN_LIST.find((n) => n.id === openNamazId) ?? null : null),
+    [openNamazId]
+  );
+
+  useEffect(() => {
+    if (!initialTarget) return;
+    setSearch('');
+    if (initialTarget.type === 'namaz') {
+      const exists = NAMAZEIN_LIST.some((n) => n.id === initialTarget.id);
+      if (exists) {
+        setOpenDuaId(null);
+        setActiveSection('Namazein');
+        setOpenNamazId(initialTarget.id as NamazId);
+      }
+    } else {
+      const matched = DUAS_LIST.find((d) => d.id === initialTarget.id);
+      if (matched) {
+        setOpenNamazId(null);
+        setActiveSection(matched.section);
+        setOpenDuaId(matched.id);
+      }
+    }
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [initialTarget]);
 
   const resolvedDuas = useMemo(
     () =>
@@ -319,6 +381,10 @@ export function DuasView({
   useEffect(() => {
     if (!backHandlerRef) return;
     backHandlerRef.current = () => {
+      if (openNamazId) {
+        setOpenNamazId(null);
+        return true;
+      }
       if (selectedWord) {
         stopWordAudio();
         setSelectedWord(null);
@@ -341,7 +407,156 @@ export function DuasView({
     return () => {
       backHandlerRef.current = null;
     };
-  }, [activeSection, backHandlerRef, openDuaId, search, selectedWord]);
+  }, [activeSection, backHandlerRef, openDuaId, openNamazId, search, selectedWord]);
+
+  useEffect(() => {
+    return () => {
+      try {
+        voiceRecRef.current?.abort();
+      } catch {
+        // ignore abort errors
+      }
+    };
+  }, []);
+
+  const handleVoiceSearch = async () => {
+    if (isListeningVoice && voiceRecRef.current) {
+      try {
+        voiceRecRef.current.stop();
+      } catch {
+        // ignore
+      }
+      setIsListeningVoice(false);
+      return;
+    }
+
+    type SpeechRecInstance = {
+      lang: string;
+      interimResults: boolean;
+      maxAlternatives: number;
+      continuous: boolean;
+      onresult: ((e: {
+        results: ArrayLike<ArrayLike<{ transcript: string }>>;
+      }) => void) | null;
+      onerror: ((e: { error?: string }) => void) | null;
+      onend: (() => void) | null;
+      start: () => void;
+      stop: () => void;
+      abort: () => void;
+    };
+    const w = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecInstance;
+      webkitSpeechRecognition?: new () => SpeechRecInstance;
+    };
+    const SR = w.SpeechRecognition || w.webkitSpeechRecognition;
+
+    if (!SR) {
+      setVoiceMessage({
+        text: 'Is browser mein mic se awaz sunna mumkin nahi hai, Dua ya Namaz ka naam likhein.',
+        tone: 'error',
+      });
+      searchInputRef.current?.focus();
+      return;
+    }
+
+    if (navigator.mediaDevices?.getUserMedia) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        stream.getTracks().forEach((track) => track.stop());
+      } catch {
+        setIsListeningVoice(false);
+        setVoiceMessage({
+          text: 'Mic ki ijazat nahi mili. Allow kar ke dobara dabayein.',
+          tone: 'error',
+        });
+        return;
+      }
+    }
+
+    try {
+      voiceGotResultRef.current = false;
+      const rec = new SR();
+      voiceRecRef.current = rec;
+      rec.lang = 'en-US';
+      rec.interimResults = false;
+      rec.maxAlternatives = 5;
+      rec.continuous = false;
+
+      setIsListeningVoice(true);
+      setVoiceMessage({
+        text: 'Boliye... jaise "Namaz-e-Wahshat" ya "Namaz-e-Shab"',
+        tone: 'listening',
+      });
+
+      rec.onresult = (e) => {
+        voiceGotResultRef.current = true;
+        const firstGroup = e.results?.[0];
+        const alternatives: string[] = [];
+        if (firstGroup) {
+          for (let i = 0; i < firstGroup.length; i++) {
+            const t = firstGroup[i]?.transcript?.trim();
+            if (t) alternatives.push(t);
+          }
+        }
+        const spoken = alternatives[0] ?? '';
+        if (spoken) {
+          setSearch(spoken);
+        }
+
+        let matchedNamaz: NamazItem | null = null;
+        for (const alt of alternatives) {
+          matchedNamaz = findMatchingNamazByQuery(alt);
+          if (matchedNamaz) break;
+        }
+
+        if (matchedNamaz) {
+          stopDuaAudio();
+          setVoiceMessage({
+            text: `${matchedNamaz.name} khul rahi hai...`,
+            tone: 'success',
+          });
+          window.setTimeout(() => {
+            setOpenDuaId(null);
+            setActiveSection('Namazein');
+            setOpenNamazId(matchedNamaz.id);
+            setVoiceMessage(null);
+          }, 320);
+        } else {
+          setVoiceMessage({
+            text: spoken ? `"${spoken}" search ho raha hai` : 'Samajh nahi aaya, dobara boliye',
+            tone: spoken ? 'success' : 'error',
+          });
+          window.setTimeout(() => setVoiceMessage(null), 1800);
+        }
+      };
+
+      rec.onerror = () => {
+        setIsListeningVoice(false);
+        setVoiceMessage({
+          text: 'Awaz nahi sunayi di, dobara koshish karein',
+          tone: 'error',
+        });
+      };
+
+      rec.onend = () => {
+        setIsListeningVoice(false);
+        voiceRecRef.current = null;
+        if (!voiceGotResultRef.current) {
+          setVoiceMessage((prev) =>
+            prev?.tone === 'listening' ? null : prev
+          );
+        }
+      };
+
+      rec.start();
+    } catch {
+      setIsListeningVoice(false);
+      setVoiceMessage({
+        text: 'Mic shuru nahi ho saka, naam likh kar search karein.',
+        tone: 'error',
+      });
+    }
+  };
 
   useEffect(() => {
     let active = true;
@@ -370,10 +585,38 @@ export function DuasView({
     };
   }, [resolvedDuas]);
 
+  const filteredNamazein = useMemo(() => {
+    if (activeSection === 'Namazein') {
+      return filterNamazeinByText(search);
+    }
+    if (activeSection === 'Mushkil ke liye' && !search.trim()) {
+      return NAMAZEIN_LIST.filter((n) =>
+        ['namaz-e-hajat', 'namaz-e-istighasa', 'namaz-e-ghufaila'].includes(n.id)
+      );
+    }
+    if (search.trim()) {
+      return filterNamazeinByText(search);
+    }
+    return [];
+  }, [activeSection, search]);
+
   const filteredDuas = useMemo(() => {
     const q = search.trim().toLowerCase();
+    if (activeSection === 'Namazein') return [];
     return resolvedDuas.filter((d) => {
-      const secMatch = activeSection === 'All' || d.section === activeSection;
+      let secMatch = false;
+      if (activeSection === 'All') {
+        secMatch = true;
+      } else if (activeSection === 'Jummay ki Duayein') {
+        secMatch = d.section === 'Dua-e-Kumayl' || d.section === 'Ziyarat';
+      } else if (activeSection === 'Mushkil ke liye') {
+        secMatch =
+          d.id === 'dua-e-faraj' ||
+          d.section === 'Dua-e-Tawassul' ||
+          d.section === 'Dua-e-Kumayl';
+      } else {
+        secMatch = d.section === activeSection;
+      }
       if (!secMatch) return false;
       if (!q) return true;
       return (
@@ -650,11 +893,46 @@ export function DuasView({
 
   const handleSelectSection = (sec: 'All' | DuaSection) => {
     setOpenDuaId(null);
+    setOpenNamazId(null);
     setActiveSection(sec);
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const isLanding = activeSection === 'All' && !search.trim() && !openDuaId;
+  const renderNamazRowCard = (namaz: NamazItem) => (
+    <button
+      key={namaz.id}
+      type="button"
+      onClick={() => {
+        stopDuaAudio();
+        setOpenNamazId(namaz.id);
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }}
+      className="group relative flex w-full items-center gap-3.5 rounded-2xl border border-[#d4af37]/50 bg-gradient-to-r from-[#0b3526] via-[#07291d] to-[#052016] px-3.5 py-3 text-left shadow-[0_4px_14px_rgba(0,0,0,0.3)] transition-all hover:border-[#f4d46c] active:scale-[0.99] cursor-pointer"
+    >
+      {namaz.isNew && (
+        <span className="absolute -top-2 right-3 rounded-md border border-[#fff0b3] bg-gradient-to-b from-[#f6d978] to-[#c49422] px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none tracking-wide text-[#052419] shadow-sm">
+          NEW
+        </span>
+      )}
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#d4af37]/70 bg-[#052016] text-[#f4d46c] shadow-[inset_0_0_10px_rgba(244,212,108,0.18)]">
+        <NamazRowIcon icon={namaz.icon} />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 className="font-serif text-[16.5px] font-bold leading-tight text-[#fae39c]">
+          {namaz.name}
+        </h3>
+        <p className="mt-0.5 truncate text-[12px] font-medium text-[#d6e8de]">
+          {namaz.shortDesc}
+        </p>
+      </div>
+      <ChevronRight
+        className="h-5 w-5 shrink-0 text-[#f4d46c] transition-transform group-hover:translate-x-0.5"
+        aria-hidden="true"
+      />
+    </button>
+  );
+
+  const isLanding = activeSection === 'All' && !search.trim() && !openDuaId && !openNamazId;
 
   const renderAudioExtras = (dua: DuaItem) => {
     const isThisPlaying = playingDuaId === dua.id;
@@ -1014,6 +1292,15 @@ export function DuasView({
     );
   };
 
+  if (openNamaz) {
+    return (
+      <NamazDetailView
+        namaz={openNamaz}
+        onBack={() => setOpenNamazId(null)}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen islamic-cream-pattern pb-24 text-[var(--dt-text)] transition-colors">
       {/* TOP THEME-AWARE ISLAMIC ARCH MEHRAB HERO */}
@@ -1190,34 +1477,71 @@ export function DuasView({
 
       {/* Main Cream Content Overlapping the Hero Bottom Seam */}
       <div className="relative z-20 mx-auto -mt-7 max-w-2xl px-4 sm:px-6">
-        {/* White Rounded Search Bar */}
+        {/* Rounded Search Bar with Mic Voice Search */}
         <div className="relative">
           <Search
-            className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#3f594c]"
+            className="pointer-events-none absolute left-4 top-1/2 h-4.5 w-4.5 -translate-y-1/2 text-[#d4af37]"
             aria-hidden="true"
           />
           <input
+            ref={searchInputRef}
             type="search"
             value={search}
             onChange={(e) => {
               setOpenDuaId(null);
               setSearch(e.target.value);
             }}
-            placeholder="Search Faraj, Kumayl, Tawassul, Ramzan"
-            aria-label="Search Duas"
-            className="h-12 w-full rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-input-bg)] pl-11 pr-10 text-[13.5px] font-medium text-[var(--dt-text-strong)] shadow-[0_6px_18px_rgba(0,0,0,0.22)] placeholder:text-[var(--dt-text-muted)]/70 focus:border-[var(--dt-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--dt-accent-soft)]"
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && search.trim()) {
+                const match = findMatchingNamazByQuery(search.trim());
+                if (match) {
+                  stopDuaAudio();
+                  setOpenNamazId(match.id);
+                }
+              }
+            }}
+            placeholder="Dua ya Namaz dhundo..."
+            aria-label="Dua ya Namaz dhundo"
+            className="h-12 w-full rounded-2xl border border-[#d4af37]/55 bg-[var(--dt-input-bg)] pl-11 pr-20 text-[13.5px] font-medium text-[var(--dt-text-strong)] shadow-[0_6px_18px_rgba(0,0,0,0.22)] placeholder:text-[var(--dt-text-muted)]/80 focus:border-[var(--dt-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--dt-accent-soft)]"
           />
           {search && (
             <button
               type="button"
               onClick={() => setSearch('')}
               aria-label="Clear search"
-              className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--dt-card-elevated)] text-[var(--dt-text-muted)] hover:bg-[var(--dt-accent-soft)] cursor-pointer"
+              className="absolute right-12 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full bg-[var(--dt-card-elevated)] text-[var(--dt-text-muted)] hover:bg-[var(--dt-accent-soft)] cursor-pointer"
             >
               <X className="h-3.5 w-3.5" />
             </button>
           )}
+          <button
+            type="button"
+            onClick={() => void handleVoiceSearch()}
+            aria-label={isListeningVoice ? 'Mic band karein' : 'Bol kar dua ya namaz dhundein'}
+            className={`absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-xl border transition-colors cursor-pointer ${
+              isListeningVoice
+                ? 'border-red-300 bg-red-600 text-white mic-listening-anim'
+                : 'border-[#d4af37]/55 bg-[#083022] text-[#f4d46c] hover:bg-[#114231]'
+            }`}
+          >
+            <Mic className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
+
+        {voiceMessage && (
+          <div
+            role="status"
+            className={`mt-2 rounded-xl border px-3 py-1.5 text-center text-xs font-semibold ${
+              voiceMessage.tone === 'error'
+                ? 'border-red-400/50 bg-red-950/60 text-red-200'
+                : voiceMessage.tone === 'listening'
+                  ? 'border-[#f4d46c]/70 bg-[#173f2c] text-[#ffe699]'
+                  : 'border-[#d4af37]/50 bg-[#0b3526] text-[#fae39c]'
+            }`}
+          >
+            {voiceMessage.text}
+          </div>
+        )}
 
         {/* Horizontal Scrollable Category Pills (exact 1-line row) */}
         <div className="mt-3.5 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
@@ -1361,7 +1685,7 @@ export function DuasView({
                     aria-hidden="true"
                   />
 
-                  <div className="relative z-10 flex h-full flex-col justify-between p-2.5 sm:p-3">
+                  <div className="relative z-10 flex h-full flex-col justify-between p-2.5 sm:p-3 white-keep-dark">
                     <span
                       className={`inline-flex h-7 w-7 items-center justify-center rounded-full border backdrop-blur-[2px] ${card.badgeClass}`}
                     >
@@ -1401,7 +1725,7 @@ export function DuasView({
           </div>
         )}
 
-        {/* FILTERED CATEGORY / SEARCH LIST VIEW */}
+        {/* FILTERED CATEGORY / NAMAZEIN / SEARCH LIST VIEW */}
         {!isLanding && !openDua && (
           <div className="mt-4 space-y-4">
             <div className="flex items-center justify-between gap-3">
@@ -1417,20 +1741,49 @@ export function DuasView({
                 <span>All Duas</span>
               </button>
               <span className="text-xs font-semibold text-[var(--dt-text-muted)]">
-                {search.trim() ? `Search results (${filteredDuas.length})` : `${activeSection} (${filteredDuas.length})`}
+                {activeSection === 'Namazein'
+                  ? `Namazein (${filteredNamazein.length})`
+                  : search.trim()
+                    ? `Search results (${filteredNamazein.length + filteredDuas.length})`
+                    : `${activeSection} (${filteredDuas.length})`}
               </span>
             </div>
 
-            {activeSection === 'Ramzan' && <RamzanDuaOfTheDay />}
-
-            {filteredDuas.length === 0 ? (
-              <div className="rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-card)] p-8 text-center text-sm font-medium text-[var(--dt-text-muted)] shadow-sm">
-                Koi dua nahi mili. Doosra lafz search karein.
-              </div>
+            {activeSection === 'Namazein' ? (
+              filteredNamazein.length === 0 ? (
+                <div className="rounded-2xl border border-[#d4af37]/40 bg-[#082e21] p-8 text-center text-sm font-medium text-[#d6e8de]">
+                  Koi namaz nahi mili. Doosra lafz search karein.
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {filteredNamazein.map((namaz) => renderNamazRowCard(namaz))}
+                </div>
+              )
             ) : (
-              <div className="space-y-4">
-                {filteredDuas.map((dua) => renderFullDuaCard(dua, false))}
-              </div>
+              <>
+                {filteredNamazein.length > 0 && (
+                  <div className="space-y-2.5">
+                    {activeSection === 'Mushkil ke liye' && (
+                      <h2 className="font-serif text-base font-bold text-[#fae39c]">
+                        Namazein
+                      </h2>
+                    )}
+                    {filteredNamazein.map((namaz) => renderNamazRowCard(namaz))}
+                  </div>
+                )}
+
+                {activeSection === 'Ramzan' && <RamzanDuaOfTheDay />}
+
+                {filteredDuas.length === 0 && filteredNamazein.length === 0 ? (
+                  <div className="rounded-2xl border border-[var(--dt-border)] bg-[var(--dt-card)] p-8 text-center text-sm font-medium text-[var(--dt-text-muted)] shadow-sm">
+                    Koi dua ya namaz nahi mili. Doosra lafz search karein.
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {filteredDuas.map((dua) => renderFullDuaCard(dua, false))}
+                  </div>
+                )}
+              </>
             )}
           </div>
         )}

@@ -77,11 +77,14 @@ export interface DuaWord {
 
 export type DuaSection =
   | 'Roz ki Duayein'
-  | 'Dua-e-Kumayl'
-  | 'Dua-e-Tawassul'
+  | 'Ziyarat'
+  | 'Namazein'
+  | 'Jummay ki Duayein'
   | 'Ramzan'
   | 'Shab-e-Qadr'
-  | 'Ziyarat';
+  | 'Mushkil ke liye'
+  | 'Dua-e-Kumayl'
+  | 'Dua-e-Tawassul';
 
 export interface DuaItem {
   id: string;

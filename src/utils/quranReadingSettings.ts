@@ -151,7 +151,7 @@ export const QURAN_THEMES: QuranThemeOption[] = [
   },
   {
     id: 'dark-green',
-    label: 'Dark Green',
+    label: 'Dark',
     swatch: '#064E31',
     swatchBorder: '#064E31',
     pageBg: '#042F1F',

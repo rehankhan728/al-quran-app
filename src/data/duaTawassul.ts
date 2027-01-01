@@ -67,7 +67,7 @@ export const TAWASSUL_DUAS: DuaItem[] = [
   {
     id: 'dua-e-tawassul',
     title: 'Dua-e-Tawassul (Full)',
-    titleUrdu: 'دعائے توسل (تمام ۱۴ معصومینؑ)',
+    titleUrdu: 'دعائے توسل (تمام 14 معصومینؑ)',
     section: 'Dua-e-Tawassul',
     category: 'Tawassul',
     reference: 'Mafatih al-Jinan',

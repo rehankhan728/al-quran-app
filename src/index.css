@@ -529,6 +529,113 @@ html[data-design-theme] .border-\[\#d2ab4e\] {
   border-color: var(--dt-accent-border);
 }
 
+/* ============================================================
+   WHITE MODE (html.light-mode)
+   - Entire page background & cards turn crisp white immediately
+   - Text turns dark / deep maroon
+   - Top Header, Hero banners & Audio Player stay deep red/maroon
+     with golden borders, crescent & mosque minarets
+   - Bottom navigation bar turns white with red/gold active tab
+   ============================================================ */
+html.light-mode,
+html.light-mode[data-design-theme] {
+  --dt-bg: #f9f7f2;
+  --dt-bg-deep: #f0ece0;
+  --dt-bg-mid: #ffffff;
+  --dt-bg-gradient: linear-gradient(180deg, #ffffff 0%, #f7f4ec 100%);
+  --dt-card: #ffffff;
+  --dt-card-alt: #f6f2e8;
+  --dt-card-elevated: #fffbf0;
+  --dt-card-soft: #fcfaf4;
+  --dt-input-bg: #ffffff;
+  /* Keep Header / Hero / Player rich Red / Maroon with gold accents */
+  --dt-header-from: #2b040a;
+  --dt-header-via: #540b16;
+  --dt-header-to: #260308;
+  --dt-hero-from: #5e0c18;
+  --dt-hero-via: #400710;
+  --dt-hero-to: #280309;
+  --dt-player-from: #6d121f;
+  --dt-player-via: #4d0a13;
+  --dt-player-to: #31050b;
+  /* White Bottom Navigation Bar */
+  --dt-nav-from: #ffffff;
+  --dt-nav-via: #fdfbf6;
+  --dt-nav-to: #f6f1e4;
+  /* Gold + Deep Maroon readable palette on white */
+  --dt-accent: #d4af37;
+  --dt-accent-bright: #8c5e08;
+  --dt-accent-deep: #7a1020;
+  --dt-accent-soft: rgba(212, 175, 55, 0.16);
+  --dt-accent-border: rgba(212, 175, 55, 0.72);
+  --dt-border: rgba(212, 175, 55, 0.45);
+  --dt-border-strong: #d4af37;
+  --dt-text: #2a0e13;
+  --dt-text-strong: #1b060a;
+  --dt-text-muted: #66494c;
+  --dt-text-on-accent: #24070b;
+  --dt-glow: rgba(212, 175, 55, 0.32);
+  --dt-pattern: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%23c89d2c' stroke-opacity='0.12' stroke-width='0.9'%3E%3Cpath d='M32 4L40 24L60 32L40 40L32 60L24 40L4 32L24 24Z'/%3E%3Crect x='14' y='14' width='36' height='36' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
+  --dt-selection-bg: rgba(212, 175, 55, 0.3);
+  --dt-selection-text: #26060b;
+}
+
+/* Preserve crisp white/gold tokens INSIDE dark maroon Header, Hero & Audio Player bars */
+html.light-mode .dt-header-bar,
+html.light-mode .dt-hero-surface,
+html.light-mode .dt-player-bar,
+html.light-mode .white-keep-dark {
+  --dt-card: #4a0c15;
+  --dt-card-alt: #3c0810;
+  --dt-card-elevated: #5c101b;
+  --dt-text: #fdf4e3;
+  --dt-text-strong: #fffaf0;
+  --dt-text-muted: #e6cbb8;
+  --dt-accent-bright: #fae298;
+  --dt-accent-border: rgba(229, 184, 75, 0.55);
+  --dt-border: rgba(229, 184, 75, 0.32);
+  color: #fffaf0;
+}
+
+/* Ensure active Bottom Nav tab reads deep red/maroon with gold accent in White mode */
+html.light-mode .dt-nav-bar {
+  box-shadow: 0 -4px 20px rgba(42, 10, 16, 0.1);
+}
+html.light-mode .dt-nav-bar button[aria-current="page"] {
+  --dt-accent-bright: #7a1020;
+  --dt-accent-soft: rgba(212, 175, 55, 0.2);
+  --dt-accent-border: rgba(212, 175, 55, 0.72);
+}
+
+/* Remap hardcoded white/dark-card classes inside White mode EXCEPT inside dark header/hero/player */
+html.light-mode .text-white:not(.dt-header-bar *):not(.dt-hero-surface *):not(.dt-player-bar *):not(.white-keep-dark *):not(.bg-rose-600):not(.bg-red-600):not(.bg-red-700):not(.bg-emerald-900):not(.bg-\[\#0a5a3f\]) {
+  color: var(--dt-text-strong);
+}
+
+/* Voice Search Mic red pulsing wiggle animation */
+@keyframes mic-pulse-wiggle {
+  0%, 100% {
+    transform: translateY(-50%) scale(1) rotate(0deg);
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.65);
+  }
+  25% {
+    transform: translateY(-50%) scale(1.08) rotate(-8deg);
+    box-shadow: 0 0 0 7px rgba(220, 38, 38, 0.18);
+  }
+  50% {
+    transform: translateY(-50%) scale(1.12) rotate(0deg);
+    box-shadow: 0 0 0 11px rgba(220, 38, 38, 0);
+  }
+  75% {
+    transform: translateY(-50%) scale(1.08) rotate(8deg);
+    box-shadow: 0 0 0 6px rgba(220, 38, 38, 0.2);
+  }
+}
+
+.mic-listening-anim {
+  animation: mic-pulse-wiggle 0.9s ease-in-out infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

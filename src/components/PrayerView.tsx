@@ -321,7 +321,7 @@ export function PrayerView({
   return (
     <div className="min-h-dvh islamic-cream-pattern pb-24">
       {/* ---------- TOP DARK GREEN NIGHT SKY HERO ---------- */}
-      <section className="relative overflow-hidden rounded-b-[28px] bg-[radial-gradient(ellipse_at_55%_28%,#0e5c42_0%,#053224_52%,#021b12_100%)] text-white shadow-[0_10px_28px_rgba(3,28,19,0.34)]">
+      <section className="relative overflow-hidden rounded-b-[28px] bg-[radial-gradient(ellipse_at_55%_28%,#0e5c42_0%,#053224_52%,#021b12_100%)] text-white shadow-[0_10px_28px_rgba(3,28,19,0.34)] white-keep-dark">
         {/* Subtle night-sky stars */}
         <div
           aria-hidden="true"
